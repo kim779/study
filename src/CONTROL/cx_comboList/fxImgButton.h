@@ -18,9 +18,9 @@ public:
     BOOL    m_bHover, m_bTracking;
 
     // 기존 비트맵 (그대로 유지)
-    CBitmap* m_Bitmap;
-    CBitmap* m_Bitmapdn;
-    CBitmap* m_Bitmaphv;
+    CBitmap* m_Bitmap{};
+    CBitmap* m_Bitmapdn{};
+    CBitmap* m_Bitmaphv{};
 
     BOOL    m_bLClick;
 

@@ -7,7 +7,7 @@
 #include "MainWnd.h"
 #include "../../H/axisfire.h"
 #include "CURLEnc.h"
-
+#include "AxBrowser.h"
 
 #ifdef _DEBUG
 #define new DEBUG_NEW
@@ -20,8 +20,7 @@ static char THIS_FILE[] = __FILE__;
 CMainWnd::CMainWnd()
 {
 	EnableAutomation();
-	HINSTANCE hins;
-	BrowserWindowEdge::InitInstance(hins);
+	BrowserWindowEdge::InitInstance(nullptr);	// guarded: env created once
 }
 
 CMainWnd::~CMainWnd()
@@ -46,6 +45,7 @@ BEGIN_MESSAGE_MAP(CMainWnd, CWnd)
 	ON_WM_CREATE()
 	ON_WM_SIZE()
 	ON_WM_TIMER()
+	ON_MESSAGE(WM_EDGE_FAILED, OnEdgeFailed)
 END_MESSAGE_MAP()
 
 
@@ -60,6 +60,7 @@ BEGIN_DISPATCH_MAP(CMainWnd, CWnd)
 	DISP_FUNCTION_ID(CMainWnd, "GoForward", dispidGoForward, GoForward, VT_EMPTY, VTS_NONE)
 	DISP_FUNCTION_ID(CMainWnd, "SetScreenZoomRate", dispidSetScreenZoomRate, SetScreenZoomRate, VT_EMPTY, VTS_R8)
 	DISP_FUNCTION_ID(CMainWnd, "BrowserPopup", dispidBrowserPopup, BrowserPopup, VT_EMPTY, VTS_BSTR)
+	DISP_FUNCTION_ID(CMainWnd, "Seturl2", dispidSeturl2, Seturl2, VT_EMPTY, VTS_BSTR)
 END_DISPATCH_MAP()
 
 // Note: we add support for IID_IMainWnd to support typesafe binding
@@ -92,7 +93,8 @@ int CMainWnd::OnCreate(LPCREATESTRUCT lpCreateStruct)
 	if (!browserEdge->Create(nullptr, "BrowserWindowEdge", WS_CHILD | WS_VISIBLE, rect, this, 0)) {
 		m_slog.Format("[edge] [%s] create failure", __FUNCTION__);
 		OutputDebugString(m_slog);
-		AfxMessageBox("edge create fail");
+		PostMessage(WM_EDGE_FAILED, 6, 0);	// 6 = edge host window create failed
+		return 0;
 	}
 	
 	CString strEmptyPage = _T("about:blank");
@@ -113,7 +115,15 @@ int CMainWnd::OnCreate(LPCREATESTRUCT lpCreateStruct)
 void CMainWnd::OnSize(UINT nType, int cx, int cy)
 {
 	CWnd::OnSize(nType, cx, cy);
+	if (cx <= 0 || cy <= 0)
+		return;		// minimized
 
+	if (browserEdge && ::IsWindow(browserEdge->m_hWnd))
+		browserEdge->MoveWindow(0, 0, cx, cy);
+
+	// IE fallback: same layout as OnEdgeFailed (scrollbar pushed outside the client area)
+	if (m_pHtml && ::IsWindow(m_pHtml->m_hWnd))
+		m_pHtml->MoveWindow(-2, -2, cx + 2 + m_pHtml->m_scrGap, cy + 2 + m_pHtml->m_scrGap);
 }
 
 
@@ -171,6 +181,14 @@ OutputDebugString(m_slog);
 	std::string message_a = m_strurl;
 	std::wstring wurl;
 	wurl.assign(message_a.begin(), message_a.end());
+
+	if (m_bUseIE)
+	{
+		if (m_pHtml)
+			m_pHtml->Navigate2(m_strurl);
+		return;
+	}
+
 	browserEdge->Init(wurl);
 }
 
@@ -269,20 +287,63 @@ void CMainWnd::OnTimer(UINT_PTR nIDEvent)
 	CWnd::OnTimer(nIDEvent);
 }
 
+LRESULT CMainWnd::OnEdgeFailed(WPARAM wParam, LPARAM lParam)
+{
+	if (m_bUseIE)
+		return 0;					// several fail points may post
+	m_bUseIE = TRUE;				// all later Navigate/GoBack/GoForward go to IE
+
+	m_slog.Format("[edge][%s] why=%d -> switch to IE url=[%s]", __FUNCTION__, (int)wParam, m_strurl);
+	OutputDebugString(m_slog);
+
+	if (browserEdge && ::IsWindow(browserEdge->m_hWnd))
+		browserEdge->ShowWindow(SW_HIDE);
+
+	// Same layout as ControlWnd::OnCreate (scrollbar hidden outside the client area)
+	std::unique_ptr<CWnd> pRefView = std::make_unique<CWnd>();
+	pRefView->Create(NULL, NULL, WS_CHILD | WS_VSCROLL, CRect(0, 0, 50, 50), this, 0);
+	CRect crc;
+	pRefView->GetClientRect(&crc);
+	pRefView.reset();
+	int scrGap = 50 - crc.Width();
+
+	CRect rc;
+	GetClientRect(rc);
+	rc.SetRect(-2, -2, rc.Width() + 2 + scrGap, rc.Height() + 2 + scrGap);
+
+	m_pHtml = new CAxBrowser;
+	m_pHtml->Create(NULL, NULL, WS_CHILD | WS_VISIBLE, rc, this, 0);
+	m_pHtml->SetParentView(m_pParent);
+	m_pHtml->m_scrGap = scrGap;
+
+	if (!m_strurl.IsEmpty())
+		m_pHtml->Navigate2(m_strurl);	// re-show current page
+	return 0;
+}
 
 void CMainWnd::GoBack()
 {
 	AFX_MANAGE_STATE(AfxGetStaticModuleState());
 
-	// TODO: 여기에 디스패치 처리기 코드를 추가합니다.
+	if (m_bUseIE)
+	{
+		if (m_pHtml)
+			m_pHtml->GoBack();
+		return;
+	}
+	if (browserEdge)
+		browserEdge->GoBack();
 }
 
 
 void CMainWnd::GoForward()
 {
 	AFX_MANAGE_STATE(AfxGetStaticModuleState());
-	//m_webView->GoForward();
-	// TODO: 여기에 디스패치 처리기 코드를 추가합니다.
+	if (m_bUseIE && m_pHtml)
+		m_pHtml->GoForward();
+
+	if (browserEdge)
+		browserEdge->GoForward();
 }
 
 
@@ -370,4 +431,10 @@ void CMainWnd::BrowserPopup(BSTR sUrl)
 	ShellExecute(NULL, _T("open"), strUrl, NULL, NULL, SW_SHOWNORMAL);
 	m_pParent->SendMessage(WM_USER, MAKEWPARAM(eventDLL, MAKEWORD(m_Param.key, evOnClick)), (LPARAM)m_Param.name.GetString());
 	// TODO: 여기에 디스패치 처리기 코드를 추가합니다.
+}
+
+void CMainWnd::Seturl2(LPCTSTR url)
+{
+	AFX_MANAGE_STATE(AfxGetStaticModuleState());
+	Navigate((BSTR)url);
 }

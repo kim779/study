@@ -239,6 +239,7 @@ struct	_caH	{
 	char	ecode[5]{};		// error code
 	unsigned char	pwdn{};		// invalid password count
 	char	dns[200]{};		// dns or error msg.
+	char map[256];
 };
 
 

@@ -625,6 +625,7 @@ DebugView(또는 DebugView++)의 "Find" 창에 아래 태그를 넣어 검색하
 
 ## 13. 관련 문서
 
+- [[LogConvention.md]] — 로그 작성 규칙 (요청 번호 `<#seq.step>`, T/R/E 꼬리표, 깊이 들여쓰기, 공통 키워드; 2026-11-26 신설)
 - [[MigrationSpec_SocketToDrawing.md]] — 소켓→파싱→렌더링 파이프라인 명세서 (이 로그들이 검증한 내용의 원본)
 - [[WizardArchitecture.md]] — 클래스 계층 전체
 - [[KnowledgeBase.md]] 11~12절 — RTM 흐름, 문서-코드 드리프트 이력

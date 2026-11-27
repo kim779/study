@@ -303,7 +303,7 @@ BOOL COleEditDropTarget::OnDrop(CWnd* pWnd, COleDataObject* pDataObject,
 	}
 	// Unlock memory
 	GlobalUnlock(hGlobal);
-	
+	GlobalFree(hGlobal);
 	return TRUE;
 }
 

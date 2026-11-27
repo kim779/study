@@ -11,7 +11,7 @@
 struct axlogon_mid
 {
 	char user[12];	/* 아이디				*/
-	char pass[10];	/* 접속비밀번호			*/
+	char pass[12];	/* 접속비밀번호			*/
 	char forc[1];	/* 최초[0], 강제[2]		*/
 	char atcp[1];	/* 수동[0], 자동[1]		*/
 	char norm[1];	/* 주문[0], 시세[1]		*/

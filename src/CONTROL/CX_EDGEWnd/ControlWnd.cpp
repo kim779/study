@@ -22,6 +22,9 @@ static const IID IID_IControlWnd =
 BEGIN_DISPATCH_MAP(ControlWnd, CWnd)
 	DISP_FUNCTION(ControlWnd, "Seturl2", Seturl2, VT_EMPTY, VTS_BSTR)
 	DISP_FUNCTION_ID(ControlWnd, "Navigate", dispidNavigate, Navigate, VT_EMPTY, VTS_BSTR)
+	DISP_FUNCTION_ID(ControlWnd, "GoBack", dispidGoBack, GoBack, VT_EMPTY, VTS_NONE)
+	DISP_FUNCTION_ID(ControlWnd, "GoForward", dispidGoForward, GoForward, VT_EMPTY, VTS_NONE)
+	DISP_FUNCTION_ID(ControlWnd, "BrowserPopup", dispidBrowserPopup, BrowserPopup, VT_EMPTY, VTS_BSTR)
 END_DISPATCH_MAP()
 
 BEGIN_INTERFACE_MAP(ControlWnd, CWnd)
@@ -49,6 +52,7 @@ void ControlWnd::OnFinalRelease()
 
 BEGIN_MESSAGE_MAP(ControlWnd, CWnd)
 	ON_WM_CREATE()
+	ON_WM_SIZE()
 END_MESSAGE_MAP()
 
 
@@ -103,25 +107,14 @@ void ControlWnd::SetParam(_param* pParam)
 	m_Param.pRGB = pParam->pRGB;
 	m_Param.options = CString(pParam->options, pParam->options.GetLength());
 
-	if (m_Param.options.Find("k1") >= 0)
-		m_mode = BROWSER_POPUP;
-	else if(m_Param.options.Find("k1") >= 0)
-		m_mode = EMBEDE_IE;
-	else if(m_Param.options.Find("k2") >= 0)
-		m_mode = INSTALL_EDGE;
-	else
-		m_mode = BROWSER_POPUP;
+	m_mode = m_bforcepopup ? BROWSER_POPUP : EMBEDE_IE;
 }
 
 void ControlWnd::Seturl2(LPCTSTR url)
 {
 	if (m_pHtml)
 	{
-		//m_pHtml->SetSilent(TRUE);
-		//	SetBrowserReg();
-		//m_pHtml->Navigate2(url);
-	//	PostMessage(WM_CLOSE, 0, 0);
-		
+		Navigate((BSTR)url);
 	}
 }
 
@@ -168,7 +161,17 @@ m_slog.Format("[edge] 3. m_strurl = [%s] ", m_strurl);
 OutputDebugString(m_slog);
 	}
 
-	ShellExecute(NULL, _T("open"), m_strurl, NULL, NULL, SW_SHOWNORMAL);
+	if (m_strurl == m_strLastPopup)
+	{
+		m_slog.Format("[edge][%s] same url -> skip popup url=[%s]", __FUNCTION__, m_strurl);
+		OutputDebugString(m_slog);
+		return;
+	}
+	m_strLastPopup = m_strurl;
+
+	HINSTANCE hRet = ShellExecute(NULL, _T("open"), m_strurl, NULL, NULL, SW_SHOWNORMAL);
+	m_slog.Format("[edge][%s] popup ret=%d url=[%s] -> evOnClick", __FUNCTION__, (int)(INT_PTR)hRet, m_strurl);
+	OutputDebugString(m_slog);
 	m_pParent->SendMessage(WM_USER, MAKEWPARAM(eventDLL, MAKEWORD(m_Param.key, evOnClick)), (LPARAM)m_Param.name.GetString());
 }
 
@@ -199,4 +202,39 @@ void ControlWnd::Navigate(BSTR sUrl)
 	}
 
 	//// TODO: 여기에 디스패치 처리기 코드를 추가합니다.
+}
+
+void ControlWnd::GoBack()
+{
+	AFX_MANAGE_STATE(AfxGetStaticModuleState());
+	if (m_mode == EMBEDE_IE && m_pHtml)
+		m_pHtml->GoBack();
+}
+
+void ControlWnd::GoForward()
+{
+	AFX_MANAGE_STATE(AfxGetStaticModuleState());
+	if (m_mode == EMBEDE_IE && m_pHtml)
+		m_pHtml->GoForward();
+}
+
+// Same as CMainWnd::BrowserPopup: open in external browser and notify the map.
+void ControlWnd::BrowserPopup(BSTR sUrl)
+{
+	AFX_MANAGE_STATE(AfxGetStaticModuleState());
+	CString strUrl;
+	strUrl.Format("%s", sUrl);
+	ShellExecute(NULL, _T("open"), strUrl, NULL, NULL, SW_SHOWNORMAL);
+	m_pParent->SendMessage(WM_USER, MAKEWPARAM(eventDLL, MAKEWORD(m_Param.key, evOnClick)), (LPARAM)m_Param.name.GetString());
+}
+
+
+void ControlWnd::OnSize(UINT nType, int cx, int cy)
+{
+	CWnd::OnSize(nType, cx, cy);
+	if (cx <= 0 || cy <= 0 || !m_pHtml || !::IsWindow(m_pHtml->m_hWnd))
+		return;
+	// Same layout as OnCreate (m_bScroll: no gap / else: scrollbar pushed outside)
+	int gap = m_bScroll ? 0 : m_scrGap;
+	m_pHtml->MoveWindow(-2, -2, cx + 2 + gap, cy + 2 + gap);
 }

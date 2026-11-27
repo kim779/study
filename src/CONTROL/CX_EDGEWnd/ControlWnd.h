@@ -20,14 +20,15 @@ public:
 
 	int m_mode{};
 	enum  m_mode{ BROWSER_POPUP = 0, EMBEDE_IE, INSTALL_EDGE };
+	bool m_bforcepopup{};
 private:
 	CFont* m_pNFont, * m_pBFont;
 	CRect	m_Htmlrc;
 	CString	m_strurl;
 	CString m_slog;
-	bool	m_bScroll;
+	bool	m_bScroll{};
 	int	m_scrGap;
-
+	CString m_strLastPopup;
 	void Browserpopup(CString strurl);
 protected:
 	DECLARE_MESSAGE_MAP()
@@ -38,11 +39,19 @@ public:
 	afx_msg int OnCreate(LPCREATESTRUCT lpCreateStruct);
 protected:
 	void Navigate(BSTR sUrl);
+	void GoBack();
+	void GoForward();
+	void BrowserPopup(BSTR sUrl);
 
 	enum
 	{
-		dispidNavigate = 2L
+		dispidNavigate = 2L,
+		dispidGoBack = 3L,
+		dispidGoForward = 4L,
+		dispidBrowserPopup = 5L
 	};
+public:
+	afx_msg void OnSize(UINT nType, int cx, int cy);
 };
 
 

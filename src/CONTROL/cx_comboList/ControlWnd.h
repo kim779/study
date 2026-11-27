@@ -59,7 +59,7 @@ public:
 	bool		m_bNext;	// 주문화면과 아닌 화면 구분 
 	bool		m_bModify;
 	bool		m_bSearch;	// 마지막 텍스트처리
-	int		m_nGubn;
+	int		m_nGubn{};
 
 	CRect		m_rcText;
 	CRect		m_ClientRect;
@@ -142,7 +142,7 @@ protected:
 	DECLARE_MESSAGE_MAP()
 	// Generated OLE dispatch map functions
 	//{{AFX_DISPATCH(CControlWnd)
-	BOOL m_visible;
+	BOOL m_visible = TRUE;
 	afx_msg void OnVisibleChanged();
 	afx_msg BSTR GetData();
 	afx_msg void SetData(LPCTSTR lpszNewValue);

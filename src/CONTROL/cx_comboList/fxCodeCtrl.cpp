@@ -1668,7 +1668,8 @@ void CfxCodeCtrl::SetEditData(CString sData, bool bflag, bool bfocus)
 	int nLen = sData.GetLength();
 	//m_pEdit->PostMessage(EM_SETSEL, nLen, nLen);
 	m_sPendingData = sData;
-	SetTimer(TM_SET_CURSOR, 50, NULL);
+	if(bfocus)
+		SetTimer(TM_SET_CURSOR, 50, NULL);
 	return;
 
 

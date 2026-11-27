@@ -155,7 +155,7 @@ CCertifyCtrl::CCertifyCtrl()
 	m_bCloudeUse = FALSE;
 	m_bCloudeInit = FALSE;
 
-	m_slog.Format("[WIZARD][AXCERTIFY] 생성자!!!!");
+	m_slog.Format("[WIZARD][AXCERTIFY][certify] 생성자@@@@");
 	OutputDebugString(m_slog);
 }
 
@@ -731,6 +731,10 @@ void CCertifyCtrl::CertifyId(long pBytes)
 	m_user = CString((char*)pBytes, 12);
 	stmp = m_user;
 	stmp.Trim();
+	
+	CString slog;
+	slog.Format("[certify] stmp = [%s]   m_user=[%s] ", stmp, m_user);
+	OutputDebugString(slog);
 
 	if (stmp.IsEmpty())  //공동인증서
 	{

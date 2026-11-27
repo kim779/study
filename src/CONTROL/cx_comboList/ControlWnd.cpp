@@ -1428,9 +1428,9 @@ CString CControlWnd::GetHNam(CString code)
 		return _T("");
 
 	CString hnam;
-	char	cBuffer[16]{};
+	char	cBuffer[32]{};
 
-	CopyMemory(cBuffer, code.GetString(), code.GetLength());
+	lstrcpyn(cBuffer, code.GetString(), sizeof(cBuffer));
 	const	char* pcData = (char*)m_pWizard->SendMessage(WM_USER, MAKEWPARAM(nameDLL, 0), (LPARAM)cBuffer);
 	if ((long)pcData > 1)
 		hnam = pcData;

@@ -30,6 +30,8 @@ static char THIS_FILE[] = __FILE__;
 #define TM_SENDMKMSG_TOMAIN	9898
 #define TM_REDRAW   9897
 
+#define MLOG(fmt, ...)	axlogc(m_log, LOG_MARKET, fmt, ##__VA_ARGS__)
+
 CString MarketToString(int imarket)
 {
 	if (imarket == 1)
@@ -90,6 +92,22 @@ void WriteLog(LPCSTR log, ...)
 #endif
 }
 
+CString CMainWnd::StateStr()
+{
+	LPCTSTR mk = (m_markettype == TYPE_KRX) ? "KRX" : (m_markettype == TYPE_NXT) ? "NXT" : (m_markettype == TYPE_TOTAL) ? "TOTAL" : "NONE";
+	CString s;
+	s.Format("market=[%s] perm=[%d] major=[%d] minor=[%d] code=[%s]", mk, m_iPermission, m_major, m_minor, (LPCTSTR)m_sCode);
+	return s;
+}
+
+void CMainWnd::SetLogOwner()
+{
+	if (m_sCtrlName.IsEmpty())
+		m_log.owner = m_sID;
+	else
+		m_log.owner.Format("%s:%s", (LPCTSTR)m_sID, (LPCTSTR)m_sCtrlName);
+}
+
 CMainWnd::CMainWnd(CWnd* pParent, void* pParam)
 {
 	EnableAutomation();
@@ -109,6 +127,8 @@ CMainWnd::CMainWnd(CWnd* pParent, void* pParam)
 	CString stemp, stmp;
 	stemp = m_Param.options;
 	parseOptions();
+	SetLogOwner();
+	MLOG("create key=[%d] options=[%s]", m_Param.key, (LPCTSTR)m_Param.options);
 
 	m_slog.Format("				[cxMarketPicker][MARKETPICKER][%s]<%d>[%s] m_Param.key=[%d]   m_Param.options=[%s] ", __FUNCTION__, __LINE__,
 		m_sCtrlName, m_Param.key,  m_Param.options);
@@ -333,9 +353,9 @@ long CMainWnd::OnAppWriteLog(WPARAM wParam, LPARAM lParam)
 
 long CMainWnd::OnMessage(WPARAM wParam, LPARAM lParam)
 {
-	m_slog.Format("				[cxMarketPicker][MARKETPICKER][%s]<%d>[%s] m_sID=[%s] OnMessage [0x%0d]   ", 
-		__FUNCTION__, __LINE__, m_sCtrlName, m_sID, (LOBYTE(LOWORD(wParam))));
-	OutputDebugString(m_slog);
+	//m_slog.Format("				[cxMarketPicker][MARKETPICKER][%s]<%d>[%s] m_sID=[%s] OnMessage [0x%0d]   ", 
+	//	__FUNCTION__, __LINE__, m_sCtrlName, m_sID, (LOBYTE(LOWORD(wParam))));
+	//OutputDebugString(m_slog);
 	switch (LOBYTE(LOWORD(wParam)))
 	{
 	case DLL_INB:
@@ -797,6 +817,7 @@ void CMainWnd::SetMNum(BSTR newVal)
 	AFX_MANAGE_STATE(AfxGetStaticModuleState());
 	CString sVal;
 	m_sID.Format("%s", newVal);
+	SetLogOwner();
 
 	m_slog.Format("				[cxMarketPicker][MARKET]<SetMNum>[%s]  m_sID=[%s] m_markettype=[%s] m_iPermission=[%d] m_major=[%d] m_sCode=[%s]  m_minor=[%d] ",
 		m_sCtrlName, m_sID, MarketToString(m_markettype), m_iPermission, m_major, m_sCode, m_minor);
@@ -880,6 +901,7 @@ void CMainWnd::SetsNick(BSTR newVal)
 	CString sMarket;
 	m_sCtrlName.Format("%s", newVal);
 	m_sCtrlName.Trim();
+	SetLogOwner();
 }
 
 BSTR CMainWnd::GetsCode()
@@ -896,15 +918,24 @@ BSTR CMainWnd::GetsCode()
 void CMainWnd::SetsCode(BSTR newVal)
 {
 	AFX_MANAGE_STATE(AfxGetStaticModuleState());
+	AXLOG_SCOPE(m_log);
+	AXLOG_BEGIN(m_log);
+	const CString stIn = StateStr();
+	MLOG("in newVal=[%s] %s", newVal, (LPCTSTR)stIn);
 
 	CString sMarket;
 	m_sCode.Format("%s", newVal);
 	m_sCode.Trim();
 
 	if (!m_bAutoMarketChange)
+	{
+		MLOG("autoMarketChange=0 -> SKIP");
 		return;
+	}
 
-	if (IsNXTCode(m_sCode) || m_sCode.IsEmpty())
+	const BOOL bNXT = IsNXTCode(m_sCode);
+	MLOG("IsNXTCode=%d -> %s", bNXT, (bNXT || m_sCode.IsEmpty()) ? "NXT allowed" : "NXT not allowed");
+	if (bNXT || m_sCode.IsEmpty())
 	{
 		auto it = m_mapPermission.find(m_sID);    //SetsCode Nxt 가능
 		if (it != m_mapPermission.end())
@@ -954,9 +985,16 @@ void CMainWnd::SetsCode(BSTR newVal)
 		m_sCtrlName,m_sID, MarketToString(m_markettype), m_iPermission, m_major, m_sCode, m_minor, newVal);
 	OutputDebugString(slog);
 
-	if (m_pMainWnd && m_bTriggerMK && m_sID.GetLength() > 0 && m_sID.Left(2) == "IB")  
-		m_pMainWnd->SendMessage(WM_USER, MMSG_MKMSG_FROM_MAPNMAP, (LPARAM)(LPSTR)(LPCTSTR)m_slog);  //SetsCode 제목타이틀 거래소구분 바꾸기 위한..
+	if (m_pMainWnd && m_bTriggerMK && m_sID.GetLength() > 0 && m_sID.Left(2) == "IB")
+	{
+		MLOG("-> MainFrm MMSG_MKMSG_FROM_MAPNMAP [%s]", (LPCTSTR)m_slog);
+		m_pMainWnd->SendMessage(WM_USER, MMSG_MKMSG_FROM_MAPNMAP, (LPARAM)(LPSTR)(LPCTSTR)m_slog);  //SetsCode ...
+	}
+	else
+		MLOG("no send: mainWnd=%d triggerMK=%d sID=[%s]", m_pMainWnd != nullptr, m_bTriggerMK, (LPCTSTR)m_sID);
 
+	const CString stOut = StateStr();
+	MLOG("out %s%s", (LPCTSTR)stOut, (stIn == stOut) ? " (unchanged)" : "");
 	Invalidate();
 	SetTimer(TM_REDRAW, 1, nullptr);
 }
@@ -977,6 +1015,11 @@ BSTR CMainWnd::GetsMarket()
 void CMainWnd::SetsMarket(BSTR newVal)
 {
 	AFX_MANAGE_STATE(AfxGetStaticModuleState());
+	AXLOG_SCOPE(m_log);
+	AXLOG_BEGIN(m_log);
+	const CString stIn = StateStr();
+	MLOG("in newVal=[%s] %s", newVal, (LPCTSTR)stIn);
+
 	CString sMarket;
 	CString slog;
 	sMarket.Format("%s", newVal);
@@ -997,11 +1040,17 @@ void CMainWnd::SetsMarket(BSTR newVal)
 		m_markettype = TYPE_TOTAL;
 		m_strMarket = "통합";
 	}
+	else
+		MLOG("unknown market [%s] -> keep current", (LPCTSTR)sMarket);
 
-	if (m_bAutoMarketChange)  //test
-	//if (0)
+	if (!m_bAutoMarketChange)
+		MLOG("autoMarketChange=0 -> no permission recalc, no send");
+
+	if (m_bAutoMarketChange)  
 	{
-		if (IsNXTCode(m_sCode) || m_sCode.IsEmpty())
+		const BOOL bNXT = IsNXTCode(m_sCode);
+		MLOG("IsNXTCode=%d -> %s", bNXT, (bNXT || m_sCode.IsEmpty()) ? "NXT allowed" : "NXT not allowed");
+		if (bNXT || m_sCode.IsEmpty())
 		{
 			auto it = m_mapPermission.find(m_sID);  //SetsMarkset  Nxt 가능
 			if (it != m_mapPermission.end())
@@ -1036,14 +1085,21 @@ void CMainWnd::SetsMarket(BSTR newVal)
 
 		m_slog.Format("%s\t%d\t%d\t%d", m_sID, m_markettype, m_iPermission, m_major);
 
-		if (m_pMainWnd && m_bTriggerMK && m_sID.GetLength() > 0 && m_sID.Left(2) == "IB")  
-			m_pMainWnd->SendMessage(WM_USER, MMSG_MKMSG_FROM_MAPNMAP, (LPARAM)(LPSTR)(LPCTSTR)m_slog); //SetsMarket 제목타이틀 거래소구분 바꾸기 위한..
+		if (m_pMainWnd && m_bTriggerMK && m_sID.GetLength() > 0 && m_sID.Left(2) == "IB")
+		{
+			MLOG("-> MainFrm MMSG_MKMSG_FROM_MAPNMAP [%s]", (LPCTSTR)m_slog);
+			m_pMainWnd->SendMessage(WM_USER, MMSG_MKMSG_FROM_MAPNMAP, (LPARAM)(LPSTR)(LPCTSTR)m_slog); //SetsMarket ...
+		}
+		else
+			MLOG("no send: mainWnd=%d triggerMK=%d sID=[%s]", m_pMainWnd != nullptr, m_bTriggerMK, (LPCTSTR)m_sID);
 	}
 	
 	slog.Format("				[cxMarketPicker][MARKET]<SetsMarket>[%s] m_sID=[%s] m_markettype=[%s] m_iPermission=[%d] m_major=[%d] m_sCode=[%s] m_minor = [%d] newVal=[%s]",
 		m_sCtrlName, m_sID, MarketToString(m_markettype), m_iPermission, m_major, m_sCode, m_minor, newVal);
 	OutputDebugString(slog);
 
+	const CString stOut = StateStr();
+	MLOG("out %s%s", (LPCTSTR)stOut, (stIn == stOut) ? " (unchanged)" : "");
 	Invalidate();
 	// TODO: 여기에 속성 처리기 코드를 추가합니다.
 }
@@ -1285,7 +1341,10 @@ BSTR CMainWnd::ReadFile(BSTR sFile, BSTR sKey, BSTR sSection)
 
 void CMainWnd::OnLButtonDown(UINT nFlags, CPoint point)
 {
-	// TODO: 여기에 메시지 처리기 코드를 추가 및/또는 기본값을 호출합니다.
+	AXLOG_SCOPE(m_log);
+	AXLOG_BEGIN(m_log);
+	MLOG("in click %s", (LPCTSTR)StateStr());
+
 	if (!m_pMainWnd)
 		return;
 
@@ -1293,22 +1352,19 @@ void CMainWnd::OnLButtonDown(UINT nFlags, CPoint point)
 	CString mapN;
 	mapN = Parser(m_slog, "\t");
 
-	//if(m_slog == "4")  //
-	//{
-	//	MessageBox("KRX 거래만 지원하는 화면입니다", "IBK투자증권", MB_OK );
-	//	return;
-	//}
-
 	if (m_iPermission < 0)
 		m_iPermission = m_pMainWnd->SendMessage(WM_USER, MMSG_MKMSG_GET_MAP_MARKET, (LPARAM)(LPCSTR)mapN);  //Onlbutton  포커스맵정보 권한
 
+	MLOG("focus map=[%s] perm=%d", (LPCTSTR)mapN, m_iPermission);
 	m_slog.Format("				[cxMarketPicker][MARKET]<onlbuttondown 시작>[%s] m_sID=[%s] m_markettype=[%s] m_iPermission=[%d] m_major=[%d] m_minor = [%d]", m_sCtrlName,
 		m_sID, MarketToString(m_markettype), m_iPermission, m_major, m_minor);
 	OutputDebugString(m_slog);
 
 	int iret = m_pMainWnd->SendMessage(WM_USER, MMSG_MKMSG_GET_MAP_BLOCK, 0); //onlbuttondown 거래소 잠금 확인
+	MLOG("market block=%d", iret);
 	if (iret == TRUE && (m_iPermission != 0))
 	{
+		MLOG("blocked -> MessageBox, return");
 		MessageBox("거래소 잠금 해제 후 선택 가능합니다", "IBK투자증권", MB_OK);
 		return;
 	}
@@ -1364,11 +1420,16 @@ void CMainWnd::OnLButtonDown(UINT nFlags, CPoint point)
 		}
 	}
 
+	MLOG("menu items=%d (%s)", cMenu.GetMenuItemCount(),
+		((!IsNXTCode(m_sCode) && !m_sCode.IsEmpty()) && m_bAutoMarketChange) ? "no NXT" : "all");
 	GetCursorPos(&point);
 	ret = cMenu.TrackPopupMenu(TPM_RIGHTBUTTON | TPM_RETURNCMD, point.x, point.y, this, NULL);
-	
+	MLOG("menu ret=%d", ret);
 	if (ret == 0)
+	{
+		MLOG("cancel -> return");
 		return;
+	}
 
 	if (ret > 0)
 	{
@@ -1396,15 +1457,22 @@ void CMainWnd::OnLButtonDown(UINT nFlags, CPoint point)
 	OutputDebugString(m_slog);
 
 	if (m_pContainerWnd && m_bInDLL)
+	{
+		MLOG("-> container(DLL screen) WM_USER+1 [%s]", (LPCTSTR)strTrigger);
 		m_pContainerWnd->SendMessage(WM_USER + 1, MAKEWPARAM(100, 0), (LPARAM)strTrigger.GetString());
+	}
 
 	//맵으로 onClick클릭 이벤트
+	MLOG("-> map evOnClick key=%d name=[%s]", m_Param.key, (LPCTSTR)m_Param.name);
 	m_pWizard->SendMessage(WM_USER, MAKEWPARAM(eventDLL, MAKEWORD(m_Param.key, evOnClick)), (LPARAM)m_Param.name.GetString());
 
 
 	m_slog.Format("%d", m_markettype);
 	if (m_pMainWnd && m_bTriggerMK)     //포커스 있는 화면타이틀 변경
+	{
+		MLOG("-> MainFrm MMSG_MKMSG_FROM_MAP [%s]", (LPCTSTR)m_slog);
 		m_pMainWnd->SendMessage(WM_USER, MMSG_MKMSG_FROM_MAP, (LPARAM)(LPSTR)(LPCTSTR)m_slog);  //onlbutton 제목타이틀 거래소구분 바꾸기 위한..
+	}
 
 	CString slog;
 	slog.Format("				[cxMarketPicker][MARKET]<Onlbuttondown>[%s] m_sID=[%s] m_markettype=[%s] m_iPermission=[%d] m_major=[%d] m_sCode=[%s] m_minor = [%d]",
@@ -1413,8 +1481,12 @@ void CMainWnd::OnLButtonDown(UINT nFlags, CPoint point)
 
 	m_slog.Format("%s\t%d\t%d\t%d", m_sID, m_markettype, m_iPermission, m_major);
 	if (m_pMainWnd && m_bTriggerMK)   //메이저가 일치하는 화면 타이틀 변경
+	{
+		MLOG("-> MainFrm MMSG_MKMSG_FROM_MAPNMAP [%s]", (LPCTSTR)m_slog);
 		m_pMainWnd->SendMessage(WM_USER, MMSG_MKMSG_FROM_MAPNMAP, (LPARAM)(LPSTR)(LPCTSTR)m_slog);   //onlbutton 제목타이틀 거래소구분 바꾸기 위한..
+	}
 		
+	MLOG("out %s", (LPCTSTR)StateStr());
 	Invalidate();
 
 	CWnd::OnLButtonDown(nFlags, point);

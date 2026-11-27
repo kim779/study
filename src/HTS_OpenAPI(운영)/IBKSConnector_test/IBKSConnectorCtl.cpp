@@ -579,7 +579,6 @@ int CIBKSConnectorCtrl::OnFevOpen(WPARAM wParam, LPARAM lParam)
 		CString sEnc;
 		sEnc.Format("%s\t%s", (LPCSTR)m_uspw, (LPCSTR)m_usid);
 		char *szEnc = (char*)m_Wizard.axWizard(MAKEWPARAM(encPASS, modeUID), (LPARAM)(LPCSTR)sEnc);
-		
 		axlogon_mid mid;
 		memset(&mid, ' ', L_axlogon_mid);
 		strcpy(mid.user, (LPCSTR)m_usid);
@@ -629,7 +628,15 @@ int CIBKSConnectorCtrl::OnFevAxis(WPARAM wParam, LPARAM lParam)
 	switch(mKey)
 	{
 	case loginERR:	// 로그인 실패
-		FireOnLogin(FALSE, szMsg);
+	{
+		// HIWORD(wParam): 0 axisERR, 1 signERR, 2 secureERR, 3 certifyERR
+		static LPCSTR reason[] = { "일반 오류", "로그온 거부", "암호화(Xecure) 초기화 실패", "인증서 오류" };
+		CString emsg = (szMsg && *szMsg) ? CString(szMsg) : CString();
+		if (emsg.IsEmpty())
+			emsg.Format("로그인 실패: %s (code=%d)", (sKey >= 0 && sKey < 4) ? reason[sKey] : "알 수 없음", sKey);
+		m_sLastMsg = emsg;
+		FireOnLogin(FALSE, emsg);
+	}
 		break;
 	case runAXIS:	// 로그인 성공
 		CheckValidUser();

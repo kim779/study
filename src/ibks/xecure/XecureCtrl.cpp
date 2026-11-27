@@ -328,8 +328,8 @@ long CXecureCtrl::Xecure(long pBytes, long nBytes)
 		m_enc = stepENC::encHELLO;
 	m_log->Trace("xecure_1", 0, dirSTR);
 
-	char chfile[500]{};
-	GetModuleFileName(nullptr, chfile, 260);
+	char chfile[MAX_PATH]{};
+	GetModuleFileName(theApp.m_hInstance, chfile, MAX_PATH);   // path of axXecure.ocx itself
 	CString slog;
 	slog.Format("[xecure][%s]<%d> Xecure dirSTR=[%s]  path=[%s] \r\n  ", __FUNCTION__, __LINE__,dirSTR, chfile);
 	OutputDebugString(slog);

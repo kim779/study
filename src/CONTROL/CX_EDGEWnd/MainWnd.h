@@ -37,6 +37,8 @@ public:
 	CParam m_Param;
 	CString m_strurl;
 	CString m_slog;
+	class CAxBrowser* m_pHtml{};	// IE fallback, created only when Edge fails
+	BOOL m_bUseIE{};
 private:
 	CString _sURL;
 	bool	_bScroll{};
@@ -58,6 +60,7 @@ protected:
 		// NOTE - the ClassWizard will add and remove member functions here.
 	//}}AFX_MSG
 	DECLARE_MESSAGE_MAP()
+	afx_msg LRESULT OnEdgeFailed(WPARAM wParam, LPARAM lParam);
 	// Generated OLE dispatch map functions
 	//{{AFX_DISPATCH(CMainWnd)
 		// NOTE - the ClassWizard will add and remove member functions here.
@@ -67,6 +70,7 @@ protected:
 
 	enum
 	{
+		dispidSeturl2 = 8L,
 		dispidBrowserPopup = 7L,
 		dispidSetScreenZoomRate = 6L,
 		dispidGoForward = 5L,
@@ -92,6 +96,7 @@ protected:
 	void GoForward();
 	void SetScreenZoomRate(DOUBLE dRate);
 	void BrowserPopup(BSTR sUrl);
+	void Seturl2(LPCTSTR url);
 };
 
 /////////////////////////////////////////////////////////////////////////////

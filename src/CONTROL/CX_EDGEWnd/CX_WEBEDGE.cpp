@@ -103,66 +103,14 @@ STDAPI DllRegisterServer(void)
 
 void CheckEdgeInstalled(BOOL& bInstalled)
 {
-	CString stmp, sProgramName, strEdgeEnv;
-	sProgramName = "Microsoft Edge WebView2 런타임";
-	
-	HKEY hKey;
-	if (RegOpenKeyEx(HKEY_LOCAL_MACHINE, _T("SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Uninstall"), 0, KEY_READ, &hKey) == ERROR_SUCCESS)
-	{
-		char szSubKey[MAX_PATH];
-		DWORD dwIndex = 0;
-		DWORD dwSize = MAX_PATH;
+	wil::unique_cotaskmem_string version_info;
+	HRESULT hr = GetAvailableCoreWebView2BrowserVersionString(nullptr, &version_info);
+	bInstalled = (SUCCEEDED(hr) && version_info && version_info.get()[0] != L'\0') ? TRUE : FALSE;
 
-		//해당레지스트리의 하위키를 열거 한다. 
-		while (RegEnumKeyEx(hKey, dwIndex, szSubKey, &dwSize, nullptr, nullptr, nullptr, nullptr) == ERROR_SUCCESS)
-		{
-			HKEY hSubKey;
-			if (RegOpenKeyEx(hKey, szSubKey, 0, KEY_READ, &hSubKey) == ERROR_SUCCESS)
-			{
-				stmp.Format("\r\n[Edge] szSubKey=[%s], dwindex=[%d]", szSubKey, dwIndex);
-				OutputDebugString(stmp);
-				char szDisplayName[MAX_PATH];
-				DWORD dwSize = sizeof(szDisplayName);
-
-				//패키지명 버전 확인
-				if (RegQueryValueEx(hSubKey, _T("Displayname"), nullptr, nullptr, reinterpret_cast<LPBYTE>(szDisplayName), &dwSize) == ERROR_SUCCESS)
-				{
-					CString strDisplayName(szDisplayName);
-					if (strDisplayName.Find(sProgramName) >= 0)
-					{
-						bInstalled = TRUE;
-						char szDisplayVersion[MAX_PATH];
-						dwSize = sizeof(szDisplayVersion);
-						if (RegQueryValueEx(hSubKey, _T("DisplayVersion"), nullptr, nullptr, reinterpret_cast<LPBYTE>(szDisplayVersion), &dwSize) == ERROR_SUCCESS)
-						{
-							CString strDisplayVersion(szDisplayVersion);
-							strEdgeEnv += "DisplayVersion = ";
-							strEdgeEnv += strDisplayVersion;
-							strEdgeEnv += "|";
-						}
-
-						char szInstallDate[MAX_PATH];
-						dwSize = sizeof(szInstallDate);
-						if (RegQueryValueEx(hSubKey, _T("InstallDate"), nullptr, nullptr, reinterpret_cast<LPBYTE>(szInstallDate), &dwSize) == ERROR_SUCCESS)
-						{
-							CString szInstallDate(szInstallDate);
-							strEdgeEnv += "InstallDate = ";
-							strEdgeEnv += szInstallDate;
-							strEdgeEnv += "|";
-						}
-
-						stmp.Format("\r\n  !!!!!!!!!!!!!!!!!!!EDGE Installed!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!  \r\n[Edge] strEdgeEnv=[%s], dwindex=[%d]", strEdgeEnv);
-						OutputDebugString(stmp);
-
-						break;
-					}
-				}
-
-			}
-			dwSize = MAX_PATH;
-			dwIndex++;
-		}//while
-	}//if
+	CString slog;
+	slog.Format("[edge][CheckEdgeInstalled] hr=0x%08X version=[%S] installed=%d",
+		hr, version_info ? version_info.get() : L"", bInstalled);
+	OutputDebugString(slog);
 }
 
 __declspec(dllexport) CWnd* WINAPI axCreate(CWnd* parent, void* pParam)
@@ -178,15 +126,6 @@ __declspec(dllexport) CWnd* WINAPI axCreate(CWnd* parent, void* pParam)
 	BOOL bInstalled{};
 	CheckEdgeInstalled(bInstalled);
 
-
-	/*
-	HKEY hKey = HKEY_LOCAL_MACHINE;
-	CString subKey = "SOFTWARE\\Microsoft\\EdgeUpdate\\ClientState";
-
-	HKEY hResultKey;
-	LONG result = RegOpenKeyEx(hKey, subKey, 0, KEY_READ, &hResultKey);
-	*/
-
 	char chfile[500]{};
 	GetModuleFileName(nullptr, chfile, 260);
 
@@ -198,35 +137,36 @@ __declspec(dllexport) CWnd* WINAPI axCreate(CWnd* parent, void* pParam)
 	spath = spath.Left(iFind);
 	spath += "\\tab\\BROWSERPOPUP.TXT";
 
-	m_slog.Format("[edge] [%s] spath =[%s]", __FUNCTION__, spath);
-	OutputDebugString(m_slog);
-
 	CFileFind find;
+	bool bForcepopup{};
 	if (find.FindFile(spath))
 	{
 		bInstalled = false;
+		bForcepopup = true;
 	}
 
 #ifdef DF_EDGE_MAINMODE
-
 	if (bInstalled)
 	{
 		OutputDebugString("[cx_edge]edge start");
-		CMainWnd* pControlWnd = new CMainWnd();
-		pControlWnd->m_pParent = parent;
+		CMainWnd* pMainWnd = new CMainWnd();
+		pMainWnd->m_pParent = parent;
 
-		pControlWnd->SetParam((struct _param*)pParam);
-		pControlWnd->Create(NULL, NULL, WS_CHILD | WS_VISIBLE | WS_CLIPCHILDREN, pControlWnd->m_Param.rect, parent, 100);
+		pMainWnd->SetParam((struct _param*)pParam);
+		pMainWnd->Create(NULL, NULL, WS_CHILD | WS_VISIBLE | WS_CLIPCHILDREN, pMainWnd->m_Param.rect, parent, 100);
 
 		m_slog.Format("[edge] [%s] axCreate success", __FUNCTION__);
 		OutputDebugString(m_slog);
 
-		return pControlWnd;
+		return pMainWnd;
 	}
 	else
 	{
 		ControlWnd* pControlWnd = new ControlWnd();
 		pControlWnd->m_pParent = parent;
+
+		if (bForcepopup)
+			pControlWnd->m_bforcepopup = true;
 
 		pControlWnd->SetParam((struct _param*)pParam);
 		pControlWnd->Create(NULL, NULL, WS_CHILD | WS_VISIBLE | WS_CLIPCHILDREN, pControlWnd->m_Param.rect, parent, 100);

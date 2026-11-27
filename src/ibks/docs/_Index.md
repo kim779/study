@@ -76,3 +76,5 @@ VBScript→Python 스크립트엔진 전환 프로젝트 당시 작성된 초기
 - [[2026-08-17.md]] — 작업일지(platform 분석 내용 정리 등)
 - [[AxisAgent.md]] — AxisAgent(크래시/행 감시 exe) 개선 과제 목록과 항목별 수정 제안
 - [[VBScriptDeprecation.md]] — MS VBScript 지원 중단 대응: 일정, HTS 의존 지점, 실패 시 크래시 실측과 NULL 방어, AxisAgent 검사·활성화
+- [[CX_WEBEDGE_EdgeFallback.md]] — CX_WEBEDGE(맵용 WebView2 컨트롤) 설치 확인 API 변경, Edge 실패 시 화면 안 IE 전환, IB771000 방어 로직 이식, why 코드, 오프라인 빌드
+- [[PibopbxqServices.md]] — piboPBxQ(원장조회) 사용 화면과 서비스 코드 목록(맵 1,108개, DLL 24개, 서비스 538개), 검색 방식, CSV 결과

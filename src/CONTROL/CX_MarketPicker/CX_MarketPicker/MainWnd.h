@@ -10,7 +10,10 @@
 /////////////////////////////////////////////////////////////////////////////
 // CMainWnd window
 #include "../../../H/axisfire.h"
-
+#ifndef AXLOG_MODULE_TAG
+#define AXLOG_MODULE_TAG "cxMarketPicker"
+#endif
+#include "../../../ibks/h/axlog.h"
 
 
 class CMainWnd : public CWnd
@@ -30,6 +33,9 @@ public:
 // Attributes
 public:
 	CString m_slog{};
+	axLogCtx m_log;			// correlation log state, owner = [mapID:ctrlName]
+	CString	StateStr();		// one-line snapshot of market state for logs
+	void	SetLogOwner();		// m_log.owner = mapID[:ctrlName]
 	CString m_sRoot{}, m_sImagePath{};;
 	CMapStringToString m_mapStrToStr;
 	CMapStringToString m_mapCodeToNXT{};   //辆格内靛客 NXT 咯何 历厘

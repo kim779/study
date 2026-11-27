@@ -23,8 +23,11 @@
 #define DF_LOG_CERTIFY
 // OFF by default: axisform.dll's CfmEdit::Draw/UpdateData fire on every repaint/keystroke, very high volume.
 // #define DF_LOG_AXISFORM
+#define DF_LOG_WEB
+#define DF_LOG_MARKET
 
-enum axLogCat { LOG_INIT, LOG_EVENT, LOG_DATA, LOG_RTM, LOG_SCRIPT, LOG_AXISFORM, LOG_FILEPATCH, LOG_LOGIN, LOG_SOCK_SEND, LOG_SOCK_RECEIVE, LOG_CERTIFY };
+// New categories go at the end only (catNames[] below index by this enum).
+enum axLogCat { LOG_INIT, LOG_EVENT, LOG_DATA, LOG_RTM, LOG_SCRIPT, LOG_AXISFORM, LOG_FILEPATCH, LOG_LOGIN, LOG_SOCK_SEND, LOG_SOCK_RECEIVE, LOG_CERTIFY, LOG_WEB, LOG_MARKET };
 
 inline bool axLogOn(axLogCat cat)
 {
@@ -63,6 +66,12 @@ inline bool axLogOn(axLogCat cat)
 #ifdef DF_LOG_CERTIFY
 	case LOG_CERTIFY: return true;
 #endif
+#ifdef DF_LOG_WEB
+	case LOG_WEB:     return true;
+#endif
+#ifdef DF_LOG_MARKET
+	case LOG_MARKET:  return true;
+#endif
 	default: return false;
 	}
 }
@@ -74,7 +83,7 @@ inline void axlogImpl(axLogCat cat, const char* func, int line, LPCTSTR fmt, ...
 	// Category names padded to the width of the longest one (SOCK_RECEIVE=12) so
 	// "[TAG][xxx]" is always the same length regardless of category.
 	static const char* catNames[] = {
-		"INIT", "EVENT", "DATA", "RTM", "SCRIPT", "AXISFORM", "FILEPATCH", "LOGIN", "SOCK_SEND", "SOCK_RECEIVE", "CERTIFY"
+		"INIT", "EVENT", "DATA", "RTM", "SCRIPT", "AXISFORM", "FILEPATCH", "LOGIN", "SOCK_SEND", "SOCK_RECEIVE", "CERTIFY", "WEB", "MARKET"
 	};
 
 	va_list args;
@@ -98,6 +107,131 @@ inline void axlogImpl(axLogCat cat, const char* func, int line, LPCTSTR fmt, ...
 
 // Macro so __FUNCTION__/__LINE__ expand at the call site, not inside axlogImpl.
 #define axlog(cat, ...) axlogImpl(cat, __FUNCTION__, __LINE__, __VA_ARGS__)
+
+// ---------------------------------------------------------------------------
+// axlogc(ctx, cat, fmt, ...) - correlation log (see ibks/docs/LogConvention.md).
+//   [TAG][<indent>Func:line]<#seq.step> msg
+//   [TAG][owner@inst][<indent>Func:line]<#seq.step> msg (when ctx.owner is set;
+//          inst = 1,2,3.. per module, assigned when the axLogCtx is constructed)
+//   owner: which instance logged (e.g. "IB100800:mk1") - for controls that live
+//          in many screens at once; leave empty for single-instance modules
+//   seq  : request number, ++ only at external entry points (AXLOG_BEGIN)
+//   step : n-th line inside that request; under an async tag it becomes T1/R1...
+//          ('T' timer, 'R' TR response) so a continuation keeps the request number
+//   indent: 2 spaces per call depth (AXLOG_SCOPE at the top of each function)
+// State lives in the owning object (one axLogCtx member per window/control), not
+// in a global, so concurrent screens never borrow each other's numbers.
+// ---------------------------------------------------------------------------
+// Per-module running number for axLogCtx instances (header-only: one counter per DLL/EXE).
+inline int axLogNextInst()
+{
+	static int s_inst = 0;
+	return ++s_inst;
+}
+
+struct axLogCtx
+{
+	axLogCtx() : inst(axLogNextInst()) {}
+
+	int		inst;		// instance number in this module, printed as [owner@inst]
+	int		seq{};		// request number
+	int		step{};		// n-th line inside the request
+	char	tag{};		// async origin: 0, 'T' timer, 'R' TR response
+	int		stepTag{};	// n-th line under tag
+	int		depth{};	// call depth (managed by axLogDepthScope)
+	CString	owner;		// instance name, printed as [owner@inst] when not empty
+	int		last{};		// last issued request number (seq can go back to an outer one)
+	int		open{};		// number of request scopes currently running (axLogBeginScope)
+
+	void Begin() { seq = ++last; step = 0; stepTag = 0; }
+	CString Id()
+	{
+		CString s;
+		if (tag)
+			s.Format("#%d.%c%d", seq, tag, ++stepTag);
+		else
+			s.Format("#%d.%d", seq, ++step);
+		return s;
+	}
+};
+
+// Sets the async tag for the current scope, restores the previous tag on any exit path.
+struct axLogTagScope
+{
+	char&	t;
+	char	old;
+	axLogTagScope(axLogCtx& c, char v) : t(c.tag), old(c.tag) { t = v; }
+	~axLogTagScope() { t = old; }
+};
+
+// +1 call depth on entry, -1 on any exit path.
+struct axLogDepthScope
+{
+	int&	d;
+	axLogDepthScope(axLogCtx& c) : d(c.depth) { ++d; }
+	~axLogDepthScope() { --d; }
+};
+
+// Starts a new request number for the current scope.
+// Top-level request (no other request running): the new number stays after return,
+// so timer/TR-response continuations ('T'/'R') still carry it.
+// Nested request (an entry re-entered while another request runs, e.g. click ->
+// SendMessage -> map script -> property setter): on return the outer number, step
+// and tag are restored, so the rest of the outer request keeps its own number.
+struct axLogBeginScope
+{
+	axLogCtx&	c;
+	bool		nested;
+	int			seq, step, stepTag;
+	char		tag;
+	axLogBeginScope(axLogCtx& ctx)
+		: c(ctx), nested(ctx.open > 0), seq(ctx.seq), step(ctx.step), stepTag(ctx.stepTag), tag(ctx.tag)
+	{
+		++c.open;
+		c.Begin();
+		c.tag = 0;
+	}
+	~axLogBeginScope()
+	{
+		--c.open;
+		c.tag = tag;
+		if (nested)
+		{
+			c.seq = seq;
+			c.step = step;
+			c.stepTag = stepTag;
+		}
+	}
+};
+
+inline void axlogcImpl(axLogCtx& ctx, axLogCat cat, const char* func, int line, LPCTSTR fmt, ...)
+{
+	if (!axLogOn(cat)) return;
+
+	va_list args;
+	va_start(args, fmt);
+	CString msg;
+	msg.FormatV(fmt, args);
+	va_end(args);
+
+	const int indentN = (ctx.depth > 1) ? (ctx.depth - 1) * 2 : 0;
+	const CString indent(' ', indentN);
+
+	// owner set -> "[owner@inst]" so same-named instances (e.g. several pickers with
+	// the same map id and no name) stay distinguishable; owner empty -> nothing.
+	CString owner;
+	if (!ctx.owner.IsEmpty())
+		owner.Format("[%s@%d]", (LPCTSTR)ctx.owner, ctx.inst);
+
+	CString out;
+	out.Format("[%s]%s[%s%s:%d]<%s> %s\n", AXLOG_MODULE_TAG, (LPCTSTR)owner, (LPCTSTR)indent, func, line, (LPCTSTR)ctx.Id(), (LPCTSTR)msg);
+	OutputDebugString(out);
+}
+
+#define axlogc(ctx, cat, ...)	axlogcImpl(ctx, cat, __FUNCTION__, __LINE__, __VA_ARGS__)
+#define AXLOG_BEGIN(ctx)		axLogBeginScope _axlog_begin_(ctx)	// put after AXLOG_SCOPE
+#define AXLOG_SCOPE(ctx)		axLogDepthScope _axlog_depth_(ctx)
+#define AXLOG_TAG(ctx, ch)		axLogTagScope _axlog_tag_(ctx, ch)
 
 // axDiagLog(dir, sfile, fmt, ...) - persistent file logger for rare/hard-to-reproduce
 // investigations (crash races, timing-dependent bugs). Unlike axlog() above, this is NOT
@@ -247,7 +381,7 @@ inline void axlogShowImpl(axLogCat cat, const char* func, int line, LPCTSTR fmt,
 	if (!axLogOn(cat)) return;
 
 	static const char* catNames[] = {
-		"INIT", "EVENT", "DATA", "RTM", "SCRIPT", "AXISFORM", "FILEPATCH", "LOGIN", "SOCK_SEND", "SOCK_RECEIVE", "CERTIFY"
+		"INIT", "EVENT", "DATA", "RTM", "SCRIPT", "AXISFORM", "FILEPATCH", "LOGIN", "SOCK_SEND", "SOCK_RECEIVE", "CERTIFY", "WEB", "MARKET"
 	};
 
 	va_list args;

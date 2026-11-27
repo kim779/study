@@ -202,18 +202,37 @@ void CXCaption::OnLButtonDown(UINT nFlags, CPoint point)
 	const int nItem = GetSelectItem(point);
 	if (nItem == -1)
 	{
-		m_bNcLDown = true;
-		
-		GetParent()->SetFocus();
+		//if (0)
+		{
+			m_bNcLDown = true;
 
-		/**
-		if (!m_bIconic)
-			GetParent()->ModifyStyle(NULL, WS_CAPTION);
-		**/
-		GetParent()->SendMessage(WM_NCLBUTTONDOWN, HTCAPTION, MAKELPARAM(point.x, point.y));
-		if (!m_bIconic)
-			GetParent()->ModifyStyle(WS_CAPTION, NULL);
-		return;
+			CWnd* pParent = GetParent();
+			if (!pParent)
+				return;
+			pParent->SetFocus();
+
+			const HWND hThis = m_hWnd;
+			pParent->SendMessage(WM_NCLBUTTONDOWN, HTCAPTION, MAKELPARAM(point.x, point.y));
+
+			if (!::IsWindow(hThis))
+				return;
+
+			pParent = GetParent();
+			if (pParent && !m_bIconic)
+				pParent->ModifyStyle(WS_CAPTION, NULL);
+			return;
+		}
+	/*	else
+		{
+			m_bNcLDown = true;
+				
+			GetParent()->SetFocus();
+
+			GetParent()->SendMessage(WM_NCLBUTTONDOWN, HTCAPTION, MAKELPARAM(point.x, point.y));
+			if (!m_bIconic)
+				GetParent()->ModifyStyle(WS_CAPTION, NULL);
+			return;
+		}*/
 	}
 	else
 	{

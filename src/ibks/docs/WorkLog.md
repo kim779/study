@@ -2,7 +2,7 @@
 project: ibks
 category: worklog
 status: 진행중
-updated: 2026-11-19
+updated: 2026-11-25
 ---
 
 # 작업 일지 (하루 성과 / 다음 계획)
@@ -11,6 +11,10 @@ updated: 2026-11-19
 
 - [사용법](#사용법)
 - [다음 할 일 (누적)](#다음-할-일-누적)
+- [2026-11-27 (금)](#2026-11-27-금)
+- [2026-11-26 (목)](#2026-11-26-목)
+- [2026-11-25 (수)](#2026-11-25-수)
+- [2026-11-24 (화)](#2026-11-24-화)
 - [2026-11-19 (목)](#2026-11-19-목)
 - [2026-11-18 (수)](#2026-11-18-수)
 - [2026-11-17 (화)](#2026-11-17-화)
@@ -93,6 +97,7 @@ updated: 2026-11-19
 - [ ] **(고민 중) 날짜 기준 불일치**: 일봉은 거래일(11/18), 분봉은 현지 달력 시각(`11/17 21:01`) → 거래일 하루가 분봉에서 이틀(전날 21:00 ~ 당일 20:00)에 걸침. 분봉 일자 구분·"당일" 필터·분봉→일봉 합성·일자별 분봉 조회 범위에 영향 가능. 우리가 해외 분봉을 쓰게 되면 거래일 기준 재그룹 필요
 - [ ] 인포맥스 회신: ① 세션 표시가 Overnight·거래중단 중에도 `AFter`(대상·비대상 동일, IMAX DLL에 Overnight 라벨 문자열 없음) ② Overnight 시작 시 다음 거래일 전환이 의도인지 + 분봉에 거래일 정보가 있는지·분봉 조회 일자 기준(현지일/거래일)·분봉 화면 일자 구분 기준 ③ After 시세 대비가 당일 정규장 종가가 아닌 전일종가 기준(7.08, +0.41 = 6.67 기준)인지 ④ (참고) 전일거래량 57.2M vs After 종료 시 당일 거래량 17.6M 집계 범위 차이
 - [ ] 업무부서 확인: 12/7부터 야간 **주문**도 받는지 (받으면 주문 가능시간·세션 처리 등 우리 쪽 작업 발생, 시세만이면 확인으로 끝)
+- [ ] 11-26 메일(화면·차트 작업 내역): 실시간 화면 일자 기준 현지일→**Trading Day**, 실시간 수신 시 전일종가 등 재조회·재계산, 차트 N분봉 00시 전 데이터 누락·일봉 00시 끊김/2개 수정. 대상 5500·5560·5660·5670·5680·5681·5682·5683·5685·5720·5860. 테스트 시점(KST 동절기): 09:50 미리 열기 → 10:00 장마감 → **11:00 열어둔 화면 실시간값 = 재조회값** → 14:00(ET 00시) 분봉 연속·일봉 1개·일별추이 → 18:00 Pre 전환. 추가로 볼 것: 비대상 종목 섞어 비교, 5685 ADR 비교 기준일, 5720 업종지수, 11시 이후 새로 연 화면 vs 열어둔 화면. 확인 필요: 작업 완료 여부/우리 역할(테스트·배포), 주문화면 5500·5560 변경 범위
 
 ### 티커 뉴스 — 브릿지경제 추가 (axiscm + sm)
 
@@ -125,6 +130,164 @@ updated: 2026-11-19
 - [ ] env 미준비 재시도 경로(`env NOT ready -> retry`) 확인: PC 재부팅 직후·저사양 PC 첫 실행 — 5초 안에 env가 안 되면 이제 IE로 전환됨(why=2)
 - [ ] 배포: `BrowserWindowEdge.cpp/.h` + `MapDlg.cpp/.h` (브릿지 작업과 같은 DLL이므로 newstab과 함께 나감)
 - [ ] 참고(범위 외): `NavigationStarting`이 http:// 링크 차단, `Resize()` 콤마 연산자, `Navigate()`의 무의미한 Event 대기, kind=0 화면 2개일 때 env 2회 생성(무해). `UploadEdgeEnv` 판단은 axis.ini `[EDGE]` 하루 1회 캐시(당일 런타임 제거·손상 시 그날은 Edge 시도 → 이제 IE 폴백으로 흡수)
+
+### axis.exe — 캡션바 끌기 중 화면 닫힘 크래시 (2026-11-25 덤프 `khs779_11259h32m21s.dmp`)
+
+원인: `AXIS/XCaption.cpp` `CXCaption::OnLButtonDown`에서 `WM_NCLBUTTONDOWN(HTCAPTION)` 끌기 루프 중 화면이 닫혀 `GetParent()` NULL → `ModifyStyle` 크래시. 개발 트리 수정 완료(`hThis` + `::IsWindow` 검사)
+
+- [ ] 운영 소스 가져와 diff: `MapHelper.cpp`(WM_CLOSE Send→Post), `CertLogin.cpp`(Alt+F1 체이서), `MainFrm.cpp/.h`, `XCaption.cpp`, `PrinterSettings.cpp`, `whdump.cpp`, `StdAfx.h`, `axis.vcxproj`, `H/TickStore.h`, `H/axis.h` (가능하면 AXIS·H 폴더 통째로 → `diff -rq`)
+- [ ] 운영 트리에 `OnLButtonDown` 함수만 교체해서 빌드 → 캡션 끌기·최소화/최대화/닫기·아이콘 상태 끌기 확인
+- [ ] 배포 빌드 `axis.pdb` symstore 등록 (운영 09-11 빌드는 Age 1 PDB가 없어 Age 2로 추정 분석했음)
+- [ ] `H/axis.h` `_caH`의 `map[256]`(미커밋)은 Wizard `Guard.cpp:1995`와 짝 — Wizard와 함께 커밋
+
+### CX_WEBEDGE (맵용 WebView2 컨트롤) — CX_EDGEWnd 기능 병합 ([CX_WEBEDGE_EdgeFallback.md](CX_WEBEDGE_EdgeFallback.md))
+
+기준 소스: `CONTROL/CX_WEBEDGE` (구 `CX_WebView`, 배포본이 이 소스로 빌드됨). 옮겨올 원본: `CONTROL/CX_EDGEWnd`
+
+- [ ] **(집에서) IE 전환 상태 공동인증서 로그인 POST 테스트**: `if (!SUCCEEDED(hr2))` → `if (1)` 강제 실패 후 공동인증 로그인 상태에서 IB201800/IB980002 → 로그 마지막 줄 `IE POST url = [https://www.ibks.com/LoadService.jsp] body len=…` + 로그인된 페이지 표시 확인, 끝나면 `if (1)` 원복
+- [ ] IE 전환 상태 IB212800 탭 변경(`Seturl2` → `IE navigate`), 창 크기 변경·화면 닫기 확인
+- [ ] IB212800 운영: Edge READY 뒤 아무 호출 없음 → 맵이 READY(`evOnDblClk`)에서 이동하지 않음(핸들러가 `WebLink1`, 이동은 종목 OnChange·BTN_JM·탭 클릭에서만). 종목 입력·탭 클릭 로그 확인 + 기존 배포 DLL에서는 열자마자 페이지가 떴는지 비교
+- [ ] (선택) `OnTimer` case 첫 줄 `ELOG("timer=[TM_xxx] fired")` — 들여쓰기 부모 줄 보이게. Frame 로그 2줄도 `ELOG_EV(..., m_seqNav, ...)`로 번호 묶기
+- [ ] IB980002(8414 ISR00070)는 Edge·IE 모두 `regular.jsp`(로그인 페이지)로 넘어감 → 11-26 로그: `regular.jsp` 이동은 `status=9`로 중단되고 SignKorea `library.html` → `127.0.0.1:14098`(로컬 인증 에이전트)로 이어짐(비밀번호 로그인 `-> PW` 상태) → 인증서 로그인 요구 화면으로 추정. 집에서 공동인증 로그인으로 열어 `-> CERT`·`Edge POST`·`regular.jsp` 사라지는지 확인
+- [ ] 개선 후보: Edge READY 시 받아 둔 URL 바로 이동 (지금은 TM_IB2023 1초 타이머까지 약 640ms 대기)
+- [ ] (참고) `Navigate` 경로의 `IsDupNavigate`는 맵이 `NavigateAuth`로 바뀌어 실측 못 함 — `Navigate` 쓰는 맵에서 기회 될 때 확인
+- [ ] FnGuide: 이 PC `ONLYBROWSER.INI [FNGUIDE] PublicKey` 없음 → `auth=FAIL(PublicKey?)`, auth 없이도 현재 페이지는 열림(서버 미강제). 배포 계획과 함께 확인
+- [ ] 배포 전: `GetAuthParam` 로그의 id/ip/mac 출력 정리
+- [ ] 4 `CX_EDGEWnd` 폴더 정리(`_old`), [CX_WEBEDGE_EdgeFallback.md](CX_WEBEDGE_EdgeFallback.md) 경로·내용 갱신
+- [ ] FnGuide Auth(전 개발자 추가, 기한 2026-12-30): IB2023Y0~Y6을 `NavigateAuth`로 바꿀지, `ONLYBROWSER.INI [FNGUIDE] PublicKey` 배포 — 전 개발자와 계획 확인. **테스트 맵을 개발자에게 받아** Edge·IE 전환 양쪽에서 `auth=` 붙는지 확인 (11-25 IB2023Y0은 아직 `Navigate`로 `comp.wisereport.co.kr` 호출)
+- [ ] `CheckCloude()`가 axis.ini → 레지스트리로 바뀜: 클라우드 인증서 사용자 웹 로그인 테스트
+- [ ] 배포 로더 정리: 운영 `dev\WEBVIEW2LOADER.DLL`이 1.0.622.22 → 3595.46(`db0a118b…`)으로 맞출지 결정
+- [ ] (참고) IB212800 `WebLink.strLog` 속성은 어느 소스에도 없음
+
+### 공통 로그 체계 ([LogConvention.md](LogConvention.md))
+
+- [ ] CX_MarketPicker: (선택) create `this=%p`·`OnDestroy` destroy 로그, `OnMessage`(DLL_TRIGGER/DLL_OUBx) 입구 로그, 기존 `OutputDebugString` 상태덤프 정리
+- [ ] 새 아이디어는 LogConvention §10 표에 추가 (후보: E 꼬리표 공통화, 요청 단위 경과시간, TR 송신 시 seq 저장, Wizard TR 송신 시점 로그)
+
+### 종합화면(IB2000XX) 같은 종목 재조회 낭비 — 보류 (로그 근거: [LogConvention.md §9](LogConvention.md#9-적용-현황))
+
+- [ ] 같은 종목 재입력 시 TR 10건 재조회(IB2000XE/ZQ/XF/XG/X6/X0/X3/XI, IB999918, IB10011Z). IB12010A·IB20008C는 skip → 두 맵의 skip 방식 확인 후 적용 검토. 직접 입력 새로고침 의도인지 기획 확인 필요
+- [ ] (부차) 피커 `SetsCode`/`SetsMarket` 같은 값 반복 + 매번 `FROM_MAPNMAP` 송신 (클릭 1회 29회) — 맵 스크립트가 같은 값을 연속 2번 넣는 곳 있음
+
+### 2027 HTS 고도화 — 분석 문서 소스 대조 (`D:\src\IBKS\기획\고도화\HTS 분석`)
+
+- [ ] (CX_WEBEDGE 끝난 뒤) axis-protocol-master 3장 AXIS HEADER(`h/axis.h` `_axisH`: msgK/stat/auxs/winK/unit ↔ MSGK/ACTF/CHKF/XWIN/YWIN)부터 한 장씩 대조. 1~2장(G/W HEADER = `_fmH`, `sock/Stream.cpp`)은 11-26 완료
+- [ ] 이후 fms-rts-format → oop-cases → ledger-plaintext-census 순
+
+---
+
+## 2026-11-27 (금)
+
+### 한 일
+
+**CX_WEBEDGE — 로그 검증**
+
+- IB980002 실측 OK: `#1.R…` 연속, `#1.E1`(GET·POST 직전 `m_seqIssued` 사용자 추가분), frame E 연속
+- 들여쓰기 규칙 통일: 들여쓰기 = 호출 깊이, `>>` = 외부 콜백(앞 탭 제거). Frame·READY·IE 콜백도 `ELOG_EV`/`>> IE`로 (사용자 수정)
+
+**공통 로그 체계 — axlog.h 보강 (사용자 요청으로 Claude가 수정)**
+
+- `LOG_MARKET` 카테고리, `axLogCtx::owner`(`[화면:컨트롤]`), 인스턴스 번호 `@n`, `AXLOG_BEGIN` → RAII `axLogBeginScope`(재진입 시 바깥 seq/step/tag 복원)
+- `AXLOG_MODULE_TAG`는 DLL당 하나 규칙 정리 ([LogConvention.md](LogConvention.md) §2~§5, §9, §10)
+
+**CX_MarketPicker — 두 번째 적용 모듈 (사용자 수정, 빌드·실측 OK)**
+
+- `MainWnd.h/.cpp`: `MLOG`, `StateStr()`, `SetLogOwner()`, `SetsCode`/`SetsMarket`/`OnLButtonDown`에 입구·`in`/`out`·결정 로그
+- 확인: 클릭 → evOnClick → 중첩 `SetsCode` 재진입 번호 복원(`#2.6` → `#3.x` → `#2.7`), 종합화면 IB2000XX 피커 `@1/@2/@7/@8` 구분
+- 부하 조사(Wizard `[TR-RTT]` 함께): 시장 변경 클릭은 TR 맵당 1건(정상), **같은 종목 재입력은 피커 전부 unchanged인데 TR 10건 재조회(낭비)**. IB12010A·IB20008C는 skip → 개선은 보류(누적 항목)
+
+### 다음 할 일
+
+- CX_WEBEDGE 재빌드 후 IB2023Y0 최상위 번호 재확인, IB212800 종목 입력·탭 클릭 로그
+- (집) IE 전환 공동인증서 POST 테스트
+- 고도화 HTS 분석 3장(`_axisH`)부터 재개
+
+---
+
+## 2026-11-26 (목)
+
+### 한 일
+
+**CX_WEBEDGE — 연달아 Navigate 중복 방지** ([CX_WEBEDGE_Navigate.md](CX_WEBEDGE_Navigate.md))
+
+- `IsDupNavigate`(같은 원본 URL 500ms 이내 skip) 추가: `Navigate`(webView/IE 준비 후만), `Navigate_strUrl`, `NavigateCore`(auth 붙이기 전 rawUrl 비교 — auth에 시각이 들어가 최종 URL은 매번 다름)
+- `LogUrl`: `cmp_cd`/`menuType`/`cn` 값 표시, `url=` 안의 `%3F` 뒤(FDS) 가림, 끝 `&` 제거
+- 테스트 OK: IB2023Y0(이제 `NavigateAuth` 사용) 종목 변경 005930 → `NavigateAuth` 2번 중 2번째 `same url within 31 ms -> skip`, 실제 이동 1번. 수정 전에는 441800 변경 시 2번 이동(+ETF.aspx 리다이렉트 2번) 확인
+
+**공통 로그 체계 — 상관관계 로그** ([LogConvention.md](LogConvention.md) 신설)
+
+- CX_WEBEDGE에서 단계적으로 도입: `<#seq.step>` 요청 번호(입구에서만 `++seq`) → 콜백 `ELOG_EV` `.E<n>`(NavigationId로 요청에 묶음) → 비동기 꼬리표 `T`(OnTimer)·`R`(OnMessage DLL_OUBx, TR 응답)
+- `#0.E1` 원인: `NavigateFinalGet`(GET)·공동인증 POST 경로가 `IsDupNavigate`를 안 거쳐 `m_seqIssued` 미설정 → 사용자가 두 곳에 추가(검증은 내일)
+- 공통화(사용자 요청으로 Claude가 수정): `ibks/h/axlog.h`에 `LOG_WEB` + `axLogCtx`/`axlogc`/`AXLOG_BEGIN`/`AXLOG_SCOPE`(호출 깊이 들여쓰기)/`AXLOG_TAG` 추가(기존 axlog 무변경). `EdgeWnd.cpp/.h`의 `ELOG`를 `axlogc(m_log, LOG_WEB, …)`로 전환, `AXLOG_SCOPE` 23개 함수 (CP949 유지, diff cpp 67줄·h 10줄, 백업 scratchpad `bak_axlogc`)
+- 사용자 빌드·실측 OK (IB2023Y0): `#1.1~#4.1` + `WAIT`(사용자 추가) → `#4.T1~T4`(NavigateCore 깊이 3) → `#4.E1~E3`
+- IB212800 운영 배포 테스트: READY 뒤 로그 없음 → 맵이 READY에서 이동 안 하는 구조로 판단(위 누적 항목)
+
+**기타 검토**
+
+- 해외주식 Overnight 메일 검토 → 테스트 시점표·추가 확인 항목 정리(누적 "미국 23시간" 항목)
+- 고도화 `D:\src\IBKS\기획\고도화\HTS 분석` 문서 4종 개요 + axis-protocol-master 1~2장(G/W HEADER = `h/axisfm.h` `_fmH`, 처리 = `sock/Stream.cpp` `ParseFrame`/`WriteData`/`ResponseFM`) 대조 → **CX_WEBEDGE 끝난 뒤 3장(AXIS HEADER = `h/axis.h` `_axisH`)부터 재개**
+
+### 다음 할 일
+
+- IB980002 로그로 axlogc 전환 검증 (R 경로·깊이·`#1.E1`)
+- IB212800 종목 입력·탭 클릭 로그, 기존 DLL 동작 비교
+- (집) IE 전환 상태 공동인증서 로그인 POST 테스트
+- IB980002 로그인 페이지 원인(운영 DLL 비교), FnGuide PublicKey 배포 확인
+
+---
+
+## 2026-11-25 (수)
+
+### 한 일
+
+**CX_WEBEDGE — 병합 2~3단계** ([CX_WEBEDGE_Navigate.md](CX_WEBEDGE_Navigate.md) 신규)
+
+- 2-1 `BrowserPopup`(IB610900), 2-2 `Seturl2`(IB212800 탭 변경), 2-3 `BROWSERPOPUP.TXT` 팝업 모드(중복 1개만), 2-4 CIEWnd `GoBack`/`GoForward`/`BrowserPopup`/`Seturl2` — 빌드·테스트 OK
+- 3-1 Edge 실패 시 화면 안 IE 전환: 실패 지점 5곳 → `PostMessage(WM_EDGE_FAILED, why)`(번호는 IB771000과 맞춤, 6=DComp), 메시지박스 2개 → 로그, `OnEdgeFailed`(CAxBrowser + 받아 둔 URL + `evOnDblClk`), `[MODE] main` 없어도 Edge 생성 시도(7710 방식), why 5 경로 DPI 복원 순서 수정
+- 3-2 IE 경로 연결: `NavigateIE`, `Navigate`/`Seturl2`, `NavigateAuth`/`NavigateCore`, `NavigateFinalGet`, OnMessage 인증서 POST(`CHtmlView::Navigate2` POST), `GoBack`/`GoForward`
+- 강제 실패(why 6) 테스트: IB2023Y0 받아 둔 URL, IE GoBack/GoForward, Navigate2 GET(메뉴 8414 → LoadService.jsp) OK. `if (1)` 원복 확인
+- Navigate 계열 함수(10여 개)·URL 변수·설정 파일·눈에 띈 점 정리 문서 작성
+
+- Navigate 계열 전 경로 로그 추가(사용자 적용, `Output_DebugString` FormatV 버전 + `LogUrl` 파라미터 값 가림, 88곳 인자 개수 점검 OK). IE 쪽 `CAxBrowser` `OnBeforeNavigate2`/`OnNavigateComplete2`/`OnDocumentComplete`/`OnNavigateError`, Edge `add_NavigationCompleted`/`add_FrameNavigationStarting` 로그 추가
+- 로그 추적 결과: IB2023Y0(Navigate x5 → READY → 타이머 1회 이동), IB980002(Navigate2 8414 → PMHOWURL MAP → BrowserMode=1 → GetURL → MakeFinalUrl → FDS → GET) Edge·IE 강제 실패 모두 정상 동작
+- 발견: `m_bCertLogin`은 `GetAuthParam`이 정하며 `GetURL` 경로에서도 불림(문서 관찰 2번 정정). LoadService.jsp는 frameset이고 IB980002는 Edge·IE 모두 `regular.jsp` 로그인 페이지로 넘어감(브라우저 문제 아님), Edge `status=9`는 그 전환 때 끊긴 ISR00070 프레임
+
+**axis.exe** — 캡션바 끌기 중 화면 닫힘 크래시 덤프 분석·수정 (누적 목록 참고)
+
+### 다음 할 일
+
+- **연달아 Navigate 중복 방지 B안(`IsDupNavigate`) 적용·테스트** — 내일 바로
+- `LogUrl` FDS 가리기, IB980002 로그인 페이지 원인(운영 DLL 비교)
+- (집) IE 전환 상태 공동인증서 로그인 POST 테스트
+- FnGuide 테스트 맵 개발자에게 요청
+
+---
+
+## 2026-11-24 (화)
+
+### 한 일
+
+**CX_WEBEDGE — 소스 이원화 정리** (11-23 CX_EDGEWnd 방어 로직 작업에 이어서)
+
+- 원인 확인: `CONTROL/CX_EDGEWnd`와 `CONTROL/CX_WebView`가 둘 다 `CX_WEBEDGE.dll`을 같은 경로로 출력. 운영·UAT 배포본은 `CX_WebView.pdb`가 박혀 있어 **CX_WebView 소스로 빌드된 것** → 어제 작업은 배포본과 다른 소스였음
+- 맵별 의존 확인: `Navigate2`·생성 후 `evOnDblClk`(IB201800, IB980002)는 CX_WebView에만, `BrowserPopup`(IB498973, IB610900)·`Seturl2`(IB212800)는 CX_EDGEWnd에만 → 병합 필요. 전 개발자가 익숙한 **CX_WebView를 기준**으로 결정
+- 오프라인 빌드: `packages`에 없던 WebView2 x86·cpprest x86 바이너리를 `AXIS\packages`(같은 버전)에서 복사, `NuGet.Config` 추가, include 경로 `$(SolutionDir)` → `$(ProjectDir)` (배포 DLL은 cpprest DLL을 import하지 않음)
+- 프로젝트·폴더 이름 변경: `CX_WebView.*` → `CX_WEBEDGE.*`(git mv), 폴더 `CONTROL/CX_WEBEDGE`, axis.sln 321행. 빌드 확인
+- 전 개발자 수정본 반영(`EdgeWnd.cpp/.h`, odl id 5): FnGuide `NavigateAuth`(RSA-OAEP, 기한 12-30), `Navigate2` 구분 3/5, OnMessage 버퍼·NULL 방어, `URLEncode` 부호 버그, `CheckCloude` 레지스트리 방식
+- 크래시 지점 수정: `Navigate`/`Navigate_strUrl`의 `char[256]`+`strcpy_s` → `ToWide()`, `GoBack`/`GoForward` NULL 검사, 생성 전 Navigate 재시도(최대 10회) — 화면 정상 확인
+- 2-1 `BrowserPopup`(dispid 6) 코드 반영 (h/cpp/odl 번호 일치 확인, 빌드·테스트는 내일)
+- 라이브러리 버전 점검: CX_EDGEWnd는 헤더 2151.40 + x86 바이너리 3595.46 혼재, 배포 로더는 운영 dev 1.0.622.22 / exe 1.0.1587.40
+
+**기타**
+
+- 공동인증서 원리 정리: NPKI 폴더 이름은 무관(SDK가 `signCert.der` 내용의 DN으로 찾음, `queryDn` → `sign()`), 서버가 준 DN 기준
+- `flag=0x30`(ENX+CAX) 로그 해석: 인증서·암호화 없이 로그인된 회차(OCX 시세전용 `norm='1'` 가능성)
+- OCX `axlogon_mid` 오프셋이 Wizard `CertifyId`(ID 로그인 24/34)와 일치함 확인, `loginERR` 사유 메시지 추가 확인
+
+### 다음 할 일
+
+- CX_WEBEDGE 2-1 빌드·테스트 → 2-2 `Seturl2`부터 이어서 (누적 목록 참고)
+- 남은 `Guard.cpp.utf8.tmp2` 임시 파일 정리
 
 ---
 
