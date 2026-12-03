@@ -1,0 +1,2655 @@
+NO.	구분		IBK MSGID	TR	API명	함수명	기능상세
+1	인증서	인증서관리	0101	pmhoatca	인증서발급	issueCert	클라이언트로부터 공개키를 전달받아 인증서를 발급한다.
+2			0102	pmhoatca	인증서갱신	reIssueCert	만료가 도래한 인증서를 폐기하고, 인증서를 재발급한다.
+3			0103	pmhoatca	인증서폐기	discardCert	인증서를 폐기한다.
+4			0104	piboatca	인증서조회	inquiryCert	인증서를 조회한다.
+5		로그인	0105	piboatca	인증서로그인사전거래등록	regLoginPreTran	로그인을 위해 사전거래를 등록하고 NONCE값을 받아온다.
+6			0106	piboatca	인증서로그인거래검증	verifyLoginTran	로그인을 위한 서명메시지를 검증한다.
+7			0109	piboatca	사전거래없는인증서로그인거래검증	verifyLoginTranWithoutPreTran	로그인을 위한 서명메시지를 검증한다.
+8		서명검증	0107	piboatca	인증서사전거래등록	regPreTran	금융거래를 위한 사전거래를 등록한다.
+9			0108	piboatca	인증서거래검증	verifyTran	금융거래를 위한 서명메시지를 검증한다.
+10			0110	piboatca	사전거래없는인증서거래검증	verifyTranWithoutPreTran	금융거래를 위한 서명메시지를 검증한다.
+11	OTP	OTP관리	0201	pmhoatca	OTP발급	issueOtp	OTP생성키를 생성하고 발급을 처리한다.
+12			0202	pmhoatca	OTP폐기	discardOtp	OTP를 폐기한다.
+13			0203	piboatca	OTP조회	inquiryOtp	OTP정보를 조회한다.
+14			0204	pmhoatca	OTP잠김해제	unlockOtp	OTP잠김해제를 처리한다.
+15		OTP검증	0205	piboatca	OTP사전거래등록	regOtpPreTran	OTP사전거래정보를 등록한다.
+16			0206	piboatca	OTP시간요청	reqOtpTime	OTP시간정보를 반환한다.
+17			0207	pmhoatca	OTP등록	regOtp	생성된 OTP값을 저장한다.
+18			0208	pmhoatca	OTP검증	verifyOtp	등록된 OTP값을 검증한다.
+19	인증	"인증서
+PIN관리"	0301	pmhoatca	인증서 PIN등록	regPin	인증서 PIN을 등록한다.
+20			0302	pmhoatca	인증서 PIN변경	modifyPin	인증서 PIN을 변경한다.
+21			0303	pmhoatca	인증서 PTN등록	regPtn	인증서 PTN을 등록한다.
+22			0304	pmhoatca	인증서 PTN변경	modifyPtn	인증서 PTN을 변경한다.
+23		"OTP
+PIN관리"	0308	pmhoatca	OTP PIN등록	regOtpPin	OTP PIN을 등록한다.
+24			0309	pmhoatca	OTP PIN변경	modifyOtpPin	OTP PIN을 변경한다.
+25		BIO관리	0305	pmhoatca	BIO등록	regBio	BIO를 등록한다.
+26			0306	pmhoatca	BIO사용중지	disuseBio	BIO를 사용중지한다.
+27		인증	0307	piboatca	인증서 PIN인증	authPin	인증서 PIN인증이 필요한 경우 PIN정보를 검증한다.
+28			0310	piboatca	OTP PIN인증	authOtpPin	OTP PIN인증이 필요한 경우 PIN정보를 검증한다.
+29	서비스		0401	piboatca	서비스가입여부조회	inquiryService	서비스 가입여부를 조회한다.
+30			0402	pmhoatca	서비스 폐기	discardService	전체 서비스를 폐기한다.
+31	비대면계좌확인		0501	pmhoatca	비대면육안확인상태변경	updateNcfrStatus	비대면육안확인 상태를 변경한다.
+32	기기별 인증서발급 채널목록 조회		0111	piboatca	기기별 인증서발급 채널목록 조회	getIssuedCertChnlList	기기별 활성화된 인증서가 발급된 채널목록을 조회한다.
+33	Wink 관리자 연동		0601	piboatca	인증서 조회	geWinkAdminCertList	고객이 발급받은 활성화된 인증서 목록을 조회한다.
+34			0601	piboatca	인증오류 조회	getWinkAdminAuthErorList	고객 인증오류 목록을 조회한다.
+35			0603	piboatca	OTP오류횟수 조회	getWinkAdminfOtpErorList	고객 OTP오류횟수 목록을 조회한다.
+36	고객인증수단조회		0604	piboatca	고객인증수단조회	inquiryCertAuthMethodByCust	고객번호로 조회하여 활성화된 인증서, 인증등록수단, 사설인증등록방법코드를 조회한다.
+37	"중계서버
+호출전용"	사용자인증	0701	piboatca	인증서사용자인증	authUserByRelay	사용자인증이 필요한 경우 사용자인증정보를 검증한다. (인증 성공 시 거래번호 리턴)
+38		로그인거래	0702	piboatca	인증서로그인거래검증(중계서버 호출)	verifyLgnTranWithoutAuthUserByRelay	중계서버에서 호출한 로그인 거래를 위한 서명메시지를 검증한다. (직전 인증결과 체크)
+39		금융거래	0703	piboatca	인증서거래검증(중계서버 호출)	verifyTranWithoutAuthUserByRelay	중계서버에서 호출한 금융거래를 위한 서명메시지를 검증한다. (직전 인증결과 체크)
+40	고객채널목록조회		0112	piboatca	고객채널목록조회	inquiryCustChnlList	고객번호(또는 요청채널구분코드와 함꼐) 조회하여 고객이 인증서를 발급(폐기 포함)받은 매채구분코드(채널) 목록을 얻어온다.
+
+
+
+
+COMMON HEADER(로그인 제외)				
+				
+구분	TYPE	길이	필드명	비   고
+INPUT	CHAR	4	MSG ID	4자리의 숫자(ex : 인증서 발급 - 0101 등)
+	CHAR	16	기기별 UNIQUE VALUE	기기별 UNIQUE VALUE
+	CHAR	8	Filler	
+	CHAR		REQUEST DATA	REQUEST DATA
+OUTPUT	CHAR	80	응답로그	
+	CHAR		RESPONSE DATA	RESPONSE DATA
+				
+TR				
+TR NAME		ATON TR	TR NAME	ATON TR
+piboatca		"인증서조회
+(ATON0004)"	pmhoatca	"인증서발급
+(ATON0001)"
+		"인증서로그인사전거래등록
+(ATON0005)"		"인증서갱신
+(ATON0002)"
+		"인증서로그인거래검증
+(ATON0006)"		"인증서폐기
+(ATON0003)"
+		"사전거래없는인증서로그인거래검증
+(ATON0007)"		"OTP발급
+(ATON0011)"
+		"인증서사전거래등록
+(ATON0008)"		"OTP폐기
+(ATON0012)"
+		"인증서거래검증
+(ATON0009)"		"OTP잠김해제
+(ATON0014)"
+		"사전거래없는인증서거래검증
+(ATON0010)"		"OTP등록
+(ATON0017)"
+		"OTP조회
+(ATON0013)"		"OTP검증
+(ATON0018)"
+		"OTP사전거래등록
+(ATON0015)"		"인증서 PIN등록
+(ATON0019)"
+		"OTP시간요청
+(ATON0016)"		"인증서 PIN변경
+(ATON0020)"
+		"인증서 PIN인증
+(ATON0025)"		"인증서 PTN등록
+(ATON0021)"
+		"OTP PIN인증
+(ATON0028)"		"인증서 PTN변경
+(ATON0022)"
+		"서비스가입여부조회
+(ATON0029)"		"OTP PIN등록
+(ATON0026)"
+		"기기별 인증서발급 채널목록 조회
+(ATON0032)"		"OTP PIN변경
+(ATON0027)"
+		인증서 조회		"BIO등록
+(ATON0023)"
+		인증오류 조회		"BIO사용중지
+(ATON0024)"
+		OTP오류횟수 조회		"서비스 폐기
+(ATON0030)"
+		"고객인증수단조회
+(ATON0036)"		"비대면육안확인상태변경
+(ATON0031)"
+		"인증서사용자인증
+(ATON0037)"		
+		인증서로그인거래검증(중계서버 호출)		
+		인증서거래검증(중계서버 호출)		
+		"고객채널목록조회
+(ATON0040)"		
+				
+LOGIN(axlogonc)				
+TR	TYPE	길이	필드명	비   고
+INPUT	CHAR	12	user id	
+	CHAR	10	user password	
+	CHAR	10	"optn
+ - AS-IS :
+    [0] : 0-최초 2-강제
+    [1] : SAVE CA passwd
+    [2] : Only Sise
+    [3] : 0:직원 1:고객
+    [4] : P-파생왕 Z-TS
+ - TO-BE :
+    [0] : 5-최초 6-강제
+    [1] : SAVE CA passwd
+    [2] : Only Sise
+    [3] : 0:직원 1:고객
+    [4] : P-파생왕 Z-TS"	"MTS/고객용 HTS의 경우 ATON인증인 경우
+[0]의 값은 '5'로 셋팅
+그 밖의 시세전용/공동인증은 '0'으로 셋팅"
+	CHAR	30	Filler for SignKoread	
+	CHAR	15	PC IP	
+	CHAR	16	MAC Address	
+	CHAR	4	MSG ID	4자리의 숫자(ex : 인증서 발급 - 0101 등)
+	CHAR	16	기기별 UNIQUE VALUE	기기별 UNIQUE VALUE
+	CHAR	8	Filler	
+	CHAR	7486	ATON  LOGIN	"공동인증인 경우
+  공동인증 서명값
+ATON 인증인 경우
+  사전거래없는인증서로그인거래검증"
+				
+				
+				
+				
+				
+				
+
+API 명		서명원문등록								
+함수명		regPreTranByRelay								
+기    능    개    요										
+". 서명원문 등록
+  (1) Web에서 인증서 업무를 처리하기 위한 서명원문, 축약서명공개키 등록한다."										
+										
+										
+										
+										
+Parameter (HashMap)										
+번호	한글명	영문명	길이	필수여부	비    고			참  고	예    시	
+1	매체구분코드	RQST_CHNL_DCD	20	필수	API를 호출한 매체구분코드			Web	(예) PIS	
+2	로그인거래여부	REL_TRAN_LGN_YN	1	필수	Y:로그인, N:금융거래			Web		
+3	거래상세구분코드	REL_TRAN_DTL_DCD	3		업무에서 정의한 현재 화면의 거래상세구분코드			Web		
+4	축약서명공개키	CPRS_PUB_KEY	1024		로그인여부(=Y)인 경우 필수 (NULL 이거나 빈문자열이면 '필수항목누락(000101)' 발생함			Web		
+5	거래전자서명원문내용	TRAN_ELSG_ONTT_CON	1000		로그인여부(=N)인 경우 필수 (NULL 이거나 빈문자열이면 '필수항목누락(000101)' 발생함			Web		
+6	고객번호	CUST_NO	20		로그인여부(=N)인 경우 필수 (NULL 이거나 빈문자열이면 '필수항목누락(000101)' 발생함			Web		
+합계			2068							
+Return (HashMap)										
+번호	한글명	영문명	길이	필수여부	비    고				예    시	
+1	에러코드	ERR_CD	6	필수	오류코드				(예) 000000	
+2	연계거래번호	REL_TRAN_NO	20	성공시 필수	연계거래번호					
+3	연계간편인증번호	REL_TRAN_EASY_NO	10	성공시 필수	연계간편인증번호					
+합계			36							
+오류코드										
+번호	오류코드	오류내용								
+1	000000	서명원문등록성공								
+2	000101	필수항목누락								
+3	000102	필수항목길이오류								
+4	100101	Connection 실패								
+5	100102	SQL 수행 오류								
+6	060002	연계거래번호 생성 실패								
+7	060101	연계간편번호 중복 오류								
+8	900801	서명원문등록오류								
+
+
+
+
+API 명		서명메시지등록여부조회								
+함수명		inquiryRegTranByRelay								
+기    능    개    요										
+". 서명메시지등록여부 조회
+  (1) 채널에서 서명메시지를 등록했는지 여부를 조회한다."										
+										
+										
+										
+										
+Parameter (HashMap)										
+번호	한글명	영문명	길이	필수여부	비    고			참  고	예    시	
+1	매체구분코드	RQST_CHNL_DCD	20	필수	API를 호출한 매체구분코드			Web	(예) PIS	
+2	연계거래번호	REL_TRAN_NO	20	필수	연계거래번호			Web		
+3	연계간편인증번호	REL_TRAN_EASY_NO	10	필수	연계간편인증번호			Web		
+합계			50							
+Return (HashMap)										
+번호	한글명	영문명	길이	필수여부	비    고				예    시	
+1	에러코드	ERR_CD	6	필수	오류코드				(예) 000000	
+2	REG_TRAN_YN	REG_TRAN_YN	1	성공시 필수	Y:등록, N:미등록					
+합계			7							
+오류코드										
+번호	오류코드	오류내용								
+1	000000	서명메시지등록여부조회성공								
+2	000101	필수항목누락								
+3	000102	필수항목길이오류								
+4	100101	Connection 실패								
+5	100102	SQL 수행 오류								
+6	060004	연계원장 조회 실패								
+7	060005	매체구분코드 일치 실패								
+8	060006	존재하지않은 거래번호								
+9	060007	연계거래 유효시간 초과								
+10	900805	서명메시지등록여부조회오류								
+
+
+
+
+API 명		인증거래번호조회								
+함수명		inquiryAuthTranNoByRelay								
+기    능    개    요										
+". 인증거래번호 조회
+  (1) 직전 인증 성공한 인증거래번호를 조회한다."										
+										
+										
+										
+										
+Parameter (HashMap)										
+번호	한글명	영문명	길이	필수여부	비    고			참  고	예    시	
+1	매체구분코드	RQST_CHNL_DCD	20	필수	API를 호출한 매체구분코드			Web	(예) PIS	
+2	연계거래번호	REL_TRAN_NO	20	필수	연계거래번호			Web		
+3	연계간편인증번호	REL_TRAN_EASY_NO	10	필수	연계간편인증번호			Web		
+합계			50							
+Return (HashMap)										
+번호	한글명	영문명	길이	필수여부	비    고				예    시	
+1	에러코드	ERR_CD	6	필수	오류코드				(예) 000000	
+2	인증거래번호	AUTH_TRAN_NO	20	성공시 필수	이후 사용자인증없는인증서로그인/금융거래검증 전문 호출 시 인증 통과 여부 체크 Chaining-Verification					
+합계			26							
+오류코드										
+번호	오류코드	오류내용								
+1	000000	인증거래번호조회성공								
+2	000101	필수항목누락								
+3	000102	필수항목길이오류								
+4	100101	Connection 실패								
+5	100102	SQL 수행 오류								
+6	060004	연계원장 조회 실패								
+7	060005	매체구분코드 일치 실패								
+8	060006	존재하지않은 거래번호								
+9	060007	연계거래 유효시간 초과								
+10	060008	연계거래상태 천이 오류								
+11	900805	인증거래번호조회오류								
+
+
+
+
+
+API 명		인증서로그인서명메시지검증								
+함수명		verifyLoginTranByRelay								
+기    능    개    요										
+". 인증서 로그인서명메시지 검증
+  (1) 인증서 로그인거래 서명 메시지를 검증한다."										
+										
+										
+										
+										
+Parameter (HashMap)										
+번호	한글명	영문명	길이	필수여부	비    고			참  고	예    시	
+1	매체구분코드	RQST_CHNL_DCD	20	필수	API를 호출한 매체구분코드			Web	(예) PIS	
+2	연계거래번호	REL_TRAN_NO	20	필수	연계거래번호			Web		
+3	연계간편인증번호	REL_TRAN_EASY_NO	10	필수	연계간편인증번호			Web		
+4	인증거래번호	AUTH_TRAN_NO	20	필수	직전 AuthUser 전문 호출의 인증 통과 여부 체크 Chaining-Verification			Web		
+합계			70							
+Return (HashMap)										
+번호	한글명	영문명	길이	필수여부	비    고				예    시	
+1	에러코드	ERR_CD	6	필수	오류코드				(예) 000000	
+2	고객번호	CUST_NO	20	성공시 필수	고객번호					
+3	거래검증성공여부	VRFC_SUCC_YN	1	성공시 필수	Y:성공, N:실패					
+4	축약서명공개키	CPRS_PUB_KEY	1024	성공시 필수	축약서명공개키					
+합계			1051							
+오류코드										
+번호	오류코드	오류내용								
+1	000000	인증서로그인서명메시지검증성공								
+2	000001	사설인증서버 접속 오류								
+3	000003	파라메터 null 오류								
+4	000004	파라메터 길이 초과 오류								
+5	000101	필수항목누락								
+6	000102	필수항목길이오류								
+7	100101	Connection 실패								
+8	100102	SQL 수행 오류								
+9	020102	이용자접속기기정보불일치								
+10	030101	등록되지 않은 인증서일련번호								
+11	030104	인증서 폐기 상태								
+12	030201	인증서 유효기간 만료								
+13	030302	서명내용 불일치		서명내용 불일치	서명내용 불일치	서명내용 불일치	서명내용 불일치		서명내용 불일치	서명내용 불일치
+14	030303	서명메시지 오류 (발급정보 불일치)		서명메시지 오류 (발급정보 불일치)	서명메시지 오류 (발급정보 불일치)	서명메시지 오류 (발급정보 불일치)	서명메시지 오류 (발급정보 불일치)		서명메시지 오류 (발급정보 불일치)	서명메시지 오류 (발급정보 불일치)
+15	030304	서명메시지 오류 (유효하지 않은 인증서)		서명메시지 오류 (유효하지 않은 인증서)	서명메시지 오류 (유효하지 않은 인증서)	서명메시지 오류 (유효하지 않은 인증서)	서명메시지 오류 (유효하지 않은 인증서)		서명메시지 오류 (유효하지 않은 인증서)	서명메시지 오류 (유효하지 않은 인증서)
+16	030305	서명메시지 오류 (서명검증 실패)		서명메시지 오류 (서명검증 실패)	서명메시지 오류 (서명검증 실패)	서명메시지 오류 (서명검증 실패)	서명메시지 오류 (서명검증 실패)		서명메시지 오류 (서명검증 실패)	서명메시지 오류 (서명검증 실패)
+17	030306	서명메시지 오류 (서명메시지 형식 오류)		서명메시지 오류 (서명메시지 형식 오류)	서명메시지 오류 (서명메시지 형식 오류)	서명메시지 오류 (서명메시지 형식 오류)	서명메시지 오류 (서명메시지 형식 오류)		서명메시지 오류 (서명메시지 형식 오류)	서명메시지 오류 (서명메시지 형식 오류)
+18	030401	유효하지 않은 인증거래번호								
+19	030402	유효시간 초과 인증거래번호"								
+20	060006	존재하지않은 거래번호								
+21	060007	연계거래 유효시간 초과								
+22	060008	연계거래상태 천이 오류								
+23	060009	연계거래구분코드 체크 오류								
+24	060011	서명원문 복호화 오류								
+25	060013	서명원문 복호화 파라메터 오류								
+26	060014	인증거래번호 불일치 오류								
+27	900806	인증서로그인서명메시지검증실패								
+28	999991	엔진 API 호출 오류								
+
+
+
+
+
+
+API 명		인증서금융거래서명메시지검증								
+함수명		verifyTranByRelay								
+기    능    개    요										
+". 인증서 금융거래 서명메시지 검증
+  (1) 인증서  금융거래 서명 메시지를 검증한다."										
+										
+										
+										
+										
+Parameter (HashMap)										
+번호	한글명	영문명	길이	필수여부	비    고			참  고	예    시	
+1	매체구분코드	RQST_CHNL_DCD	20	필수	API를 호출한 매체구분코드			Web	(예) PIS	
+2	연계거래번호	REL_TRAN_NO	20	필수	연계거래번호			Web		
+3	연계간편인증번호	REL_TRAN_EASY_NO	10	필수	연계간편인증번호			Web		
+4	인증거래번호	AUTH_TRAN_NO	20	필수	직전 AuthUser 전문 호출의 인증 통과 여부 체크 Chaining-Verification			Web		
+합계			70							
+Return (HashMap)										
+번호	한글명	영문명	길이	필수여부	비    고				예    시	
+1	에러코드	ERR_CD	6	필수	오류코드				(예) 000000	
+2	고객번호	CUST_NO	20	성공시 필수	고객번호					
+3	거래검증성공여부	VRFC_SUCC_YN	1	성공시 필수	Y:성공, N:실패					
+합계			27							
+오류코드										
+번호	오류코드	오류내용								
+1	000000	인증서금융거래서명메시지검증성공								
+2	000001	사설인증서버 접속 오류								
+3	000003	파라메터 null 오류								
+4	000004	파라메터 길이 초과 오류								
+5	000101	필수항목누락								
+6	000102	필수항목길이오류								
+7	100101	Connection 실패								
+8	100102	SQL 수행 오류								
+9	020102	이용자접속기기정보불일치								
+10	030101	등록되지 않은 인증서일련번호								
+11	030104	인증서 폐기 상태								
+12	030201	인증서 유효기간 만료								
+13	030302	서명내용 불일치		서명내용 불일치	서명내용 불일치	서명내용 불일치	서명내용 불일치		서명내용 불일치	서명내용 불일치
+14	030303	서명메시지 오류 (발급정보 불일치)		서명메시지 오류 (발급정보 불일치)	서명메시지 오류 (발급정보 불일치)	서명메시지 오류 (발급정보 불일치)	서명메시지 오류 (발급정보 불일치)		서명메시지 오류 (발급정보 불일치)	서명메시지 오류 (발급정보 불일치)
+15	030304	서명메시지 오류 (유효하지 않은 인증서)		서명메시지 오류 (유효하지 않은 인증서)	서명메시지 오류 (유효하지 않은 인증서)	서명메시지 오류 (유효하지 않은 인증서)	서명메시지 오류 (유효하지 않은 인증서)		서명메시지 오류 (유효하지 않은 인증서)	서명메시지 오류 (유효하지 않은 인증서)
+16	030305	서명메시지 오류 (서명검증 실패)		서명메시지 오류 (서명검증 실패)	서명메시지 오류 (서명검증 실패)	서명메시지 오류 (서명검증 실패)	서명메시지 오류 (서명검증 실패)		서명메시지 오류 (서명검증 실패)	서명메시지 오류 (서명검증 실패)
+17	030306	서명메시지 오류 (서명메시지 형식 오류)		서명메시지 오류 (서명메시지 형식 오류)	서명메시지 오류 (서명메시지 형식 오류)	서명메시지 오류 (서명메시지 형식 오류)	서명메시지 오류 (서명메시지 형식 오류)		서명메시지 오류 (서명메시지 형식 오류)	서명메시지 오류 (서명메시지 형식 오류)
+18	030401	유효하지 않은 인증거래번호								
+19	030402	유효시간 초과 인증거래번호"								
+20	060006	존재하지않은 거래번호								
+21	060007	연계거래 유효시간 초과								
+22	060008	연계거래상태 천이 오류								
+23	060009	연계거래구분코드 체크 오류								
+24	060011	서명원문 복호화 오류								
+25	060013	서명원문 복호화 파라메터 오류								
+26	060014	인증거래번호 불일치 오류								
+27	900807	인증서금융거래서명메시지검증오류								
+28	999991	엔진 API 호출 오류								
+
+
+
+
+
+API 명		OTP조회								
+함수명		inquiryOtp								
+FORM/TR		ATON0013								
+기    능    개    요										
+". OTP 상세내역을 조회한다.  (IBK MBGID 0203)
+  (1) 고객번호와 OTP일련번호를 이용하여 조회한다.
+     ㄱ. OTP일련번호(OTP_SEQ_NO)만 설정한 경우 해당 OTP일련번호로 조회
+          - 조회 결과 미존재 시 040101(등록되지 않은 OTP 일련번호) 에러코드 리턴
+          - 조회 결과 존재 시 000000(정상) 에러코드 및 조회결과 리턴
+     ㄴ. 고객번호(CUST_NO)만 설정한 경우 해당 고객번호+인증서상태(정상 또는 잠김)으로 조회
+          - 조회 결과 미존재 시 040102(등록되지 않은 고객번호) 에러코드 리턴
+          - 조회 결과 존재 시 000000(정상) 에러코드 및 조회결과 리턴 
+     ㄷ. OTP일련번호(OTP_SEQ_NO)+고객번호(CUST_NO) 설정한 경우 해당 OTP일련번호로 먼저 조회 후 고객번호 일치여부 확인
+          - 조회 결과 미존재 시 040101(등록되지 않은 OTP 일련번호) 에러코드 리턴
+          - 조회 결과 존재 시 입력으로 들어온 고객번호(CUST_NO)로 일치 여부 체크
+            . 불일치하는 경우 040103(OTP 일련번호와 고객번호 불일치) 에러코드 리턴
+            . 일치하는 경우 000000(정상) 에러코드 및 조회결과 리턴
+  (2) 고객번호로 조회할 경우 최종 발급상태인 OTP정보를 조회한다."										
+										
+										
+										
+										
+Parameter (HashMap)										
+번호	한글명	영문명	길이	필수여부	비    고			참  고	예    시	
+1	매체구분코드	RQST_CHNL_DCD	20	필수	API를 호출한 매체구분코드			APP	(예) PIS	
+2	고객번호	CUST_NO	20		"고객번호
+(OTP일련번호와 고객번호는 개별적 필수값은 아니지만 최소 두가지 중 하나는 필수로 입력되어야 함. 두 필드 모두 미입력시 '필수항목누락' 에러코드(000101) 발생함)"			APP		
+3	OTP일련번호	OTP_SEQ_NO	12		"OTP일련번호
+(OTP일련번호와 고객번호는 개별적 필수값은 아니지만 최소 두가지 중 하나는 필수로 입력되어야 함. 두 필드 모두 미입력시 '필수항목누락' 에러코드(000101) 발생함)"			MSB		
+합계(null)			55							
+합계			52							
+Return (HashMap)										
+번호	한글명	영문명	길이	필수여부	비    고				예    시	
+1	에러코드	ERR_CD	6	필수	오류코드				(예) 000000	
+2	OTP일련번호	OTP_SEQ_NO	12	성공시 필수	OTP일련번호					
+3	고객번호	CUST_NO	20	성공시 필수	고객번호					
+4	OTP상태구분코드	OTP_STTS_DCD	2	성공시 필수	10 : 발급,  30 : 폐기					
+5	OTP발급일시	OTP_ISNC_TS	17	성공시 필수	OTP발급일시 (yyyyMMddHHmmsssss)	OTP발급일시	OTP발급일시			
+6	OTP잠김일시	OTP_LOCK_TS	17	성공시 필수	OTP잠김일시 (yyyyMMddHHmmsssss)	OTP잠김일시	OTP잠김일시			
+7	OTP폐기일시	OTP_DCRD_TS	17	성공시 필수	OTP폐기일시 (yyyyMMddHHmmsssss)	OTP폐기일시	OTP폐기일시			
+8	유효기간시작년월일	VLTE_STTG_YMD	8	성공시 필수	유효기간시작년월일	유효기간시작년월일	유효기간시작년월일			
+9	유효기간만료년월일	VLTE_EXPY_YMD	8	성공시 필수	유효기간만료년월일	유효기간만료년월일	유효기간만료년월일			
+10	OTP만료공지여부	OTP_EXPY_GDNC_YN	1	성공시 필수	OTP만료공지여부	인증서거래등록일시	인증서거래등록일시			
+11	이용자접속기기ID	USR_CCTN_MCTL_ID	200	성공시 필수	이용자접속기기ID	이용자접속기기ID	이용자접속기기ID			
+12	OTP PIN최대오류허용횟수	OTP_PIN_MAX_EROR_ALWN_CNT	3	성공시 필수	OTP PIN최대오류허용건수	유효기간시작년월일	유효기간시작년월일			
+13	OTP PIN오류횟수	OTP_PIN_EROR_CNT	3	성공시 필수	OTP PIN오류횟수					
+14	OTP잠김여부	OTP_LOCK_YN	1	성공시 필수	OTP잠김여부					
+15	OTP최종검증일시	OTP_LAST_VRFC_TS	17	성공시 필수	OTP최종검증일시 (yyyyMMddHHmmsssss)	OTP최종검증일시	OTP최종검증일시			
+16	검증오류횟수	VRFC_EROR_CNT	3	성공시 필수	검증오류횟수					
+합계(null)			351							
+합계			335							
+오류코드										
+번호	오류코드	오류내용								
+1	000000	OTP조회성공								
+2	000101	필수항목누락								
+3	100101	Connection 실패								
+4	100102	SQL 수행 오류								
+5	040101	등록되지 않은 OTP일련번호								
+6	040102	등록되지 않은 고객번호								
+7	040103	OTP일련번호와 고객번호 불일치								
+8	900304	OTP조회실패								
+
+
+
+
+
+API 명		OTP검증								
+함수명		verifyOtp								
+FORM/TR		ATON0018								
+기    능    개    요										
+. OTP를 검증한다.  (IBK MBGID 0208)										
+										
+										
+										
+										
+Parameter (HashMap)										
+번호	한글명	영문명	길이	필수여부	비    고			참  고	예    시	
+1	매체구분코드	RQST_CHNL_DCD	20	필수	API를 호출한 매체구분코드			APP	(예) PIS	
+2	mSB버전값	MSB_VRSN_VL	32		라이브러리 버전 정보			MSB	타 매체 이용 시 ***** 입력하면 skip 처리	
+3	고객번호	CUST_NO	20	필수	고객번호			APP		
+4	OTP일련번호	OTP_SEQ_NO	12	필수	OTP일련번호			MSB		
+5	OTP거래번호	OTP_TRAN_NO	20	필수	OTP거래번호			APP		
+6	PIN데이터내용	PIN_DATA_CON	64		핀데이터내용 (HexString, 64Byte)			APP		
+7	사전거래사용여부	PRE_TRAN_USE_YN	1		사전거래사용여부					
+8	고객입력OTP값	OTP_CLI_VL	6		고객입력OTP값					
+합계(null)			183							
+합계			175							
+Return (HashMap)										
+번호	한글명	영문명	길이	필수여부	비    고				예    시	
+1	에러코드	ERR_CD	6	필수	오류코드				(예) 000000	
+2	OTP검증성공여부	OTP_VRFC_SUCC_YN	1	필수	OTP검증성공여부					
+3	OTP검증최대오류허용횟수	OTP_VRFC_MAX_EROR_ALWN_CNT	3	필수	OTP검증최대오류허용횟수					
+4	OTP검증오류횟수	OTP_VRFC_EROR_CNT	3	필수	OTP검증오류횟수					
+합계(null)			17							
+합계			13							
+오류코드										
+번호	오류코드	오류내용								
+1	000000	OTP검증성공								
+2	000101	필수항목누락								
+3	000102	필수항목길이오류								
+4	010101	mSB버전정보불일치								
+5	100101	Connection 실패								
+6	100102	SQL 수행 오류								
+7	040101	등록되지 않은 OTP일련번호								
+8	040103	OTP일련번호와 고객번호 불일치								
+9	040104	OTP 잠김 상태								
+10	040105	OTP 폐기 상태								
+11	040201	유효하지않은 거래번호								
+12	040202	OTP값 암복호화 오류								
+13	040203	OTP값 불일치								
+14	040204	OTP값 중복검증 요청								
+15	900404	OTP검증실패								
+
+
+
+
+
+
+
+typedef struct tagINQUIRY_REG_TRAN_BY_RELAY_RES
+{
+    char        ERR_CD                    [ERR_CD_LEN(6)                       + 1];    /* 에러코드             (필수       )  오류코드                                */
+    char        REG_TRAN_YN               [REG_TRAN_YN_LEN(1)                  + 1];    /* 서명메시지등록여부   (성공시 필수)  서명메시지등록여부(Y:등록, N:미등록)    */
+    char        CRTC_PTRN_DCD             [CRTC_PTRN_DCD_LEN(2)                + 1];    /* 인증유형구분코드     (REG_TRAN_YN='Y'인 경우 필수)  인증유형구분코드(10:PIN, 20:BIO, 30:PTN)*/
+    char        BIO_CRTC_DCD              [BIO_CRTC_DCD_LEN(2)                 + 1];    /* BIO인증구분코드      (REG_TRAN_YN='Y'인 경우 필수)  BIO인증구분코드(00:사용안함, 01:지문, 02:안면) */
+    char        BIO_CRTC_SUCC_YN          [BIO_CRTC_SUCC_YN_LEN(1)             + 1];    /* 바이오인증성공여부   (REG_TRAN_YN='Y'인 경우 필수)  바이오인증성공여부(Y:성공, N:실패)      */
+    char        LAST_ERR_CD               [LAST_ERR_CD_LEN(6)                  + 1];    /* 가장최근에러코드     (           )  가장최근에러코드                        */
+    char        LAST_ERR_TS               [LAST_ERR_TS_LEN(17)                  + 1];    /* 가장최근에러일시     (           )  가장최근에러일시                        */
+} INQUIRY_REG_TRAN_BY_RELAY_RES;
+#define SZ_INQUIRY_REG_TRAN_BY_RELAY_RES    sizeof(INQUIRY_REG_TRAN_BY_RELAY_RES)
+
+
+/* =============================================================================
+ * 
+ * 인증거래번호 조회 구조체 정의 (MSG_ID = inquiryAuthTranNoByRelay)      
+ *  msg id : 0806
+ * . 직전 인증 성공한 인증거래번호를 조회한다.
+ * 
+ * =============================================================================
+ */
+   
+typedef struct tagINQUIRY_AUTH_TRAN_NO_BY_RELAY_REQ
+{  
+    char        RQST_CHNL_DCD             [RQST_CHNL_DCD_LEN(20)                + 1];    /* 요청매체구분코드          (필수)    API를 호출한 매체구분코드               */
+    char        REL_TRAN_NO               [REL_TRAN_NO_LEN(20)                  + 1];    /* 연계거래번호              (필수)    연계거래번호                            */
+    char        REL_TRAN_EASY_NO          [REL_TRAN_EASY_NO_LEN(10)             + 1];    /* 연계간편인증번호          (필수)    연계간편인증번호                        */
+} INQUIRY_AUTH_TRAN_NO_BY_RELAY_REQ;
+#define SZ_INQUIRY_AUTH_TRAN_NO_BY_RELAY_REQ    sizeof(INQUIRY_AUTH_TRAN_NO_BY_RELAY_REQ)
+   
+   
+typedef struct tagINQUIRY_AUTH_TRAN_NO_BY_RELAY_RES
+{  
+    char        ERR_CD                    [ERR_CD_LEN(6)                       + 1];    /* 에러코드             (필수       )  오류코드                                */
+    char        AUTH_TRAN_NO              [AUTH_TRAN_NO_LEN(20)                 + 1];    /* 인증거래번호         (성공시 필수)  인증거래번호                            */
+} INQUIRY_AUTH_TRAN_NO_BY_RELAY_RES;
+#define SZ_INQUIRY_AUTH_TRAN_NO_BY_RELAY_RES    sizeof(INQUIRY_AUTH_TRAN_NO_BY_RELAY_RES)
+
+
+
+/* =============================================================================
+ * 
+ * 인증서 로그인 거래 검증 구조체 정의 (MSG_ID = verifyLoginTranByRelay)  
+ * msgid : 0807
+ * . 서명메시지를 분석하여, 서명원문 일치여부를 판단한다.                 
+ * 
+ * =============================================================================
+ */
+
+typedef struct tagVERIFY_LOGIN_TRAN_BY_RELAY_REQ
+{   
+    char        RQST_CHNL_DCD             [RQST_CHNL_DCD_LEN(20)                + 1];    /* 요청매체구분코드          (필수)    API를 호출한 매체구분코드               */
+    char        REL_TRAN_NO               [REL_TRAN_NO_LEN(20)                  + 1];    /* 연계거래번호              (필수)    연계거래번호                            */
+    char        REL_TRAN_EASY_NO          [REL_TRAN_EASY_NO_LEN(10)             + 1];    /* 연계간편인증번호          (필수)    연계간편인증번호                        */
+    char        AUTH_TRAN_NO              [AUTH_TRAN_NO_LEN(20)                 + 1];    /* 인증거래번호              (필수)    인증거래번호                            */
+} VERIFY_LOGIN_TRAN_BY_RELAY_REQ;
+#define SZ_VERIFY_LOGIN_TRAN_BY_RELAY_REQ   sizeof(VERIFY_LOGIN_TRAN_BY_RELAY_REQ)
+   
+   
+typedef struct tagVERIFY_LOGIN_TRAN_BY_RELAY_RES
+{      
+    char        ERR_CD                    [ERR_CD_LEN(6)                       + 1];    /* 에러코드             (필수       )  오류코드                                */
+    char        CUST_NO                   [CUST_NO_LEN(20)                      + 1];    /* 고객번호             (성공시 필수)  고객번호                                */
+    char        VRFC_SUCC_YN              [VRFC_SUCC_YN_LEN(1)                 + 1];    /* 거래검증성공여부     (성공시 필수)  거래검증성공여부                        */
+    char        CPRS_PUB_KEY              [CPRS_PUB_KEY_LEN(1024)                 + 1];    /* 축약서명검증용공개키 (성공시 필수)  축약서명검증용공개키                    */
+} VERIFY_LOGIN_TRAN_BY_RELAY_RES;
+#define SZ_VERIFY_LOGIN_TRAN_BY_RELAY_RES   sizeof(VERIFY_LOGIN_TRAN_BY_RELAY_RES)
+
+/* =============================================================================
+ * 
+ * 인증서 거래 검증 구조체 정의 (MSG_ID = verifyTranByRelay)              
+ * msg id : 0808
+ * . 금융거래 서명메시지를 검증한다.
+ * 
+ * =============================================================================
+ */    
+   
+typedef struct tagVERIFY_TRAN_BY_RELAY_REQ
+{  
+    char        RQST_CHNL_DCD             [RQST_CHNL_DCD_LEN(20)                + 1];    /* 요청매체구분코드          (필수)    API를 호출한 매체구분코드               */
+    char        REL_TRAN_NO               [REL_TRAN_NO_LEN(20)                  + 1];    /* 연계거래번호              (필수)    연계거래번호                            */
+    char        REL_TRAN_EASY_NO          [REL_TRAN_EASY_NO_LEN(10)             + 1];    /* 연계간편인증번호          (필수)    연계간편인증번호                        */
+    char        AUTH_TRAN_NO              [AUTH_TRAN_NO_LEN(20)                 + 1];    /* 인증거래번호              (필수)    인증거래번호                            */
+} VERIFY_TRAN_BY_RELAY_REQ;
+#define SZ_VERIFY_TRAN_BY_RELAY_REQ sizeof(VERIFY_TRAN_BY_RELAY_REQ)
+
+   
+typedef struct tagVERIFY_TRAN_BY_RELAY_RES
+{      
+    char        ERR_CD                    [ERR_CD_LEN(6)                       + 1];    /* 에러코드            (필수       )  오류코드                                 */
+    char        CUST_NO                   [CUST_NO_LEN(20)                      + 1];    /* 고객번호            (성공시 필수)  고객번호                                 */
+    char        VRFC_SUCC_YN              [VRFC_SUCC_YN_LEN(1)                 + 1];    /* 거래검증성공여부    (성공시 필수)  거래검증성공여부                         */
+} VERIFY_TRAN_BY_RELAY_RES;
+#define SZ_VERIFY_TRAN_BY_RELAY_RES sizeof(VERIFY_TRAN_BY_RELAY_RES)
+
+
+
+
+
+
+반영목록?
+
+dev	cx_simpleAuth.dll
+exe	AtPassRsaMD.dll
+exe	AtPassRsaMDd.dll
+exe	AtPassRsaMDu.dll
+exe	AtPassRsaMDud.dll
+exe	libcryptoMD.dll
+exe	libcryptoMDd.dll
+exe	msvcm90d.dll
+exe	msvcp90d.dll
+exe	msvcr90d.dll
+
+
+
+API 명		인증서 발급								
+함수명		issueCert								
+FORM/TR		ATON0001								
+기    능    개    요										
+". 인증서 발급 및 OTP 발급 (IBK MBGID 0101)
+  (1) 인증서 발급을 처리한다.
+  (2) 인증서 발급 시점에, 동일 기기의 동일 앱에 발급된 정보가 존재할 경우 폐기처리를 수행한다.
+  (3) 현재 고객의 PIN번호가 등록되어 있을 경우(다른 APP에서 등록한 경우) PIN번호 검증을 수행하고, 등록되어 있지 않은 경우 PIN 번호를 등록한다.
+  (4) 발급 과정 중 PIN 최대 오류횟수 초과 오류 시 모든 인증서 및 OTP가 폐기된다.
+  (5) OTP발급 필요 시 OTP를 함께 발급한다.
+  (6) OTP가 이미 발급되어 있는 경우 고객에게 발급된 OTP정보를 다운로드 한다."										
+										
+										
+										
+										
+Parameter (HashMap)										
+번호	한글명	영문명	cf	필수여부	비    고			참  고	예    시	
+1	매체구분코드	RQST_CHNL_DCD	20	필수	API를 호출한 매체구분코드			APP	(예) PIS	
+2	mSB버전값	MSB_VRSN_VL	32	필수	라이브러리 버전 정보			MSB	(예) 0000010302000001	
+3	고객번호	CUST_NO	20	필수	고객번호			APP		
+4	이용자접속기기ID	USR_CCTN_MCTL_ID	200	필수	이용자접속기기ID			APP		
+5	이용자접속기기OS구분코드	USR_CCTN_MCTL_OPSS_DCD	2	필수	01 : 아이폰, 02 : 안드로이드			APP		
+6	이용자접속기기OS버전값	USR_CCTN_MCTL_OPSS_VRSN_VL	50		이용자접속기기 OS 버전값			APP	(예) 12.1.3	
+7	이용자접속기기모델명	USR_CCTN_MCTL_MDL_NM	100		이용자접속기기모델명			APP		
+8	PIN데이터내용	PIN_DATA_CON	64	필수	PIN데이터내용 (HexString, 64Byte)			APP		
+9	PATTERN데이터내용	PTN_DATA_CON	64		PATTERN데이터내용 (HexString, 64Byte)			APP		
+10	BIO전자서명내용	BIO_ELSG_CON	64		BIO서명내용 (HexString, 64Byte)			MSB		
+11	BIO인증구분코드	BIO_CRTC_DCD	2		00: 사용안함, 01 : 지문, 02 : 안면			APP		
+12	인증서기본키	CERT_BASE_KEY	2048	필수	이용자공개키			MSB		
+13	OTP발급여부	OTP_ISNC_YN	1	필수	OTP 발급이 필요할 경우 ‘Y’로 설정			APP		
+14	OTP PIN데이터내용	OTP_PIN_DATA_CON	64	"OTP발급여부=""Y""
+인 경우 필수"	OTP핀데이터내용 (HexString, 64Byte)			APP		
+15	비대면고유번호	NCFR_UNIQ_NO	32		비대면고유번호 (32바이트 숫자+영어 조합)			APP		
+16	육안확인완료여부	PRIV_CTFC_RE_ERLM_OBJT_YN	1		육안확인완료여부 ( “Y” or “N”)			APP		
+17	사설인증등록방법코드	PRIV_CTFC_ERLM_MTHD_CD	2		사설인증등록방법코드 (“01”(일반), “02”(보안))			APP		
+18	본인확인방법코드	PRSF_CFRM_MTHD_CD	2		본인확인방법코드( “01” ~ “11”)			APP		
+합계(null)			2786							
+합계			2768							
+Return (HashMap)										
+번호	한글명	영문명	길이	필수여부	비    고			참  고	예    시	
+1	에러코드	ERR_CD	6	필수	오류코드				(예) 000000	
+2	인증서일련번호	CERT_SEQ_NO	12	성공시 필수	인증서일련번호					
+3	인증서데이터내용	CERT_DATA_CON	4096	성공시 필수	인증서데이터내용					
+4	발급일자	ISNC_YMD	8	성공시 필수	발급일자					
+5	인증서벤더코드	CERT_VNDR_CD	3	성공시 필수	인증서벤더코드				612	
+6	MSB인증서일련번호	MSB_CERT_SEQ_NO	15	성공시 필수	벤더코드+인증서일련번호					
+7	PIN오류횟수	PIN_EROR_CNT	3	인증실패	PIN오류횟수					
+8	PIN최대오류허용건수	PIN_MAX_EROR_ALWN_CNT	3	인증실패	PIN최대오류허용건수					
+9	OTP일련번호	OTP_SEQ_NO	12	성공시 필수	OTP일련번호			OTP발급여부="N" && 미발급 상태이면 빈문자열		
+10	OTP생성키	OTP_KEY1_CON	256	성공시 필수	OTP생성키			OTP발급여부="N" && 미발급 상태이면 빈문자열		
+11	OTP통신암호화키	OTP_KEY2_CON	256	성공시 필수	OTP통신암호화키			OTP발급여부="N" && 미발급 상태이면 빈문자열		
+12	OTP만료공지여부	OTP_EXPY_GDNC_YN	1	성공시 필수	OTP만료공지여부	인증서거래등록일시	인증서거래등록일시	OTP발급여부="N" && 미발급 상태이면 빈문자열		
+13	OTP발급일자	OTP_ISNC_YMD	8	성공시 필수	OTP발급일자			OTP발급여부="N" && 미발급 상태이면 빈문자열		
+14	OTP벤더코드	OTP_VNDR_CD	3	성공시 필수	OTP벤더코드			OTP발급여부="N" && 미발급 상태이면 빈문자열	512	
+15	MSBOTP일련번호	MSB_OTP_SEQ_NO	15	성공시 필수	벤더코드+OTP일련번호			OTP발급여부="N" && 미발급 상태이면 빈문자열		
+16	OTP PIN오류횟수	OTP_PIN_EROR_CNT	3	인증실패	OTP PIN오류횟수					
+17	OTP PIN최대오류허용건수	OTP_PIN_MAX_EROR_ALWN_CNT	3	인증실패	OTP PIN최대오류허용건수					
+18	비대면고유번호	NCFR_UNIQ_NO	32	옵션	비대면고유번호 (32바이트 숫자+영어 조합)					
+19	육안확인완료여부	PRIV_CTFC_RE_ERLM_OBJT_YN	1	옵션	육안확인완료여부 ( “Y” or “N”)					
+20	사설인증등록방법코드	PRIV_CTFC_ERLM_MTHD_CD	2	옵션	사설인증등록방법코드 (“01”(일반), “02”(보안))					
+21	본인확인방법코드	PRSF_CFRM_MTHD_CD	2	옵션	본인확인방법코드( “01” ~ “11”)					
+22	비대면고유번호등록일시	NCFR_UNIQ_NO_REG_TS	17	옵션	비대면고유번호등록일시(YYYYMMDDHHMMSSmmm)					
+합계(null)			4779							
+합계			4757							
+오류코드										
+번호	오류코드	오류내용								
+1	000000	인증서발급성공								
+2	000101	필수항목누락								
+3	000102	필수항목길이오류								
+4	000103	코드유효성검증실패								
+5	010101	mSB버전정보불일치								
+6	030203	인증서 중복발급 오류								
+7	0502XX	XX횟수 핀오류 발생								
+8	100101	Connection 실패								
+9	100102	SQL 수행 오류								
+10	900101	인증서발급실패								
+
+
+
+
+API 명		인증서 갱신								
+함수명		reIssueCert								
+FORM/TR		ATON0002								
+기    능    개    요										
+". 인증서 갱신 (IBK MBGID 0102)
+  (1) 인증서 갱신을 처리한다.
+  (2) 환경설정의 인증서 가능 기간에 따라 가능여부를 체크한다.
+  (3) 갱신은 사용 중인 동일앱 내 유효한 인증서가 존재하여야 한다.
+  (4) 갱신 과정 중 PIN 최대 오류횟수 초과 오류 시 모든 인증서 및 OTP가 폐기된다."										
+										
+										
+										
+										
+Parameter (HashMap)										
+번호	한글명	영문명	길이	필수여부	비    고			참  고	예    시	
+1	매체구분코드	RQST_CHNL_DCD	20	필수	API를 호출한 매체구분코드			APP	(예) PIS	
+2	mSB버전값	MSB_VRSN_VL	32	필수	라이브러리 버전 정보			MSB	(예) 0000010302000001	
+3	고객번호	CUST_NO	20	필수	고객번호			APP		
+4	이전인증서일련번호	FMTS_CERT_SEQ_NO	12	필수	이전인증서일련번호			MSB		
+5	이용자접속기기ID	USR_CCTN_MCTL_ID	200	필수	이용자접속기기ID			APP		
+6	이용자접속기기OS구분코드	USR_CCTN_MCTL_OPSS_DCD	2	필수	01 : 아이폰, 02 : 안드로이드			APP		
+7	이용자접속기기OS버전값	USR_CCTN_MCTL_OPSS_VRSN_VL	50		이용자접속기기 OS 버전값			APP	(예) 12.1.3	
+8	이용자접속기기모델명	USR_CCTN_MCTL_MDL_NM	100		이용자접속기기모델명			APP		
+9	PIN데이터내용	PIN_DATA_CON	64	필수	핀데이터내용 (HexString, 64Byte)			APP		
+10	인증서기본키	CERT_BASE_KEY	2048	필수	이용자공개키			MSB		
+합계(null)			2558							
+합계			2548							
+Return (HashMap)										
+번호	한글명	영문명	길이	필수여부	비    고			참  고	예    시	
+1	에러코드	ERR_CD	6	필수	오류코드				(예) 000000	
+2	인증서일련번호	CERT_SEQ_NO	12	성공시 필수	인증서일련번호					
+3	인증서데이터내용	CERT_DATA_CON	4096	성공시 필수	인증서데이터내용					
+4	발급일자	ISNC_YMD	8	성공시 필수	발급일자					
+5	인증서벤더코드	CERT_VNDR_CD	3	성공시 필수	인증서벤더코드					
+6	PIN오류횟수	PIN_EROR_CNT	3	인증실패	핀오류횟수					
+7	PIN최대오류허용건수	PIN_MAX_EROR_ALWN_CNT	3	인증실패	핀최대오류허용건수					
+합계(null)			4138							
+합계			4131							
+오류코드										
+번호	오류코드	오류내용								
+1	000000	인증서갱신성공								
+2	000101	필수항목누락								
+3	000102	필수항목길이오류								
+4	000103	코드유효성검증실패								
+5	010101	mSB버전정보불일치								
+6	100101	Connection 실패								
+7	100102	SQL 수행 오류								
+8	020102	이용자접속기기정보불일치								
+9	030101	등록되지 않은 인증서일련번호								
+10	030103	인증서 일련번호와 고객번호 불일치								
+11	030104	인증서 폐기 상태								
+12	030201	인증서 유효기간 만료								
+13	030202	인증서 갱신가능기간 오류								
+14	0502XX	XX횟수 핀오류 발생								
+15	900102	인증서갱신실패								
+
+
+
+
+
+API 명		인증서 폐기								
+함수명		discardCert								
+FORM/TR		ATON0003								
+기    능    개    요										
+". 인증서 폐기 (IBK MBGID 0103)
+  (1) 인증서 폐기를 처리한다.
+  (2) 폐기는 ""고객정보+매체구분코드+인증서상태구분코드"" 또는 ""인증서일련번호""를 이용하여 하나의 인증서만 폐기한다."										
+										
+										
+										
+										
+Parameter (HashMap)										
+번호	한글명	영문명	길이	필수여부	비    고			참  고	예    시	
+1	매체구분코드	RQST_CHNL_DCD	20	필수	API를 호출한 매체구분코드			APP	(예) PIS	
+2	인증서일련번호	CERT_SEQ_NO	12		"인증서일련번호
+(인증서일련번호와 고객번호는 개별적 필수값은 아니지만 최소 두가지 중 하나는 필수로 입력되어야 함. 두 필드 모두 미입력시 '필수항목누락' 에러코드(000101) 발생함)"			MSB		
+3	고객번호	CUST_NO	20		"고객번호
+(인증서일련번호와 고객번호는 개별적 필수값은 아니지만 최소 두가지 중 하나는 필수로 입력되어야 함. 두 필드 모두 미입력시 '필수항목누락' 에러코드(000101) 발생함)"			APP		
+4	PIN데이터내용	PIN_DATA_CON	64	필수	핀데이터내용 (HexString, 64Byte)			APP		
+5	이용자접속기기ID	USR_CCTN_MCTL_ID	200	필수	이용자접속기기ID			APP		
+합계(null)			321							
+합계			316							
+Return (HashMap)										
+번호	한글명	영문명	길이	필수여부	비    고			참  고	예    시	
+1	에러코드	ERR_CD	6	필수	오류코드				(예) 000000	
+2	인증서일련번호	CERT_SEQ_NO	12	성공시 필수	인증서일련번호					
+3	고객번호	CUST_NO	20	성공시 필수	고객번호					
+4	PIN오류횟수	PIN_EROR_CNT	3	인증실패	핀오류횟수					
+5	PIN최대오류허용건수	PIN_MAX_EROR_ALWN_CNT	3	인증실패	핀최대오류허용건수					
+합계(null)			49							
+합계			44							
+오류코드										
+번호	오류코드	오류내용								
+1	000000	인증서폐기성공								
+2	000101	필수항목누락								
+3	000102	필수항목길이오류								
+4	100101	Connection 실패								
+5	100102	SQL 수행 오류								
+6	030102	등록되지 않은 고객번호								
+7	030104	인증서 폐기 상태								
+8	0502XX	XX횟수 핀오류 발생								
+9	900103	인증서폐기실패								
+
+
+
+
+API 명		인증서 조회								
+함수명		inquiryCert								
+FORM/TR		ATON0004								
+기    능    개    요										
+". 인증서 조회 (IBK MBGID 0104)
+  (1) 현재 단말에 발급된 인증서를 조회한다. (기기ID와 APP ID를 이용하여 조회한다.) 
+  (2) 일련번호 및 고객번호는 필요에 따라 설정하여 준다. 
+     ㄱ. 인증서일련번호(CERT_SEQ_NO)만 설정한 경우 해당 인증서일련번호로 조회
+          - 조회 결과 미존재 시 030101(등록되지 않은 인증서 일련번호) 에러코드 리턴
+          - 조회 결과 존재 시 000000(정상) 에러코드 및 조회결과 리턴
+     ㄴ. 고객번호(CUST_NO)만 설정한 경우 해당 고객번호+이용자접속기기ID+인증서상태(정상)으로 조회
+          - 조회 결과 미존재 시 030102(등록되지 않은 고객번호) 에러코드 리턴
+          - 조회 결과 존재 시 000000(정상) 에러코드 및 조회결과 리턴 
+     ㄷ. 인증서일련번호(CERT_SEQ_NO)+고객번호(CUST_NO) 설정한 경우 해당 인증서일련번호로 먼저 조회 후 고객번호 일치 여부 확인
+          - 조회 결과 미존재 시 030101(등록되지 않은 인증서 일련번호) 에러코드 리턴
+          - 조회 결과 존재 시 입력으로 들어온 고객번호(CUST_NO)로 일치 여부 체크
+            . 불일치하는 경우 030103(인증서 일련번호와 고객번호 불일치) 에러코드 리턴
+            . 일치하는 경우 000000(정상) 에러코드 및 조회결과 리턴
+  (3) 인증서 조회는 이용자접속기기ID와 매체구분코드를 이용하여 현재기기에 유효한 ID만 조회한다."										
+										
+										
+										
+										
+Parameter (HashMap)										
+번호	한글명	영문명	길이	필수여부	비    고			참  고	예    시	
+1	매체구분코드	RQST_CHNL_DCD	20	필수	API를 호출한 매체구분코드			APP	(예) PIS	
+2	인증서일련번호	CERT_SEQ_NO	12		"인증서일련번호
+(인증서일련번호와 고객번호는 개별적 필수값은 아니지만 최소 두가지 중 하나는 필수로 입력되어야 함. 두 필드 모두 미입력시 '필수항목누락' 에러코드(000101) 발생함)"			MSB		
+3	고객번호	CUST_NO	20		"고객번호
+(인증서일련번호와 고객번호는 개별적 필수값은 아니지만 최소 두가지 중 하나는 필수로 입력되어야 함. 두 필드 모두 미입력시 '필수항목누락' 에러코드(000101) 발생함)"			APP		
+4	이용자접속기기ID	USR_CCTN_MCTL_ID	200	필수	이용자접속기기ID			APP		
+5	비대면고유번호	NCFR_UNIQ_NO	32		비대면고유번호 (32바이트 숫자+영어 조합)			APP		
+합계(null)			289							
+합계			284							
+Return (HashMap)										
+번호	한글명	영문명	길이	필수여부	비    고			참  고	예    시	
+1	에러코드	ERR_CD	6	필수	오류코드				(예) 000000	
+2	인증서일련번호	CERT_SEQ_NO	12	성공시 필수	인증서일련번호					
+3	MSB인증서일련번호	MSB_CERT_SEQ_NO	15	성공시 필수	벤더코드+인증서일련번호					
+4	고객번호	CUST_NO	20	성공시 필수	고객번호					
+5	매체구분코드	RQST_CHNL_DCD	20	필수	API를 호출한 매체구분코드					
+6	인증서상태구분코드	CERT_STTS_DCD	2	성공시 필수	10 : 발급, 50 : 폐기					
+7	인증서발급일시	CERT_ISNC_TS	17	성공시 필수	인증서발급일시 (yyyyMMddHHmmsssss)					
+8	인증서폐기일시	CERT_DCRD_TS	17	성공시 필수	인증서폐기일시 (yyyyMMddHHmmsssss)					
+9	유효기간시작년월일	VLTE_STTG_YMD	8	성공시 필수	유효기간시작년월일	유효기간시작년월일	유효기간시작년월일			
+10	유효기간만료년월일	VLTE_EXPY_YMD	8	성공시 필수	유효기간만료년월일	유효기간만료년월일	유효기간만료년월일			
+12	이용자접속기기ID	USR_CCTN_MCTL_ID	200	성공시 필수	이용자접속기기ID	이용자접속기기ID	이용자접속기기ID			
+13	아용자접속기기OS구분코드	USR_CCTN_MCTL_OPSS_DCD	2	성공시 필수	아용자접속기기OS구분코드	아용자접속기기OS구분코드	아용자접속기기OS구분코드			
+14	이용자접속기기OS버전값	USR_CCTN_MCTL_OPSS_VRSN_VL	50	성공시 필수	이용자접속기기OS버전값	이용자접속기기OS버전값	이용자접속기기OS버전값			
+15	이용자접속기기모델명	USR_CCTN_MCTL_MDL_NM	100	성공시 필수	이용자접속기기모델명	이용자접속기기모델명	이용자접속기기모델명			
+16	PIN잠김일시	PIN_LOCK_TS	17	성공시 필수	PIN잠김일시					
+17	PIN잠김여부	PIN_LOCK_YN	1	성공시 필수	PIN잠김여부					
+18	PIN오류횟수	PIN_EROR_CNT	3	성공시 필수	핀오류횟수					
+19	BIO잠김일시	BIO_LOCK_TS	17	성공시 필수	BIO잠김일시					
+20	BIO잠김여부	BIO_LOCK_YN	1	성공시 필수	BIO잠김여부					
+21	BIO사용여부	BIO_USE_YN	1	성공시 필수	BIO사용여부					
+22	BIO오류횟수	BIO_EROR_CNT	3	성공시 필수	BIO오류횟수					
+23	BIO사용중지일시	BIO_DISUSE_TS	17	사용중지시 필수	BIO사용중지일시					
+24	BIO인증구분코드	BIO_CRTC_DCD	2	성공시 필수	BIO인증구분코드					
+25	비대면고유번호	NCFR_UNIQ_NO	32	옵션	비대면고유번호 (32바이트 숫자+영어 조합)					
+26	육안확인완료여부	PRIV_CTFC_RE_ERLM_OBJT_YN	1	옵션	육안확인완료여부 ( “Y” or “N”)					
+27	사설인증등록방법코드	PRIV_CTFC_ERLM_MTHD_CD	2	옵션	사설인증등록방법코드 (“01”(일반), “02”(보안))					
+28	본인확인방법코드	PRSF_CFRM_MTHD_CD	2	옵션	본인확인방법코드( “01” ~ “11”)					
+29	본인확인방법코드등록일시	NCFR_UNIQ_NO_REG_TS	17	옵션	비대면고유번호등록일시(YYYYMMDDHHMMSSmmm)					
+30	비대면육안확인상태변경일시	NCFR_STATUS_MDFY_TS	17	옵션	비대면육안확인상태변경일시(YYYYMMDDHHMMSSmmm)					
+합계(null)			639							
+합계			610							
+오류코드										
+번호	오류코드	오류내용								
+1	000000	인증서조회성공								
+2	000101	필수항목누락								
+3	000102	필수항목길이오류								
+4	100101	Connection 실패								
+5	100102	SQL 수행 오류								
+6	030101	등록되지 않은 인증서일련번호								
+7	030102	등록되지 않은 고객번호								
+8	030103	인증서 일련번호와 고객번호 불일치								
+9	900104	인증서조회실패								
+
+
+
+
+
+API 명		인증서 로그인 사전거래 등록								
+함수명		regLoginPreTran								
+FORM/TR		ATON0005								
+기    능    개    요										
+". 인증서 로그인 사전거래 등록 (IBK MBGID 0105)
+  (1) 모바일인증서를 통해 로그인을 처리하기 위한 사전거래를 처리한다.
+  (2) 로그인 프로세스는 임의의 난수를 생성하고, 추후 검증거래에서 해당 난수를 서명한 내용을 검증하는 프로세스
+  (3) 사전거래는 매체구분코드와 일련번호, 이용자접속기기ID를 체크하여, 유효한 접속기기 여부가 판단이 되면 생성된 난수를 거래번호와 함께 클라이언트로 전달한다.
+  (5) 생체인식정보가 수정되었다는 메시지를 받은 경우, 생체인증을 중지시킨다.
+  (6) 환경설정에 등록되어 있는 만료 공지여부 값을 이용하여, 인증서 갱신이 가능할 경우 만료 공지여부를 'Y'로 설정하여 응답해 준다."										
+										
+										
+										
+										
+Parameter (HashMap)										
+번호	한글명	영문명	길이	필수여부	비    고			참  고	예    시	
+1	매체구분코드	RQST_CHNL_DCD	20	필수	API를 호출한 매체구분코드			APP	(예) PIS	
+2	인증서일련번호	CERT_SEQ_NO	12	필수	인증서일련번호			MSB		
+3	mSB버전값	MSB_VRSN_VL	32	필수	라이브러리 버전 정보			MSB		
+4	이용자접속기기ID	USR_CCTN_MCTL_ID	200	필수	이용자접속기기ID			APP		
+5	BIO정보변경여부	BIO_INFO_MDFC_YN	1	필수	지문 혹은 안면의 변경여부			MSB		
+합계(null)			270							
+합계			265							
+Return (HashMap)										
+번호	한글명	영문명	길이	필수여부	비    고			참  고	예    시	
+1	에러코드	ERR_CD	6	필수	오류코드				(예) 000000	
+2	인증서거래번호	CERT_TRAN_NO	20	성공시 필수	인증서거래번호					
+3	로그인전자서명원문내용	LGN_ELSG_ONTT_CON	1000	성공시 필수	로그인전자서명원문내용					
+4	만료공지여부	EXPY_GDNC_YN	1	성공시 필수	만료공지여부	인증서거래등록일시	인증서거래등록일시			
+5	BIO정보변경여부	BIO_INFO_MDFC_YN	1	성공시 필수	지문 혹은 안면의 변경여부					
+6	유효기간시작년월일	VLTE_STTG_YMD	8	성공시 필수	유효기간시작년월일	유효기간시작년월일	유효기간시작년월일			
+7	유효기간만료년월일	VLTE_EXPY_YMD	8	성공시 필수	유효기간만료년월일	유효기간만료년월일	유효기간만료년월일			
+8	PIN오류횟수	PIN_EROR_CNT	3	성공시 필수	핀오류횟수					
+9	BIO사용여부	BIO_USE_YN	1	성공시 필수	BIO사용여부					
+10	BIO인증구분코드	BIO_CRTC_DCD	2	성공시 필수	BIO인증구분코드					
+합계(null)			1060							
+합계			1050							
+오류코드										
+번호	오류코드	오류내용								
+1	000000	인증서로그인사전거래성공								
+2	000101	필수항목누락								
+3	000102	필수항목길이오류								
+4	010101	mSB버전정보불일치								
+5	100101	Connection 실패								
+6	100102	SQL 수행 오류								
+7	020102	이용자접속기기정보불일치								
+8	030101	등록되지 않은 인증서일련번호								
+9	030104	인증서 폐기 상태								
+10	030201	인증서 유효기간 만료								
+11	900201	사전거래등록오류								
+
+
+
+
+
+API 명		인증서로그인거래검증								
+함수명		verifyLoginTran								
+FORM/TR		ATON0006								
+기    능    개    요										
+". 인증서 로그인 거래검증 (IBK MBGID 0106)
+  (1) 사전거래에서 발급된 거래번호와 서명메시지를 분석하여, 서명원문 일치여부를 판단한다."										
+										
+										
+										
+										
+Parameter (HashMap)										
+번호	한글명	영문명		필수여부	비    고			참  고	예    시	
+1	매체구분코드	RQST_CHNL_DCD	20	필수	API를 호출한 매체구분코드			APP	(예) PIS	
+2	인증서일련번호	CERT_SEQ_NO	12	필수	인증서일련번호			MSB		
+3	mSB버전값	MSB_VRSN_VL	32	필수	라이브러리 버전 정보			MSB		
+4	이용자접속기기ID	USR_CCTN_MCTL_ID	200	필수	이용자접속기기ID			APP		
+5	인증서거래번호	CERT_TRAN_NO	20	필수	인증서거래번호			APP		
+6	로그인전자서명원문내용	LGN_ELSG_ONTT_CON	1000	필수	로그인전자서명원문내용			APP		
+7	로그인전자서명데이터내용	LGN_ELSG_DATA_CON	6144	필수	로그인전자서명데이터내용			MSB		
+8	인증유형구분코드	CRTC_PTRN_DCD	2	필수	인증유형구분코드(10:PIN, 20:BIO, 30:Pattern)	인증유형구분코드	인증유형구분코드	APP		
+9	바이오인증성공여부	BIO_CRTC_SUCC_YN	1		바이오인증성공여부	바이오인증성공여부	바이오인증성공여부	APP		
+10	인증유형데이터내용	CRTC_DATA_CON	64	필수	인증유형데이터내용 (HexString, 64Byte)			APP		
+합계(null)			7505							
+합계			7495							
+Return (HashMap)										
+번호	한글명	영문명		필수여부	비    고			참  고	예    시	
+1	에러코드	ERR_CD	6	필수	오류코드				(예) 000000	
+2	고객번호	CUST_NO	20	성공시 필수	고객번호					
+3	인증유형구분코드	CRTC_PTRN_DCD	2	성공시 필수	인증유형구분코드	인증유형구분코드	인증유형구분코드			
+4	인증유형최대오류허용횟수	CRTC_MAX_EROR_ALWN_CNT	3	성공시 필수	인증유형최대오류허용건수	유효기간시작년월일	유효기간시작년월일			
+5	인증유형오류횟수	CRTC_EROR_CNT	3	성공시 필수	인증유형오류횟수					
+6	인증유형사용여부	CRTC_USE_YN	1	성공시 필수	인증유형사용여부					
+7	인증유형잠김여부	CRTC_LOCK_YN	1	성공시 필수	인증유형잠김여부					
+8	BIO인증구분코드	BIO_CRTC_DCD	2	성공시 필수	BIO인증구분코드					
+9	축약서명검증용공개키	CPRS_PUB_KEY	1024	성공시 필수	축약서명검증용공개키					
+합계(null)			1071							
+합계			1062							
+오류코드										
+번호	오류코드	오류내용								
+1	000000	인증서로그인거래검증성공								
+2	000101	필수항목누락								
+3	000102	필수항목길이오류								
+4	000103	코드유효성검증실패								
+5	000104	미지원코드오류								
+6	010101	mSB버전정보불일치								
+7	100101	Connection 실패								
+8	100102	SQL 수행 오류								
+9	020102	이용자접속기기정보불일치								
+10	030101	등록되지 않은 인증서일련번호								
+11	030104	인증서 폐기 상태								
+12	030201	인증서 유효기간 만료								
+13	030301	유효하지 않은 거래번호		유효하지 않은 거래번호	유효하지 않은 거래번호	유효하지 않은 거래번호	유효하지 않은 거래번호		유효하지 않은 거래번호	유효하지 않은 거래번호
+14	030302	서명내용 불일치		서명내용 불일치	서명내용 불일치	서명내용 불일치	서명내용 불일치		서명내용 불일치	서명내용 불일치
+15	030303	서명메시지 오류 (발급정보 불일치)		서명메시지 오류 (발급정보 불일치)	서명메시지 오류 (발급정보 불일치)	서명메시지 오류 (발급정보 불일치)	서명메시지 오류 (발급정보 불일치)		서명메시지 오류 (발급정보 불일치)	서명메시지 오류 (발급정보 불일치)
+16	030304	서명메시지 오류 (유효하지 않은 인증서)		서명메시지 오류 (유효하지 않은 인증서)	서명메시지 오류 (유효하지 않은 인증서)	서명메시지 오류 (유효하지 않은 인증서)	서명메시지 오류 (유효하지 않은 인증서)		서명메시지 오류 (유효하지 않은 인증서)	서명메시지 오류 (유효하지 않은 인증서)
+17	030305	서명메시지 오류 (서명검증 실패)		서명메시지 오류 (서명검증 실패)	서명메시지 오류 (서명검증 실패)	서명메시지 오류 (서명검증 실패)	서명메시지 오류 (서명검증 실패)		서명메시지 오류 (서명검증 실패)	서명메시지 오류 (서명검증 실패)
+18	030306	서명메시지 오류 (서명메시지 형식 오류)		서명메시지 오류 (서명메시지 형식 오류)	서명메시지 오류 (서명메시지 형식 오류)	서명메시지 오류 (서명메시지 형식 오류)	서명메시지 오류 (서명메시지 형식 오류)		서명메시지 오류 (서명메시지 형식 오류)	서명메시지 오류 (서명메시지 형식 오류)
+19	050101	PIN 잠김 오류								
+20	050102	BIO 잠김 오류								
+21	050103	BIO 미등록 오류								
+22	050104	BIO 인증정보 변경오류								
+23	050105	PTN  잠김 오류								
+24	050106	PIN 미등록 오류								
+25	050107	PTN 미등록 오류								
+26	050108	BIO 사용중지 오류								
+27	0502XX	XX횟수 핀오류 발생								
+28	0503XX	XX횟수 BIO오류 발생								
+29	0504XX	XX횟수 패턴오류 발생								
+30	900202	서명검증오류								
+
+
+
+
+
+API 명		사전거래없는인증서로그인거래검증								
+함수명		verifyLoginTranWithoutPreTran								
+FORM/TR		ATON0007								
+기    능    개    요										
+". 사전거래없는 인증서 로그인 거래검증 (IBK MBGID 0109)
+  (1) 서명메시지를 분석하여, 서명원문 일치여부를 판단한다."										
+										
+										
+										
+										
+Parameter (HashMap)										
+번호	한글명	영문명		필수여부	비    고			참  고	예    시	
+1	매체구분코드	RQST_CHNL_DCD	20	필수	API를 호출한 매체구분코드			APP	(예) PIS	
+2	인증서일련번호	CERT_SEQ_NO	12	필수	인증서일련번호			MSB		
+3	mSB버전값	MSB_VRSN_VL	32	필수	라이브러리 버전 정보			MSB		
+4	이용자접속기기ID	USR_CCTN_MCTL_ID	200	필수	이용자접속기기ID			APP		
+5	로그인전자서명원문내용	LGN_ELSG_ONTT_CON	1000	필수	로그인전자서명원문내용			APP		
+6	로그인전자서명데이터내용	LGN_ELSG_DATA_CON	6144	필수	로그인전자서명데이터내용			MSB		
+7	인증유형구분코드	CRTC_PTRN_DCD	2	필수	인증유형구분코드(10:PIN, 20:BIO, 30:Pattern)	인증유형구분코드	인증유형구분코드	APP		
+8	BIO정보변경여부	BIO_INFO_MDFC_YN	1	필수	지문 혹은 안면의 변경여부			MSB		
+9	BIO인증성공여부	BIO_CRTC_SUCC_YN	1		바이오인증성공여부	바이오인증성공여부	바이오인증성공여부	APP		
+10	인증유형데이터내용	CRTC_DATA_CON	64	필수	인증유형데이터내용 (HexString, 64Byte)			APP		
+합계(null)			7486							
+합계			7476							
+Return (HashMap)										
+번호	한글명	영문명		필수여부	비    고			참  고	예    시	
+1	에러코드	ERR_CD	6	필수	오류코드				(예) 000000	
+2	고객번호	CUST_NO	20	성공시 필수	고객번호					
+3	BIO정보변경여부	BIO_INFO_MDFC_YN	1	성공시 필수	지문 혹은 안면의 변경여부					
+4	인증유형구분코드	CRTC_PTRN_DCD	2	필수	인증유형구분코드	인증유형구분코드	인증유형구분코드			
+5	PIN최대오류허용횟수	CRTC_MAX_EROR_ALWN_CNT	3	성공시 필수	인증유형최대오류허용건수	유효기간시작년월일	유효기간시작년월일			
+6	PIN오류횟수	CRTC_EROR_CNT	3	성공시 필수	인증유형오류횟수					
+7	BIO사용여부	CRTC_USE_YN	1	성공시 필수	인증유형사용여부					
+8	BIO잠김여부	CRTC_LOCK_YN	1	성공시 필수	인증유형잠김여부					
+9	BIO인증구분코드	BIO_CRTC_DCD	2	성공시 필수	BIO인증구분코드					
+10	축약서명검증용공개키	CPRS_PUB_KEY	1024	성공시 필수	축약서명검증용공개키					
+합계(null)			1073							
+합계			1063							
+오류코드										
+번호	오류코드	오류내용								
+1	000000	인증서로그인거래검증성공								
+2	000101	필수항목누락								
+3	000102	필수항목길이오류								
+4	000103	코드유효성검증실패								
+5	000104	미지원코드오류								
+6	010101	mSB버전정보불일치								
+7	100101	Connection 실패								
+8	100102	SQL 수행 오류								
+9	020102	이용자접속기기정보불일치								
+10	030101	등록되지 않은 인증서일련번호								
+11	030104	인증서 폐기 상태								
+12	030201	인증서 유효기간 만료								
+13	030301	유효하지 않은 거래번호		유효하지 않은 거래번호	유효하지 않은 거래번호	유효하지 않은 거래번호	유효하지 않은 거래번호		유효하지 않은 거래번호	유효하지 않은 거래번호
+14	030302	서명내용 불일치		서명내용 불일치	서명내용 불일치	서명내용 불일치	서명내용 불일치		서명내용 불일치	서명내용 불일치
+15	030303	서명메시지 오류 (발급정보 불일치)		서명메시지 오류 (발급정보 불일치)	서명메시지 오류 (발급정보 불일치)	서명메시지 오류 (발급정보 불일치)	서명메시지 오류 (발급정보 불일치)		서명메시지 오류 (발급정보 불일치)	서명메시지 오류 (발급정보 불일치)
+16	030304	서명메시지 오류 (유효하지 않은 인증서)		서명메시지 오류 (유효하지 않은 인증서)	서명메시지 오류 (유효하지 않은 인증서)	서명메시지 오류 (유효하지 않은 인증서)	서명메시지 오류 (유효하지 않은 인증서)		서명메시지 오류 (유효하지 않은 인증서)	서명메시지 오류 (유효하지 않은 인증서)
+17	030305	서명메시지 오류 (서명검증 실패)		서명메시지 오류 (서명검증 실패)	서명메시지 오류 (서명검증 실패)	서명메시지 오류 (서명검증 실패)	서명메시지 오류 (서명검증 실패)		서명메시지 오류 (서명검증 실패)	서명메시지 오류 (서명검증 실패)
+18	030306	서명메시지 오류 (서명메시지 형식 오류)		서명메시지 오류 (서명메시지 형식 오류)	서명메시지 오류 (서명메시지 형식 오류)	서명메시지 오류 (서명메시지 형식 오류)	서명메시지 오류 (서명메시지 형식 오류)		서명메시지 오류 (서명메시지 형식 오류)	서명메시지 오류 (서명메시지 형식 오류)
+19	050101	PIN 잠김 오류								
+20	050102	BIO 잠김 오류								
+21	050103	BIO 미등록 오류								
+22	0502XX	XX횟수 핀오류 발생								
+23	050104	BIO 인증정보 변경오류								
+24	050105	PTN  잠김 오류								
+25	050106	PIN 미등록 오류								
+26	050107	PTN 미등록 오류								
+27	050108	BIO 사용중지 오류								
+28	0503XX	XX횟수 BIO오류 발생								
+29	0504XX	XX횟수 패턴오류 발생								
+30	900202	서명검증오류								
+
+
+
+
+
+API 명		인증서사전거래등록								
+함수명		regPreTran								
+FORM/TR		ATON0008								
+기    능    개    요										
+". 인증서 사전거래 등록 (IBK MBGID 0107)
+  (1) 인증서 업무를 처리하기 위한 사전 거래 등록
+  (2) 서명거래 원문을 전달받는다. (추후 검증 시점에 원문 비교)
+  (3) 전달받은 내용을 검증할 수 있는 거래번호를 생성하여 전달한다."										
+										
+										
+										
+										
+Parameter (HashMap)										
+번호	한글명	영문명	길이	필수여부	비    고			참  고	예    시	
+1	매체구분코드	RQST_CHNL_DCD	20	필수	API를 호출한 매체구분코드			APP	(예) PIS	
+2	인증서일련번호	CERT_SEQ_NO	12	필수	인증서일련번호			MSB		
+3	mSB버전값	MSB_VRSN_VL	32	필수	라이브러리 버전 정보			MSB		
+4	이용자접속기기ID	USR_CCTN_MCTL_ID	200	필수	이용자접속기기ID			APP		
+5	거래전자서명원문내용	TRAN_ELSG_ONTT_CON	1000	필수	거래전자서명원문내용			APP		
+6	고객번호	CUST_NO	20	필수	고객번호			APP		
+합계(null)			1290							
+합계			1284							
+Return (HashMap)										
+번호	한글명	영문명	길이	필수여부	비    고				예    시	
+1	에러코드	ERR_CD	6	필수	오류코드				(예) 000000	
+2	인증서거래번호	CERT_TRAN_NO	20	필수	인증서거래번호					
+3	PIN오류횟수	PIN_EROR_CNT	3	성공시 필수	핀오류횟수					
+합계(null)			32							
+합계			29							
+오류코드										
+번호	오류코드	오류내용								
+1	000000	인증서금융거래사전거래성공								
+2	000101	필수항목누락								
+3	000102	필수항목길이오류								
+4	010101	mSB버전정보불일치								
+5	100101	Connection 실패								
+6	100102	SQL 수행 오류								
+7	020102	이용자접속기기정보불일치								
+8	030101	등록되지 않은 인증서일련번호								
+9	030103	인증서 일련번호와 고객번호 불일치								
+10	030104	인증서 폐기 상태								
+11	030201	인증서 유효기간 만료								
+12	900201	사전거래등록오류								
+
+
+
+
+API 명		인증서거래검증								
+함수명		verifyTran								
+FORM/TR		ATON0009								
+기    능    개    요										
+". 인증서 거래 검증 (IBK MBGID 0108)
+  (1) 금융거래 서명 메시지를 검증한다."										
+										
+										
+										
+										
+Parameter (HashMap)										
+번호	한글명	영문명	길이	필수여부	비    고			참  고	예    시	
+1	매체구분코드	RQST_CHNL_DCD	20	필수	API를 호출한 매체구분코드			APP	(예) PIS	
+2	인증서일련번호	CERT_SEQ_NO	12	필수	인증서일련번호			MSB		
+3	mSB버전값	MSB_VRSN_VL	32	필수	라이브러리 버전 정보			MSB		
+4	이용자접속기기ID	USR_CCTN_MCTL_ID	200	필수	이용자접속기기ID			APP		
+5	인증서거래번호	CERT_TRAN_NO	20	필수	인증서거래번호			APP		
+6	거래전자서명원문내용	TRAN_ELSG_ONTT_CON	1000	필수	거래전자서명원문내용			APP		
+7	거래전자서명데이터내용	TRAN_ELSG_DATA_CON	6144	필수	거래전자서명데이터내용			MSB		
+8	고객번호	CUST_NO	20	필수	고객번호			APP		
+9	인증유형구분코드	CRTC_PTRN_DCD	2	필수	인증유형구분코드(10:PIN, 20:BIO, 30:Pattern)	인증유형구분코드	인증유형구분코드	APP		
+10	바이오인증성공여부	BIO_CRTC_SUCC_YN	1		바이오인증성공여부	바이오인증성공여부	바이오인증성공여부	APP		
+11	인증유형데이터내용	CRTC_DATA_CON	64	필수	인증유형데이터내용 (HexString, 64Byte)			APP		
+합계(null)			7526							
+합계			7515							
+Return (HashMap)										
+번호	한글명	영문명	길이	필수여부	비    고				예    시	
+1	에러코드	ERR_CD	6	필수	오류코드				(예) 000000	
+2	고객번호	CUST_NO	20	성공시 필수	고객번호					
+3	인증유형구분코드	CRTC_PTRN_DCD	2	성공시 필수	인증유형구분코드	인증유형구분코드	인증유형구분코드			
+4	인증유형최대오류허용횟수	CRTC_MAX_EROR_ALWN_CNT	3	성공시 필수	인증유형최대오류허용건수	유효기간시작년월일	유효기간시작년월일			
+5	인증유형오류횟수	CRTC_EROR_CNT	3	성공시 필수	인증유형오류횟수					
+6	인증유형사용여부	CRTC_USE_YN	1	성공시 필수	인증유형사용여부					
+7	인증유형잠김여부	CRTC_LOCK_YN	1	성공시 필수	인증유형잠김여부					
+8	BIO인증구분코드	BIO_CRTC_DCD	2	성공시 필수	BIO인증구분코드					
+합계(null)			46							
+합계			38							
+오류코드										
+번호	오류코드	오류내용								
+1	000000	인증서금융거래검증성공								
+2	000101	필수항목누락								
+3	000102	필수항목길이오류								
+4	000103	코드유효성검증실패								
+5	010101	mSB버전정보불일치								
+6	100101	Connection 실패								
+7	100102	SQL 수행 오류								
+8	020102	이용자접속기기정보불일치								
+9	030101	등록되지 않은 인증서일련번호								
+10	030103	인증서 일련번호와 고객번호 불일치								
+11	030104	인증서 폐기 상태								
+12	030201	인증서 유효기간 만료								
+13	030301	유효하지 않은 거래번호		유효하지 않은 거래번호	유효하지 않은 거래번호	유효하지 않은 거래번호	유효하지 않은 거래번호		유효하지 않은 거래번호	유효하지 않은 거래번호
+14	030302	서명내용 불일치		서명내용 불일치	서명내용 불일치	서명내용 불일치	서명내용 불일치		서명내용 불일치	서명내용 불일치
+15	030303	서명메시지 오류 (발급정보 불일치)		서명메시지 오류 (발급정보 불일치)	서명메시지 오류 (발급정보 불일치)	서명메시지 오류 (발급정보 불일치)	서명메시지 오류 (발급정보 불일치)		서명메시지 오류 (발급정보 불일치)	서명메시지 오류 (발급정보 불일치)
+16	030304	서명메시지 오류 (유효하지 않은 인증서)		서명메시지 오류 (유효하지 않은 인증서)	서명메시지 오류 (유효하지 않은 인증서)	서명메시지 오류 (유효하지 않은 인증서)	서명메시지 오류 (유효하지 않은 인증서)		서명메시지 오류 (유효하지 않은 인증서)	서명메시지 오류 (유효하지 않은 인증서)
+17	030305	서명메시지 오류 (서명검증 실패)		서명메시지 오류 (서명검증 실패)	서명메시지 오류 (서명검증 실패)	서명메시지 오류 (서명검증 실패)	서명메시지 오류 (서명검증 실패)		서명메시지 오류 (서명검증 실패)	서명메시지 오류 (서명검증 실패)
+18	030306	서명메시지 오류 (서명메시지 형식 오류)		서명메시지 오류 (서명메시지 형식 오류)	서명메시지 오류 (서명메시지 형식 오류)	서명메시지 오류 (서명메시지 형식 오류)	서명메시지 오류 (서명메시지 형식 오류)		서명메시지 오류 (서명메시지 형식 오류)	서명메시지 오류 (서명메시지 형식 오류)
+19	050101	PIN 잠김 오류								
+20	050102	BIO 잠김 오류								
+21	050103	BIO 미등록 오류								
+22	050104	BIO 인증정보 변경오류								
+23	050105	PTN  잠김 오류								
+24	050106	PIN 미등록 오류								
+25	050107	PTN 미등록 오류								
+26	050108	BIO 사용중지 오류								
+27	0502XX	XX횟수 핀오류 발생								
+28	0503XX	XX횟수 BIO오류 발생								
+29	0504XX	XX횟수 패턴오류 발생								
+30	900202	서명검증오류								
+
+
+
+
+
+API 명		사전거래없는인증서거래검증								
+함수명		verifyTranWithoutPreTran								
+FORM/TR		ATON0010								
+기    능    개    요										
+". 사전거래없는 인증서 거래 검증 (IBK MBGID 0110)
+  (1) 금융거래 서명 메시지를 검증한다.
+  (2) 인증서 검증 거래는 PIN정보만 이용하여 검증하는 것으로 가정한다."										
+										
+										
+										
+										
+Parameter (HashMap)										
+번호	한글명	영문명	길이	필수여부	비    고			참  고	예    시	
+1	매체구분코드	RQST_CHNL_DCD	20	필수	API를 호출한 매체구분코드			APP	(예) PIS	
+2	인증서일련번호	CERT_SEQ_NO	12	필수	인증서일련번호			MSB		
+3	mSB버전값	MSB_VRSN_VL	32	필수	라이브러리 버전 정보			MSB		
+4	이용자접속기기ID	USR_CCTN_MCTL_ID	200	필수	이용자접속기기ID			APP		
+5	거래전자서명원문내용	TRAN_ELSG_ONTT_CON	1000	필수	거래전자서명원문내용			APP		
+6	거래전자서명데이터내용	TRAN_ELSG_DATA_CON	6144	필수	거래전자서명데이터내용			MSB		
+7	고객번호	CUST_NO	20	필수	고객번호			APP		
+8	인증유형구분코드	CRTC_PTRN_DCD	2	필수	인증유형구분코드(10:PIN, 20:BIO, 30:Pattern)	인증유형구분코드	인증유형구분코드	APP		
+9	바이오인증성공여부	BIO_CRTC_SUCC_YN	1		바이오인증성공여부	바이오인증성공여부	바이오인증성공여부	APP		
+10	인증유형데이터내용	CRTC_DATA_CON	64	필수	인증유형데이터내용 (HexString, 64Byte)			APP		
+합계(null)			7505							
+합계			7495							
+Return (HashMap)										
+번호	한글명	영문명	길이	필수여부	비    고				예    시	
+1	에러코드	ERR_CD	6	필수	오류코드				(예) 000000	
+2	고객번호	CUST_NO	20	성공시 필수	고객번호					
+3	인증유형구분코드	CRTC_PTRN_DCD	2	성공시 필수	인증유형구분코드	인증유형구분코드	인증유형구분코드			
+4	인증유형최대오류허용횟수	CRTC_MAX_EROR_ALWN_CNT	3	성공시 필수	인증유형최대오류허용건수	유효기간시작년월일	유효기간시작년월일			
+5	인증유형오류횟수	CRTC_EROR_CNT	3	성공시 필수	인증유형오류횟수					
+6	인증유형사용여부	CRTC_USE_YN	1	성공시 필수	인증유형사용여부					
+7	인증유형잠김여부	CRTC_LOCK_YN	1	성공시 필수	인증유형잠김여부					
+8	BIO인증구분코드	BIO_CRTC_DCD	2	성공시 필수	BIO인증구분코드					
+합계(null)			46							
+합계			38							
+오류코드										
+번호	오류코드	오류내용								
+1	000000	인증서금융거래검증성공								
+2	000101	필수항목누락								
+3	000102	필수항목길이오류								
+4	000103	코드유효성검증실패								
+5	000104	미지원코드오류								
+6	010101	mSB버전정보불일치								
+7	100101	Connection 실패								
+8	100102	SQL 수행 오류								
+9	020102	이용자접속기기정보불일치								
+10	030101	등록되지 않은 인증서일련번호								
+11	030103	인증서 일련번호와 고객번호 불일치								
+12	030104	인증서 폐기 상태								
+13	030201	인증서 유효기간 만료								
+14	030301	유효하지 않은 거래번호		유효하지 않은 거래번호	유효하지 않은 거래번호	유효하지 않은 거래번호	유효하지 않은 거래번호		유효하지 않은 거래번호	유효하지 않은 거래번호
+15	030302	서명내용 불일치		서명내용 불일치	서명내용 불일치	서명내용 불일치	서명내용 불일치		서명내용 불일치	서명내용 불일치
+16	030303	서명메시지 오류 (발급정보 불일치)		서명메시지 오류 (발급정보 불일치)	서명메시지 오류 (발급정보 불일치)	서명메시지 오류 (발급정보 불일치)	서명메시지 오류 (발급정보 불일치)		서명메시지 오류 (발급정보 불일치)	서명메시지 오류 (발급정보 불일치)
+17	030304	서명메시지 오류 (유효하지 않은 인증서)		서명메시지 오류 (유효하지 않은 인증서)	서명메시지 오류 (유효하지 않은 인증서)	서명메시지 오류 (유효하지 않은 인증서)	서명메시지 오류 (유효하지 않은 인증서)		서명메시지 오류 (유효하지 않은 인증서)	서명메시지 오류 (유효하지 않은 인증서)
+18	030305	서명메시지 오류 (서명검증 실패)		서명메시지 오류 (서명검증 실패)	서명메시지 오류 (서명검증 실패)	서명메시지 오류 (서명검증 실패)	서명메시지 오류 (서명검증 실패)		서명메시지 오류 (서명검증 실패)	서명메시지 오류 (서명검증 실패)
+19	030306	서명메시지 오류 (서명메시지 형식 오류)		서명메시지 오류 (서명메시지 형식 오류)	서명메시지 오류 (서명메시지 형식 오류)	서명메시지 오류 (서명메시지 형식 오류)	서명메시지 오류 (서명메시지 형식 오류)		서명메시지 오류 (서명메시지 형식 오류)	서명메시지 오류 (서명메시지 형식 오류)
+20	050101	PIN 잠김 오류								
+21	050102	BIO 잠김 오류								
+22	050103	BIO 미등록 오류								
+23	050104	BIO 인증정보 변경오류								
+24	050105	PTN  잠김 오류								
+25	050106	PIN 미등록 오류								
+26	050107	PTN 미등록 오류								
+27	050108	BIO 사용중지 오류								
+28	0502XX	XX횟수 핀오류 발생								
+29	0503XX	XX횟수 BIO오류 발생								
+30	0504XX	XX횟수 패턴오류 발생								
+31	900202	서명검증오류								
+
+
+
+
+
+API 명		OTP발급								
+함수명		issueOtp								
+FORM/TR		ATON0011								
+기    능    개    요										
+". OTP 발급 (IBK MBGID 0201)
+  (1) OTP를 발급한다.
+  (2) 이미 OTP가 발급된 고객은 발급된 OTP정보를 내려준다. (고객 당 OTP는 1건으로 제약)
+  (3) PIN정보가 등록되어 있을 경우 PIN을 검증하고, 아닐 경우 PIN을 등록한다."										
+										
+										
+										
+										
+Parameter (HashMap)										
+번호	한글명	영문명	길이	필수여부	비    고			참  고	예    시	
+1	매체구분코드	RQST_CHNL_DCD	20	필수	API를 호출한 매체구분코드			APP	(예) PIS	
+2	mSB버전값	MSB_VRSN_VL	32	필수	라이브러리 버전 정보			MSB		
+3	고객번호	CUST_NO	20	필수	고객번호			APP		
+4	PIN데이터내용	PIN_DATA_CON	64	필수	핀데이터내용 (HexString, 64Byte)			APP		
+5	이용자접속기기ID	USR_CCTN_MCTL_ID	200	필수	이용자접속기기ID			APP		
+6	이용자접속기기OS구분코드	USR_CCTN_MCTL_OPSS_DCD	2	필수	01 : 아이폰, 02 : 안드로이드			APP		
+7	이용자접속기기OS버전값	USR_CCTN_MCTL_OPSS_VRSN_VL	50		이용자접속기기 OS 버전값			APP		
+8	이용자접속기기모델명	USR_CCTN_MCTL_MDL_NM	100		이용자접속기기모델명			APP		
+9	OTP키 다운로드 여부	OTP_KEY_DOWN_YN	1	필수	OTP키 다운로드 여부			APP		
+합계(null)			498							
+합계			489							
+Return (HashMap)										
+번호	한글명	영문명	길이	필수여부	비    고				예    시	
+1	에러코드	ERR_CD	6	필수	오류코드				(예) 000000	
+2	OTP일련번호	OTP_SEQ_NO	12	성공시 필수	OTP일련번호					
+3	OTP생성키	OTP_KEY1_CON	256	성공시 필수	OTP생성키					
+4	OTP통신암호화키	OTP_KEY2_CON	256	성공시 필수	OTP통신암호화키					
+5	OTP만료공지여부	OTP_EXPY_GDNC_YN	1	성공시 필수	OTP만료공지여부	인증서거래등록일시	인증서거래등록일시			
+6	발급일자	ISNC_YMD	8	성공시 필수	발급일자					
+7	OTP벤더코드	OTP_VNDR_CD	3	성공시 필수	OTP벤더코드					
+8	MSBOTP일련번호	MSB_OTP_SEQ_NO	15	성공시 필수	MSBOTP일련번호(벤더코드+OTP일련번호)					
+9	OTP PIN오류횟수	OTP_PIN_EROR_CNT	3	인증실패	OTP PIN오류횟수					
+10	OTP PIN최대오류허용건수	OTP_PIN_MAX_EROR_ALWN_CNT	3	인증실패	OTP PIN 최대오류허용건수					
+합계(null)			573							
+합계			563							
+오류코드										
+번호	오류코드	오류내용								
+1	000000	OTP발급성공								
+2	000101	필수항목누락								
+3	000102	필수항목길이오류								
+4	000103	코드유효성검증실패								
+5	010101	mSB버전정보불일치								
+6	100101	Connection 실패								
+7	100102	SQL 수행 오류								
+8	030201	인증서 유효기간 만료								
+9	040107	인증서 미발급 고객								
+10	900301	OTP발급실패								
+
+
+
+
+
+API 명		OTP폐기								
+함수명		discardOtp								
+FORM/TR		ATON0012								
+기    능    개    요										
+". OTP폐기 (IBK MBGID 0202)
+  (1) OTP를 폐기한다.
+  (2) OTP는 고객 당 1건만 발급으로 고객번호 혹은 OTP일련번호만 받아 처리한다."										
+										
+										
+										
+										
+Parameter (HashMap)										
+번호	한글명	영문명	길이	필수여부	비    고			참  고	예    시	
+1	매체구분코드	RQST_CHNL_DCD	20	필수	API를 호출한 매체구분코드			APP	(예) PIS	
+2	고객번호	CUST_NO	20		"고객번호
+(OTP일련번호와 고객번호는 개별적 필수값은 아니지만 최소 두가지 중 하나는 필수로 입력되어야 함. 두 필드 모두 미입력시 '필수항목누락' 에러코드(000101) 발생함)"			APP		
+3	OTP일련번호	OTP_SEQ_NO	12		"OTP일련번호
+(OTP일련번호와 고객번호는 개별적 필수값은 아니지만 최소 두가지 중 하나는 필수로 입력되어야 함. 두 필드 모두 미입력시 '필수항목누락' 에러코드(000101) 발생함)"			MSB		
+합계(null)			55							
+합계			52							
+Return (HashMap)										
+번호	한글명	영문명	길이	필수여부	비    고				예    시	
+1	에러코드	ERR_CD	6	필수	오류코드				(예) 000000	
+합계(null)			7							
+합계			6							
+오류코드										
+번호	오류코드	오류내용								
+1	000000	OTP폐기성공								
+2	000101	필수항목누락								
+3	100101	Connection 실패								
+4	100102	SQL 수행 오류								
+5	040101	등록되지 않은 OTP일련번호								
+6	040102	등록되지 않은 고객번호								
+7	040103	OTP일련번호와 고객번호 불일치								
+8	040105	OTP폐기상태								
+9	900302	OTP폐기실패								
+
+
+
+
+API 명		OTP조회								
+함수명		inquiryOtp								
+FORM/TR		ATON0013								
+기    능    개    요										
+". OTP 상세내역을 조회한다.  (IBK MBGID 0203)
+  (1) 고객번호와 OTP일련번호를 이용하여 조회한다.
+     ㄱ. OTP일련번호(OTP_SEQ_NO)만 설정한 경우 해당 OTP일련번호로 조회
+          - 조회 결과 미존재 시 040101(등록되지 않은 OTP 일련번호) 에러코드 리턴
+          - 조회 결과 존재 시 000000(정상) 에러코드 및 조회결과 리턴
+     ㄴ. 고객번호(CUST_NO)만 설정한 경우 해당 고객번호+인증서상태(정상 또는 잠김)으로 조회
+          - 조회 결과 미존재 시 040102(등록되지 않은 고객번호) 에러코드 리턴
+          - 조회 결과 존재 시 000000(정상) 에러코드 및 조회결과 리턴 
+     ㄷ. OTP일련번호(OTP_SEQ_NO)+고객번호(CUST_NO) 설정한 경우 해당 OTP일련번호로 먼저 조회 후 고객번호 일치여부 확인
+          - 조회 결과 미존재 시 040101(등록되지 않은 OTP 일련번호) 에러코드 리턴
+          - 조회 결과 존재 시 입력으로 들어온 고객번호(CUST_NO)로 일치 여부 체크
+            . 불일치하는 경우 040103(OTP 일련번호와 고객번호 불일치) 에러코드 리턴
+            . 일치하는 경우 000000(정상) 에러코드 및 조회결과 리턴
+  (2) 고객번호로 조회할 경우 최종 발급상태인 OTP정보를 조회한다."										
+										
+										
+										
+										
+Parameter (HashMap)										
+번호	한글명	영문명	길이	필수여부	비    고			참  고	예    시	
+1	매체구분코드	RQST_CHNL_DCD	20	필수	API를 호출한 매체구분코드			APP	(예) PIS	
+2	고객번호	CUST_NO	20		"고객번호
+(OTP일련번호와 고객번호는 개별적 필수값은 아니지만 최소 두가지 중 하나는 필수로 입력되어야 함. 두 필드 모두 미입력시 '필수항목누락' 에러코드(000101) 발생함)"			APP		
+3	OTP일련번호	OTP_SEQ_NO	12		"OTP일련번호
+(OTP일련번호와 고객번호는 개별적 필수값은 아니지만 최소 두가지 중 하나는 필수로 입력되어야 함. 두 필드 모두 미입력시 '필수항목누락' 에러코드(000101) 발생함)"			MSB		
+합계(null)			55							
+합계			52							
+Return (HashMap)										
+번호	한글명	영문명	길이	필수여부	비    고				예    시	
+1	에러코드	ERR_CD	6	필수	오류코드				(예) 000000	
+2	OTP일련번호	OTP_SEQ_NO	12	성공시 필수	OTP일련번호					
+3	고객번호	CUST_NO	20	성공시 필수	고객번호					
+4	OTP상태구분코드	OTP_STTS_DCD	2	성공시 필수	10 : 발급,  30 : 폐기					
+5	OTP발급일시	OTP_ISNC_TS	17	성공시 필수	OTP발급일시 (yyyyMMddHHmmsssss)	OTP발급일시	OTP발급일시			
+6	OTP잠김일시	OTP_LOCK_TS	17	성공시 필수	OTP잠김일시 (yyyyMMddHHmmsssss)	OTP잠김일시	OTP잠김일시			
+7	OTP폐기일시	OTP_DCRD_TS	17	성공시 필수	OTP폐기일시 (yyyyMMddHHmmsssss)	OTP폐기일시	OTP폐기일시			
+8	유효기간시작년월일	VLTE_STTG_YMD	8	성공시 필수	유효기간시작년월일	유효기간시작년월일	유효기간시작년월일			
+9	유효기간만료년월일	VLTE_EXPY_YMD	8	성공시 필수	유효기간만료년월일	유효기간만료년월일	유효기간만료년월일			
+10	OTP만료공지여부	OTP_EXPY_GDNC_YN	1	성공시 필수	OTP만료공지여부	인증서거래등록일시	인증서거래등록일시			
+11	이용자접속기기ID	USR_CCTN_MCTL_ID	200	성공시 필수	이용자접속기기ID	이용자접속기기ID	이용자접속기기ID			
+12	OTP PIN최대오류허용횟수	OTP_PIN_MAX_EROR_ALWN_CNT	3	성공시 필수	OTP PIN최대오류허용건수	유효기간시작년월일	유효기간시작년월일			
+13	OTP PIN오류횟수	OTP_PIN_EROR_CNT	3	성공시 필수	OTP PIN오류횟수					
+14	OTP잠김여부	OTP_LOCK_YN	1	성공시 필수	OTP잠김여부					
+15	OTP최종검증일시	OTP_LAST_VRFC_TS	17	성공시 필수	OTP최종검증일시 (yyyyMMddHHmmsssss)	OTP최종검증일시	OTP최종검증일시			
+16	검증오류횟수	VRFC_EROR_CNT	3	성공시 필수	검증오류횟수					
+합계(null)			351							
+합계			335							
+오류코드										
+번호	오류코드	오류내용								
+1	000000	OTP조회성공								
+2	000101	필수항목누락								
+3	100101	Connection 실패								
+4	100102	SQL 수행 오류								
+5	040101	등록되지 않은 OTP일련번호								
+6	040102	등록되지 않은 고객번호								
+7	040103	OTP일련번호와 고객번호 불일치								
+8	900304	OTP조회실패								
+
+
+
+
+API 명		OTP잠김해제								
+함수명		unlockOtp								
+FORM/TR		ATON0014								
+기    능    개    요										
+". OTP 잠김해제를 처리한다.  (IBK MBGID 0204)
+  (1) 잠김여부와 상관없이 OTP상태를 발급상태로 변경하고 검증오류횟수를 초기화한다.
+     (단, OTP일련번호가 조회되지 않거나(미등록), 폐기상태인 경우 에러코드 리턴)"										
+										
+										
+										
+										
+Parameter (HashMap)										
+번호	한글명	영문명	길이	필수여부	비    고			참  고	예    시	
+1	매체구분코드	RQST_CHNL_DCD	20	필수	API를 호출한 매체구분코드			APP	(예) PIS	
+2	OTP일련번호	OTP_SEQ_NO	12	필수	OTP일련번호			MSB		
+합계(null)			34							
+합계			32							
+Return (HashMap)										
+번호	한글명	영문명	길이	필수여부	비    고				예    시	
+1	에러코드	ERR_CD	6	필수	오류코드				(예) 000000	
+합계(null)			7							
+함계			6							
+오류코드										
+번호	오류코드	오류내용								
+1	000000	OTP잠김해제성공								
+2	000101	필수항목누락								
+3	100101	Connection 실패								
+4	100102	SQL 수행 오류								
+5	040101	등록되지 않은 OTP일련번호								
+6	040105	OTP 폐기 상태								
+7	040106	OTP 발급 상태								
+8	900302	OTP잠김해제실패								
+
+
+
+
+
+API 명		OTP사전거래등록								
+함수명		regOtpPreTran								
+FORM/TR		ATON0015								
+기    능    개    요										
+. OTP 사전거래를 등록한다. (IBK MBGID 0205)										
+										
+										
+										
+										
+Parameter (HashMap)										
+번호	한글명	영문명	길이	필수여부	비    고			참  고	예    시	
+1	매체구분코드	RQST_CHNL_DCD	20	필수	API를 호출한 매체구분코드			APP	(예) PIS	
+2	mSB버전값	MSB_VRSN_VL	32		라이브러리 버전 정보			MSB		
+3	고객번호	CUST_NO	20	필수	고객번호			APP		
+4	OTP일련번호	OTP_SEQ_NO	12	필수	OTP일련번호			MSB		
+5	OTP거래내용	OTP_TRAN_CON	64	필수	실제거래내용을 SHA-256한 값			APP		
+합계(null)			153							
+합계			148							
+Return (HashMap)										
+번호	한글명	영문명	길이	필수여부	비    고				예    시	
+1	에러코드	ERR_CD	6	필수	오류코드				(예) 000000	
+2	OTP거래번호	OTP_TRAN_NO	20	필수	OTP거래번호					
+3	OTP거래내용	OTP_TRAN_CON	64	필수	실제거래내용을 SHA-256한 값					
+합계(null)			93							
+합계			90							
+오류코드										
+번호	오류코드	오류내용								
+1	000000	OTP사전거래등록성공								
+2	000101	필수항목누락								
+3	000102	필수항목길이오류								
+4	010101	mSB버전정보불일치								
+5	100101	Connection 실패								
+6	100102	SQL 수행 오류								
+7	040101	등록되지 않은 OTP일련번호								
+8	040103	OTP일련번호와 고객번호 불일치								
+9	040104	OTP 잠김 상태								
+10	040105	OTP 폐기 상태								
+11	900401	OTP사전거래등록실패								
+
+
+
+
+API 명		OTP시간요청								
+함수명		reqOtpTime								
+FORM/TR		ATON0016								
+기    능    개    요										
+. OTP를 생성하기 뒤한 시간 및 거래정보를 반환한다.  (IBK MBGID 0206)										
+										
+										
+										
+										
+Parameter (HashMap)										
+번호	한글명	영문명	길이	필수여부	비    고			참  고	예    시	
+1	매체구분코드	RQST_CHNL_DCD	20	필수	API를 호출한 매체구분코드			APP	(예) PIS	
+2	mSB버전값	MSB_VRSN_VL	32	필수	라이브러리 버전 정보			MSB	타 매체 이용 시 ***** 입력하면 skip 처리	
+3	고객번호	CUST_NO	20		고객번호			APP		
+4	OTP일련번호	OTP_SEQ_NO	12	필수	OTP일련번호			MSB		
+5	사전거래사용여부	PRE_TRAN_USE_YN	1		사전거래사용여부			APP		
+합계(null)			90							
+합계			85							
+Return (HashMap)										
+번호	한글명	영문명	길이	필수여부	비    고				예    시	
+1	에러코드	ERR_CD	6	필수	오류코드				(예) 000000	
+2	OTP거래번호	OTP_TRAN_NO	20	성공시 필수	OTP거래번호					
+3	OTP거래내용	OTP_TRAN_CON	64	성공시 필수	실제거래내용을 SHA-256한 값					
+4	OTP시간값	OTP_TIME_VL	64	성공시 필수	OTP시간값					
+합계(null)			158							
+합계			154							
+오류코드										
+번호	오류코드	오류내용								
+1	000000	OTP시간요청성공								
+2	000101	필수항목누락								
+3	000102	필수항목길이오류								
+4	010101	mSB버전정보불일치								
+5	100101	Connection 실패								
+6	100102	SQL 수행 오류								
+7	040101	등록되지 않은 OTP일련번호								
+8	040103	OTP일련번호와 고객번호 불일치								
+9	040104	OTP 잠김 상태								
+10	040105	OTP 폐기 상태								
+11	040201	유효하지않은 거래번호								
+12	900402	OTP사전거래등록실패								
+
+
+
+
+API 명		OTP등록								
+함수명		regOtp								
+FORM/TR		ATON0017								
+기    능    개    요										
+. 단말에서 생성된 OTP를 서버에 등록한다. (IBK MBGID 0207)										
+										
+										
+										
+										
+Parameter (HashMap)										
+번호	한글명	영문명	길이	필수여부	비    고			참  고	예    시	
+1	매체구분코드	RQST_CHNL_DCD	20	필수	API를 호출한 매체구분코드			APP	(예) PIS	
+2	mSB버전값	MSB_VRSN_VL	32	필수	라이브러리 버전 정보			MSB	타 매체 이용 시 ***** 입력하면 skip 처리	
+3	고객번호	CUST_NO	20		고객번호			APP		
+4	OTP일련번호	OTP_SEQ_NO	12	필수	OTP일련번호			MSB		
+5	OTP거래번호	OTP_TRAN_NO	20	필수	OTP거래번호			APP		
+6	OTP값	OTP_VL	64	필수	"OTP값
+(앱에서 OTP값 생성 시 isEncrypt=true 이면, 암호화 수행(알고리즘: AES-128, 암호화키: OTP발급 시 전달받은 OTP통신암호화키(OTP_KEY2_CON), 길이:32 characters)
+isEncrypt=false 이면, 6자리 평문)"	앱버전값	앱버전값	MSB		
+합계(null)			174							
+합계			168							
+Return (HashMap)										
+번호	한글명	영문명	길이	필수여부	비    고				예    시	
+1	에러코드	ERR_CD	6	필수	오류코드				(예) 000000	
+합계(null)			7							
+합계			6							
+오류코드										
+번호	오류코드	오류내용								
+1	000000	OTP등록성공								
+2	000101	필수항목누락								
+3	000102	필수항목길이오류								
+4	010101	mSB버전정보불일치								
+5	100101	Connection 실패								
+6	100102	SQL 수행 오류								
+7	040101	등록되지 않은 OTP일련번호								
+8	040103	OTP일련번호와 고객번호 불일치								
+9	040104	OTP 잠김 상태								
+10	040105	OTP 폐기 상태								
+11	040201	유효하지않은 거래번호								
+12	900403	OTP등록실패								
+
+
+
+
+API 명		OTP검증								
+함수명		verifyOtp								
+FORM/TR		ATON0018								
+기    능    개    요										
+. OTP를 검증한다.  (IBK MBGID 0208)										
+										
+										
+										
+										
+Parameter (HashMap)										
+번호	한글명	영문명	길이	필수여부	비    고			참  고	예    시	
+1	매체구분코드	RQST_CHNL_DCD	20	필수	API를 호출한 매체구분코드			APP	(예) PIS	
+2	mSB버전값	MSB_VRSN_VL	32		라이브러리 버전 정보			MSB	타 매체 이용 시 ***** 입력하면 skip 처리	
+3	고객번호	CUST_NO	20	필수	고객번호			APP		
+4	OTP일련번호	OTP_SEQ_NO	12	필수	OTP일련번호			MSB		
+5	OTP거래번호	OTP_TRAN_NO	20	필수	OTP거래번호			APP		
+6	PIN데이터내용	PIN_DATA_CON	64		핀데이터내용 (HexString, 64Byte)			APP		
+7	사전거래사용여부	PRE_TRAN_USE_YN	1		사전거래사용여부					
+8	고객입력OTP값	OTP_CLI_VL	6		고객입력OTP값					
+합계(null)			183							
+합계			175							
+Return (HashMap)										
+번호	한글명	영문명	길이	필수여부	비    고				예    시	
+1	에러코드	ERR_CD	6	필수	오류코드				(예) 000000	
+2	OTP검증성공여부	OTP_VRFC_SUCC_YN	1	필수	OTP검증성공여부					
+3	OTP검증최대오류허용횟수	OTP_VRFC_MAX_EROR_ALWN_CNT	3	필수	OTP검증최대오류허용횟수					
+4	OTP검증오류횟수	OTP_VRFC_EROR_CNT	3	필수	OTP검증오류횟수					
+합계(null)			17							
+합계			13							
+오류코드										
+번호	오류코드	오류내용								
+1	000000	OTP검증성공								
+2	000101	필수항목누락								
+3	000102	필수항목길이오류								
+4	010101	mSB버전정보불일치								
+5	100101	Connection 실패								
+6	100102	SQL 수행 오류								
+7	040101	등록되지 않은 OTP일련번호								
+8	040103	OTP일련번호와 고객번호 불일치								
+9	040104	OTP 잠김 상태								
+10	040105	OTP 폐기 상태								
+11	040201	유효하지않은 거래번호								
+12	040202	OTP값 암복호화 오류								
+13	040203	OTP값 불일치								
+14	040204	OTP값 중복검증 요청								
+15	900404	OTP검증실패								
+
+
+
+
+API 명		인증서 PIN등록								
+함수명		regPin								
+FORM/TR		ATON0019								
+기    능    개    요										
+. 인증서 PIN정보를 등록한다. (IBK MBGID 0301)										
+										
+										
+										
+										
+Parameter (HashMap)										
+번호	한글명	영문명	길이	필수여부	비    고			참  고	예    시	
+1	매체구분코드	RQST_CHNL_DCD	20	필수	API를 호출한 매체구분코드			APP	(예) PIS	
+2	고객번호	CUST_NO	20	필수	고객번호			APP		
+3	mSB버전값	MSB_VRSN_VL	32	필수	라이브러리 버전 정보			MSB		
+4	이용자접속기기ID	USR_CCTN_MCTL_ID	200	필수	이용자접속기기ID			APP		
+5	PIN데이터내용	PIN_DATA_CON	64	필수	핀데이터내용 (HexString, 64Byte)			APP		
+합계(null)			341							
+합계			336							
+Return (HashMap)										
+번호	한글명	영문명	길이	필수여부	비    고				예    시	
+1	에러코드	ERR_CD	6	필수	오류코드				(예) 000000	
+2	PIN최대오류허용횟수	PIN_MAX_EROR_ALWN_CNT	3	성공시 필수	PIN최대오류허용건수	유효기간시작년월일	유효기간시작년월일			
+3	PIN오류횟수	PIN_EROR_CNT	3	성공시 필수	핀오류횟수					
+합계(null)			15							
+합계			12							
+오류코드										
+번호	오류코드	오류내용								
+1	000000	PIN초기화성공								
+2	000101	필수항목누락								
+3	000102	필수항목길이오류								
+4	000103	코드유효성검증실패								
+5	010101	mSB버전정보불일치								
+6	100101	Connection 실패								
+7	100102	SQL 수행 오류								
+8	900501	PIN초기화실패								
+
+
+
+
+API 명		인증서 PIN변경								
+함수명		modifyPin								
+FORM/TR		ATON0020								
+기    능    개    요										
+. 인증서 PIN정보를 변경한다.(IBK MBGID 0302)										
+										
+										
+										
+										
+Parameter (HashMap)										
+번호	한글명	영문명	길이	필수여부	비    고			참  고	예    시	
+1	매체구분코드	RQST_CHNL_DCD	20	필수	API를 호출한 매체구분코드			APP	(예) PIS	
+2	고객번호	CUST_NO	20	필수	고객번호			APP		
+3	mSB버전값	MSB_VRSN_VL	32		라이브러리 버전 정보			MSB		
+4	이용자접속기기ID	USR_CCTN_MCTL_ID	200	필수	이용자접속기기ID			APP		
+5	PIN데이터내용	PIN_DATA_CON	64	필수	PIN데이터내용 (HexString, 64Byte)			APP		
+6	이전PIN데이터내용	FMTS_PIN_DATA_CON	64	필수	이전 PIN데이터내용 (HexString, 64Byte)			APP		
+합계(null)			406							
+합계			400							
+Return (HashMap)										
+번호	한글명	영문명	길이	필수여부	비    고				예    시	
+1	에러코드	ERR_CD	6	필수	오류코드				(예) 000000	
+2	PIN최대오류허용횟수	PIN_MAX_EROR_ALWN_CNT	3	성공시 필수	PIN최대오류허용건수	유효기간시작년월일	유효기간시작년월일			
+3	PIN오류횟수	PIN_EROR_CNT	3	성공시 필수	핀오류횟수					
+합계(null)			15							
+합계			12							
+오류코드										
+번호	오류코드	오류내용								
+1	000000	PIN변경성공								
+2	000101	필수항목누락								
+3	000102	필수항목길이오류								
+4	000103	코드유효성검증실패								
+5	010101	mSB버전정보불일치								
+6	100101	Connection 실패								
+7	100102	SQL 수행 오류								
+8	050109	이전 인증정보 재사용 오류								
+9	0502XX	XX횟수 핀오류 발생								
+10	900502	PIN변경실패								
+
+
+
+API 명		인증서 PTN등록								
+함수명		regPtn								
+FORM/TR		ATON0021								
+기    능    개    요										
+. 인증서 PTN정보를 등록한다. (IBK MBGID 0303)										
+										
+										
+										
+										
+Parameter (HashMap)										
+번호	한글명	영문명	길이	필수여부	비    고			참  고	예    시	
+1	매체구분코드	RQST_CHNL_DCD	20	필수	API를 호출한 매체구분코드			APP	(예) PIS	
+2	고객번호	CUST_NO	20	필수	고객번호			APP		
+3	mSB버전값	MSB_VRSN_VL	32	필수	라이브러리 버전 정보			MSB		
+4	이용자접속기기ID	USR_CCTN_MCTL_ID	200	필수	이용자접속기기ID			APP		
+5	Pattern데이터내용	PTN_DATA_CON	64	필수	Pattern데이터내용 (HexString, 64Byte)			APP		
+합계(null)			341							
+합계			336							
+Return (HashMap)										
+번호	한글명	영문명	길이	필수여부	비    고				예    시	
+1	에러코드	ERR_CD	6	필수	오류코드				(예) 000000	
+2	PIN최대오류허용횟수	PIN_MAX_EROR_ALWN_CNT	3	성공시 필수	PIN최대오류허용건수	유효기간시작년월일	유효기간시작년월일			
+3	PIN오류횟수	PIN_EROR_CNT	3	성공시 필수	핀오류횟수					
+4	Pattern최대오류허용횟수	PTN_MAX_ALWN_CNT	3	성공시 필수	Pattern최대오류허용건수	유효기간시작년월일	유효기간시작년월일			
+5	Pattern오류횟수	PTN_EROR_CNT	3	성공시 필수	Pattern오류횟수					
+합계(null)			23							
+합계			18							
+오류코드										
+번호	오류코드	오류내용								
+1	000000	Pattern초기화성공								
+2	000101	필수항목누락								
+3	000102	필수항목길이오류								
+4	000103	코드유효성검증실패								
+5	010101	mSB버전정보불일치								
+6	100101	Connection 실패								
+7	100102	SQL 수행 오류								
+8	900501	Pattern초기화실패								
+
+
+
+API 명		인증서 PTN변경								
+함수명		modifyPtn								
+FORM/TR		ATON0022								
+기    능    개    요										
+. 인증서 PTN정보를 변경한다.  (IBK MBGID 0304)										
+										
+										
+										
+										
+Parameter (HashMap)										
+번호	한글명	영문명	길이	필수여부	비    고			참  고	예    시	
+1	매체구분코드	RQST_CHNL_DCD	20	필수	API를 호출한 매체구분코드			APP	(예) PIS	
+2	고객번호	CUST_NO	20	필수	고객번호			APP		
+3	mSB버전값	MSB_VRSN_VL	32		라이브러리 버전 정보			MSB		
+4	이용자접속기기ID	USR_CCTN_MCTL_ID	200	필수	이용자접속기기ID			APP		
+5	Pattern데이터내용	PTN_DATA_CON	64	필수	Pattern데이터내용 (HexString, 64Byte)			APP		
+6	이전Pattern데이터내용	FMTS_PTN_DATA_CON	64	필수	이전Pattern데이터내용 (HexString, 64Byte)			APP		
+7	PIN데이터내용	PIN_DATA_CON	64	필수	핀데이터내용 (HexString, 64Byte)			APP		
+합계(null)			471							
+합계			464							
+Return (HashMap)										
+번호	한글명	영문명	길이	필수여부	비    고				예    시	
+1	에러코드	ERR_CD	6	필수	오류코드				(예) 000000	
+2	PIN최대오류허용횟수	PIN_MAX_EROR_ALWN_CNT	3	성공시 필수	PIN최대오류허용건수	유효기간시작년월일	유효기간시작년월일			
+3	PIN오류횟수	PIN_EROR_CNT	3	성공시 필수	핀오류횟수					
+4	Pattern최대오류허용횟수	PTN_MAX_EROR_ALWN_CNT	3	성공시 필수	Pattern최대오류허용건수	유효기간시작년월일	유효기간시작년월일			
+5	Pattern오류횟수	PTN_EROR_CNT	3	성공시 필수	Pattern오류횟수					
+합계(null)			23							
+합계			18							
+오류코드										
+번호	오류코드	오류내용								
+1	000000	Pattern변경성공								
+2	000101	필수항목누락								
+3	000102	필수항목길이오류								
+4	000103	코드유효성검증실패								
+5	010101	mSB버전정보불일치								
+6	100101	Connection 실패								
+7	100102	SQL 수행 오류								
+8	050109	이전 인증정보 재사용 오류								
+9	0502XX	XX횟수 핀오류 발생								
+10	0504XX	XX횟수 패턴오류 발생								
+11	900502	Pattern변경실패								
+
+
+
+API 명		BIO등록								
+함수명		regBio								
+FORM/TR		ATON0023								
+기    능    개    요										
+". BIO정보를 등록한다. (IBK MBGID 0305)
+  (1) BIO정보는 APP별로 별도로 관리된다. "										
+										
+										
+										
+										
+Parameter (HashMap)										
+번호	한글명	영문명	길이	필수여부	비    고			참  고	예    시	
+1	매체구분코드	RQST_CHNL_DCD	20	필수	API를 호출한 매체구분코드			APP	(예) PIS	
+2	고객번호	CUST_NO	20	필수	고객번호			APP		
+3	mSB버전값	MSB_VRSN_VL	32	필수	라이브러리 버전 정보			MSB		
+4	이용자접속기기ID	USR_CCTN_MCTL_ID	200	필수	이용자접속기기ID			APP		
+5	BIO전자서명내용	BIO_ELSG_CON	64	필수	BIO서명내용 (HexString, 64Byte)			MSB		
+6	BIO인증구분코드	BIO_CRTC_DCD	2	필수	01 : 지문, 02 : 안면			APP		
+7	PIN데이터내용	PIN_DATA_CON	64	필수	핀데이터내용 (HexString, 64Byte)			APP		
+합계(null)			409							
+합계			402							
+Return (HashMap)										
+번호	한글명	영문명	길이	필수여부	비    고				예    시	
+1	에러코드	ERR_CD	6	필수	오류코드				(예) 000000	
+2	PIN최대오류허용횟수	PIN_MAX_EROR_ALWN_CNT	3	성공시 필수	PIN최대오류허용건수	유효기간시작년월일	유효기간시작년월일			
+3	PIN오류횟수	PIN_EROR_CNT	3	성공시 필수	PIN오류횟수					
+4	BIO최대오류허용횟수	BIO_MAX_ALWN_CNT	3	성공시 필수	BIO최대오류허용건수	유효기간시작년월일	유효기간시작년월일			
+5	BIO오류횟수	BIO_EROR_CNT	3	성공시 필수	BIO오류횟수					
+6	BIO사용여부	BIO_USE_YN	1	성공시 필수	BIO사용여부					
+7	BIO잠김여부	BIO_LOCK_YN	1	성공시 필수	BIO잠김여부					
+8	BIO인증구분코드	BIO_CRTC_DCD	2	성공시 필수	BIO인증구분코드					
+합계(null)			30							
+합계			22							
+오류코드										
+번호	오류코드	오류내용								
+1	000000	BIO등록성공								
+2	000101	필수항목누락								
+3	000102	필수항목길이오류								
+4	000103	코드유효성검증실패								
+5	010101	mSB버전정보불일치								
+6	100101	Connection 실패								
+7	100102	SQL 수행 오류								
+8	0502XX	XX횟수 핀오류 발생								
+9	900503	BIO등록실패								
+
+
+
+API 명		BIO사용중지								
+함수명		disuseBio								
+FORM/TR		ATON0024								
+기    능    개    요										
+. BIO정보를 사용중지한다.  (IBK MBGID 0306)										
+										
+										
+										
+										
+Parameter (HashMap)										
+번호	한글명	영문명	길이	필수여부	비    고			참  고	예    시	
+1	매체구분코드	RQST_CHNL_DCD	20	필수	API를 호출한 매체구분코드			APP	(예) PIS	
+2	고객번호	CUST_NO	20	필수	고객번호			APP		
+3	mSB버전값	MSB_VRSN_VL	32	필수	라이브러리 버전 정보			MSB		
+4	이용자접속기기ID	USR_CCTN_MCTL_ID	200	필수	이용자접속기기ID			APP		
+5	PIN데이터내용	PIN_DATA_CON	64	필수	핀데이터내용 (HexString, 64Byte)			APP		
+합계(null)			341							
+합계			336							
+Return (HashMap)										
+번호	한글명	영문명	길이	필수여부	비    고				예    시	
+1	에러코드	ERR_CD	6	필수	오류코드				(예) 000000	
+2	PIN최대오류허용횟수	PIN_MAX_EROR_ALWN_CNT	3	성공시 필수	PIN최대오류허용건수	유효기간시작년월일	유효기간시작년월일			
+3	PIN오류횟수	PIN_EROR_CNT	3	성공시 필수	PIN오류횟수					
+4	BIO최대오류허용횟수	BIO_MAX_ALWN_CNT	3	성공시 필수	BIO최대오류허용건수	유효기간시작년월일	유효기간시작년월일			
+5	BIO오류횟수	BIO_EROR_CNT	3	성공시 필수	BIO오류횟수					
+6	BIO사용여부	BIO_USE_YN	1	성공시 필수	BIO사용여부					
+합계(null)			25							
+합계			19							
+오류코드										
+번호	오류코드	오류내용								
+1	000000	BIO사용중지성공								
+2	000101	필수항목누락								
+3	000102	필수항목길이오류								
+4	000103	코드유효성검증실패								
+5	010101	mSB버전정보불일치								
+6	100101	Connection 실패								
+7	100102	SQL 수행 오류								
+8	0502XX	XX횟수 핀오류 발생								
+9	900503	BIO사용중지실패								
+
+
+
+API 명		인증서 PIN인증								
+함수명		authPin								
+FORM/TR		ATON0025								
+기    능    개    요										
+. 인증서 PIN인증이 필요한 경우 PIN정보를 검증한다. (IBK MBGID 0307)										
+										
+										
+										
+										
+Parameter (HashMap)										
+번호	한글명	영문명	길이	필수여부	비    고			참  고	예    시	
+1	매체구분코드	RQST_CHNL_DCD	20	필수	API를 호출한 매체구분코드			APP	(예) PIS	
+2	고객번호	CUST_NO	20	필수	고객번호			APP		
+3	mSB버전값	MSB_VRSN_VL	32	필수	라이브러리 버전 정보			MSB		
+4	이용자접속기기ID	USR_CCTN_MCTL_ID	200	필수	이용자접속기기ID			APP		
+5	PIN데이터내용	PIN_DATA_CON	64	필수	핀데이터내용 (HexString, 64Byte)			APP		
+합계(null)			341							
+합계			336							
+Return (HashMap)										
+번호	한글명	영문명	길이	필수여부	비    고				예    시	
+1	에러코드	ERR_CD	6	필수	오류코드				(예) 000000	
+2	PIN최대오류허용횟수	PIN_MAX_EROR_ALWN_CNT	3	성공시 필수	PIN최대오류허용건수	유효기간시작년월일	유효기간시작년월일			
+4	PIN오류횟수	PIN_EROR_CNT	3	성공시 필수	핀오류횟수					
+합계(null)			15							
+합계			12							
+오류코드										
+번호	오류코드	오류내용								
+1	000000	인증서 PIN인증 성공								
+2	000101	필수항목누락								
+3	000102	필수항목길이오류								
+4	000103	코드유효성검증실패								
+5	010101	mSB버전정보불일치								
+6	100101	Connection 실패								
+7	100102	SQL 수행 오류								
+8	0502XX	XX횟수 핀오류 발생								
+9	900505	PIN인증 실패								
+
+
+
+API 명		OTP PIN등록								
+함수명		regOtpPin								
+FORM/TR		ATON0026								
+기    능    개    요										
+. OTP PIN정보를 등록한다. (IBK MBGID 0308)										
+										
+										
+										
+										
+Parameter (HashMap)										
+번호	한글명	영문명	길이	필수여부	비    고			참  고	예    시	
+1	매체구분코드	RQST_CHNL_DCD	20	필수	API를 호출한 매체구분코드			APP	(예) PIS	
+2	고객번호	CUST_NO	20	필수	고객번호			APP		
+3	mSB버전값	MSB_VRSN_VL	32	필수	라이브러리 버전 정보			MSB		
+4	이용자접속기기ID	USR_CCTN_MCTL_ID	200	필수	이용자접속기기ID			APP		
+5	PIN데이터내용	PIN_DATA_CON	64	필수	핀데이터내용 (HexString, 64Byte)			APP		
+합계(null)			341							
+합계			336							
+Return (HashMap)										
+번호	한글명	영문명	길이	필수여부	비    고				예    시	
+1	에러코드	ERR_CD	6	필수	오류코드				(예) 000000	
+2	OTP PIN최대오류허용횟수	OTP_PIN_MAX_EROR_ALWN_CNT	3	성공시 필수	OTP PIN최대오류허용건수	유효기간시작년월일	유효기간시작년월일			
+3	OTP PIN오류횟수	OTP_PIN_EROR_CNT	3	성공시 필수	OTP PIN오류횟수					
+합계(null)			15							
+합계			12							
+오류코드										
+번호	오류코드	오류내용								
+1	000000	PIN초기화성공								
+2	000101	필수항목누락								
+3	000102	필수항목길이오류								
+4	000103	코드유효성검증실패								
+5	010101	mSB버전정보불일치								
+6	100101	Connection 실패								
+7	100102	SQL 수행 오류								
+8	040101	등록되지 않은  OTP일련번호								
+9	040105	OTP 폐기 상태								
+10	040108	OTP 유효기간 만료								
+11	900501	PIN초기화실패								
+
+
+
+API 명		OTP PIN변경								
+함수명		modifyOtpPin								
+FORM/TR		ATON0027								
+기    능    개    요										
+. OTP PIN정보를 변경한다. (IBK MBGID 0309)										
+										
+										
+										
+										
+Parameter (HashMap)										
+번호	한글명	영문명	길이	필수여부	비    고			참  고	예    시	
+1	매체구분코드	RQST_CHNL_DCD	20	필수	API를 호출한 매체구분코드			APP	(예) PIS	
+2	고객번호	CUST_NO	20	필수	고객번호			APP		
+3	mSB버전값	MSB_VRSN_VL	32		라이브러리 버전 정보			MSB		
+4	이용자접속기기ID	USR_CCTN_MCTL_ID	200	필수	이용자접속기기ID			APP		
+5	PIN데이터내용	PIN_DATA_CON	64	필수	핀데이터내용 (HexString, 64Byte)			APP		
+6	이전PIN데이터내용	FMTS_PIN_DATA_CON	64	필수	핀데이터내용 (HexString, 64Byte)			APP		
+합계(null)			406							
+합계			400							
+Return (HashMap)										
+번호	한글명	영문명	길이	필수여부	비    고				예    시	
+1	에러코드	ERR_CD	6	필수	오류코드				(예) 000000	
+2	OTP PIN최대오류허용횟수	OTP_PIN_MAX_EROR_ALWN_CNT	3	성공시 필수	OTP PIN최대오류허용건수	유효기간시작년월일	유효기간시작년월일			
+3	OTP PIN오류횟수	OTP_PIN_EROR_CNT	3	성공시 필수	OTP PIN오류횟수					
+합계(null)			15							
+합계			12							
+오류코드										
+번호	오류코드	오류내용								
+1	000000	PIN변경성공								
+2	000101	필수항목누락								
+3	000102	필수항목길이오류								
+4	000103	코드유효성검증실패								
+5	010101	mSB버전정보불일치								
+6	100101	Connection 실패								
+7	100102	SQL 수행 오류								
+8	040101	등록되지 않은  OTP일련번호								
+9	040102	등록되지 않은  고객번호								
+10	040105	OTP 폐기 상태								
+11	040108	OTP 유효기간 만료								
+12	050101	PIN잠김 오류								
+13	050109	이전 인증정보 재사용 오류								
+14	0502XX	XX횟수 핀오류 발생								
+15	900502	PIN변경실패								
+
+
+
+API 명		OTP PIN인증								
+함수명		authOtpPin								
+FORM/TR		ATON0028								
+기    능    개    요										
+. OTP PIN인증이 필요한 경우 PIN정보를 검증한다.  (IBK MBGID 0310)										
+										
+										
+										
+										
+Parameter (HashMap)										
+번호	한글명	영문명	길이	필수여부	비    고			참  고	예    시	
+1	매체구분코드	RQST_CHNL_DCD	20	필수	API를 호출한 매체구분코드			APP	(예) PIS	
+2	고객번호	CUST_NO	20		고객번호			APP		
+3	OTP일련번호	OTP_SEQ_NO	12		OTP일련번호			MSB		
+4	mSB버전값	MSB_VRSN_VL	32	필수	라이브러리 버전 정보			MSB		
+5	이용자접속기기ID	USR_CCTN_MCTL_ID	200	필수	이용자접속기기ID			APP		
+6	PIN데이터내용	PIN_DATA_CON	64	필수	핀데이터내용 (HexString, 64Byte)			APP		
+합계(null)			354							
+합계			348							
+Return (HashMap)										
+번호	한글명	영문명	길이	필수여부	비    고				예    시	
+1	에러코드	ERR_CD	6	필수	오류코드				(예) 000000	
+2	PIN최대오류허용횟수	OTP_PIN_MAX_EROR_ALWN_CNT	3	성공시 필수	PIN최대오류허용건수	유효기간시작년월일	유효기간시작년월일			
+4	PIN오류횟수	OTP_PIN_EROR_CNT	3	성공시 필수	핀오류횟수					
+합계(null)			15							
+합계			12							
+오류코드										
+번호	오류코드	오류내용								
+1	000000	OTP PIN 인증 성공								
+2	000101	필수항목누락								
+3	000102	필수항목길이오류								
+4	000103	코드유효성검증실패								
+5	010101	mSB버전정보불일치								
+6	100101	Connection 실패								
+7	100102	SQL 수행 오류								
+8	040101	등록되지 않은  OTP일련번호								
+9	040102	등록되지 않은  고객번호								
+10	040103	고객번호 불일치								
+11	040104	OTP 잠김 상태								
+12	040105	OTP 폐기 상태								
+13	040108	OTP 유효기간 만료								
+14	050101	PIN잠김 오류								
+15	0502XX	XX횟수 핀오류 발생								
+16	900505	PIN인증 실패								
+
+
+API 명		서비스가입여부조회								
+함수명		inquiryService								
+FORM/TR		ATON0029								
+기    능    개    요										
+". 사용자가 서비스에 가입이 되어있는지 점검한다.  (IBK MBGID 0401)
+  - APP에 설치되어 있는 상태를 판단한다.
+  - 판단기준 : 매체구분코드 + 이용자접속기기ID"										
+										
+										
+										
+										
+Parameter (HashMap)										
+번호	한글명	영문명	길이	필수여부	비    고			참  고	예    시	
+1	매체구분코드	RQST_CHNL_DCD	20	필수	API를 호출한 매체구분코드			APP	(예) PIS	
+2	고객번호	CUST_NO	20	필수	고객번호			APP		
+3	mSB버전값	MSB_VRSN_VL	32	필수	라이브러리 버전 정보			MSB		
+4	이용자접속기기ID	USR_CCTN_MCTL_ID	200	필수	이용자접속기기ID			APP		
+합계(null)			276							
+합계			272							
+Return (HashMap)										
+번호	한글명	영문명	길이	필수여부	비    고				예    시	
+1	에러코드	ERR_CD	6	필수	오류코드				(예) 000000	
+2	인증서발급여부	CERT_INSC_YN	1	성공시 필수	고객번호에 따른 인증서 발급여부	유효기간시작년월일	유효기간시작년월일			
+3	채널별인증서발급여부	CHNL_CERT_INSC_YN	1	성공시 필수	채널(매체구분코드)에 따른 인증서 발급여부	유효기간시작년월일	유효기간시작년월일			
+4	OTP발급여부	OTP_INSC_YN	1	성공시 필수	고객번호에 따른 OTP의 발급여부	유효기간시작년월일	유효기간시작년월일			
+5	PIN등록여부	PIN_REG_YN	1	성공시 필수	인증서 PIN등록여부	유효기간시작년월일	유효기간시작년월일			
+6	PTN등록여부	PTN_REG_YN	1	성공시 필수	인증서PTN 등록여부	유효기간시작년월일	유효기간시작년월일			
+7	BIO사용여부	BIO_USE_YN	1	성공시 필수	인증서BIO사용여부	유효기간시작년월일	유효기간시작년월일			
+8	OTP PIN등록여부	OTP_PIN_REG_YN	1	성공시 필수	OTP PIN등록여부	유효기간시작년월일	유효기간시작년월일			
+합계(null)			21							
+합계			13							
+오류코드										
+번호	오류코드	오류내용								
+1	000000	서비스가입여부조회성공								
+2	000101	필수항목누락								
+3	000102	필수항목길이오류								
+4	000103	코드유효성검증실패								
+5	010101	mSB버전정보불일치								
+6	100101	Connection 실패								
+7	100102	SQL 수행 오류								
+8	900506	서비스가입여부조회실패								
+
+
+
+API 명		서비스폐기								
+함수명		discardService								
+FORM/TR		ATON0030								
+기    능    개    요										
+". 고객이 가입된 모든 서비스를 폐기한다. (IBK MBGID 0402)
+  - 성공 시 PIN 정보도 삭제한다.
+  "										
+										
+										
+										
+										
+Parameter (HashMap)										
+번호	한글명	영문명	길이	필수여부	비    고			참  고	예    시	
+1	매체구분코드	RQST_CHNL_DCD	20	필수	API를 호출한 매체구분코드			APP	(예) PIS	
+2	고객번호	CUST_NO	20	필수	고객번호			APP		
+3	mSB버전값	MSB_VRSN_VL	32		라이브러리 버전 정보			MSB		
+4	이용자접속기기ID	USR_CCTN_MCTL_ID	200		이용자접속기기ID			APP		
+5	PIN데이터내용	PIN_DATA_CON	64	필수	핀데이터내용 (HexString, 64Byte)			APP		
+합계(null)			341							
+합계			336							
+Return (HashMap)										
+번호	한글명	영문명	길이	필수여부	비    고				예    시	
+1	에러코드	ERR_CD	6	필수	오류코드				(예) 000000	
+합계(null)			7							
+합계			6							
+오류코드										
+번호	오류코드	오류내용								
+1	000000	서비스폐기성공								
+2	000101	필수항목누락								
+3	000102	필수항목길이오류								
+4	000103	코드유효성검증실패								
+5	010101	mSB버전정보불일치								
+6	100101	Connection 실패								
+7	100102	SQL 수행 오류								
+8	0501XX	XX횟수 핀오류 발생								
+9	900507	서비스폐기실패								
+
+
+API 명		비대면육안확인상태 변경								
+함수명		updateNcfrStatus								
+FORM/TR		ATON0031								
+기    능    개    요										
+". 비대면육안확인상태 변경 (IBK MBGID 0501)
+  (1) 고객이 발급받은 비대면고유번호를 조회한다. (고객번호와 비대면고유번호를 이용하여 조회한다.) 
+  (2) 육안확인완료여부 상태를 변경한다.
+"										
+										
+										
+										
+										
+Parameter (HashMap)										
+번호	한글명	영문명	길이	필수여부	비    고			참  고	예    시	
+1	매체구분코드	RQST_CHNL_DCD	20	필수	API를 호출한 매체구분코드				(예) PIS	
+2	고객번호	CUST_NO	20	필수	고객번호					
+3	비대면고유번호	NCFR_UNIQ_NO	32	필수	비대면고유번호 (32바이트 숫자+영어 조합)					
+4	육안확인완료여부	PRIV_CTFC_RE_ERLM_OBJT_YN	1	필수	육안확인완료여부 ( “Y” or “N”)					
+합계(null)			77							
+합계			73							
+Return (HashMap)										
+번호	한글명	영문명	길이	필수여부	비    고			참  고	예    시	
+1	에러코드	ERR_CD	6	필수	오류코드				(예) 000000	
+2	고객번호	CUST_NO	20	성공시 필수	고객번호					
+3	매체구분코드	RQST_CHNL_DCD	20	성공시 필수	API를 호출한 매체구분코드					
+4	비대면고유번호	NCFR_UNIQ_NO	32	옵션	비대면고유번호 (32바이트 숫자+영어 조합)					
+5	육안확인완료여부	PRIV_CTFC_RE_ERLM_OBJT_YN	1	옵션	육안확인완료여부 ( “Y” or “N”)					
+6	사설인증등록방법코드	PRIV_CTFC_ERLM_MTHD_CD	2	옵션	사설인증등록방법코드 (“01”(일반), “02”(보안))					
+7	본인확인방법코드	PRSF_CFRM_MTHD_CD	2	옵션	본인확인방법코드( “01” ~ “11”)					
+8	비대면고유번호등록일시	NCFR_UNIQ_NO_REG_TS	17	옵션	비대면고유번호등록일시(YYYYMMDDHHMMSSmmm)					
+9	비대면육안확인상태변경일시	NCFR_STATUS_MDFY_TS	17	옵션	비대면육안확인상태변경일시(YYYYMMDDHHMMSSmmm)					
+합계(null)			126							
+합계			117							
+오류코드										
+번호	오류코드	오류내용								
+1	000000	비대면고유번호조회성공								
+2	000101	필수항목누락								
+3	000102	필수항목길이오류								
+4	100101	Connection 실패								
+5	100102	SQL 수행 오류								
+6	030102	등록되지 않은 고객번호								
+7	900105	비대면고유번호조회실패								
+
+
+
+API 명		기기별 인증서발급 채널목록 조회								
+함수명		getIssuedCertChnlList								
+FORM/TR		ATON0032								
+기    능    개    요										
+". 기기별 인증서발급 채널목록 조회 (IBK MBGID 0111)
+  (1) 고객번호와 이용접속기기ID로 조회하여 활성화된 인증서를 발급받은 매채구분코드(채널)을 목록을 얻어온다.
+"										
+										
+										
+										
+										
+Parameter (HashMap)										
+번호	한글명	영문명	길이	필수여부	비    고			참  고	예    시	
+1	고객번호	CUST_NO	20	필수	고객번호					
+2	이용자접속기기ID	USR_CCTN_MCTL_ID	200	필수	이용자접속기기ID			APP		
+합계(null)			222							
+합계			220							
+Return (HashMap)										
+번호	한글명	영문명	길이	필수여부	비    고			참  고	예    시	
+1	에러코드	ERR_CD	6	필수	오류코드				(예) 000000	
+2	활성화된 인증서를 발급받은 채널개수	ACT_CHNL_DCD_CNT	3	성공시 필수	활성화된 인증서를 발급받은 채널개수					
+3	매체구분코드(채널)1	ACT_CHNL_DCD_01	20	성공시 필수	매체구분코드(채널)1					
+4	매체구분코드(채널)2	ACT_CHNL_DCD_02	20	성공시 필수	매체구분코드(채널)2					
+5	매체구분코드(채널)3	ACT_CHNL_DCD_03	20	성공시 필수	매체구분코드(채널)3					
+6	매체구분코드(채널)4	ACT_CHNL_DCD_04	20	성공시 필수	매체구분코드(채널)4					
+7	매체구분코드(채널)5	ACT_CHNL_DCD_05	20	성공시 필수	매체구분코드(채널)5					
+8	매체구분코드(채널)6	ACT_CHNL_DCD_06	20	성공시 필수	매체구분코드(채널)6					
+9	매체구분코드(채널)7	ACT_CHNL_DCD_07	20	성공시 필수	매체구분코드(채널)7					
+3	매체구분코드(채널)8	ACT_CHNL_DCD_08	20	성공시 필수	매체구분코드(채널)8					
+4	매체구분코드(채널)9	ACT_CHNL_DCD_09	20	성공시 필수	매체구분코드(채널)9					
+5	매체구분코드(채널)10	ACT_CHNL_DCD_10	20	성공시 필수	매체구분코드(채널)10					
+6	매체구분코드(채널)11	ACT_CHNL_DCD_11	20	성공시 필수	매체구분코드(채널)11					
+7	매체구분코드(채널)12	ACT_CHNL_DCD_12	20	성공시 필수	매체구분코드(채널)12					
+8	매체구분코드(채널)13	ACT_CHNL_DCD_13	20	성공시 필수	매체구분코드(채널)13					
+9	매체구분코드(채널)14	ACT_CHNL_DCD_14	20	성공시 필수	매체구분코드(채널)14					
+3	매체구분코드(채널)15	ACT_CHNL_DCD_15	20	성공시 필수	매체구분코드(채널)15					
+4	매체구분코드(채널)16	ACT_CHNL_DCD_16	20	성공시 필수	매체구분코드(채널)16					
+5	매체구분코드(채널)17	ACT_CHNL_DCD_17	20	성공시 필수	매체구분코드(채널)17					
+6	매체구분코드(채널)18	ACT_CHNL_DCD_18	20	성공시 필수	매체구분코드(채널)18					
+7	매체구분코드(채널)19	ACT_CHNL_DCD_19	20	성공시 필수	매체구분코드(채널)19					
+8	매체구분코드(채널)20	ACT_CHNL_DCD_20	20	성공시 필수	매체구분코드(채널)20					
+합계(null)			431							
+합계			409							
+오류코드										
+번호	오류코드	오류내용								
+1	000000	비대면고유번호조회성공								
+2	000101	필수항목누락								
+3	000102	필수항목길이오류								
+4	100101	Connection 실패								
+5	100102	SQL 수행 오류								
+6	020101	등록되지 않은 이용자접속기기								
+7	030102	등록되지 않은 고객번호								
+8	900106	활성화된인증서발급채널조회실패								
+
+
+
+API 명		Wink관리자연동-인증서목록조회								
+함수명		getWinkAdminCertList								
+FORM/TR		ATON0033								
+기    능    개    요										
+". Wink관리자연동-인증서목록 조회 (IBK MBGID 0601)
+  (1) 고객번호로 조회하여 활성화된 인증서 목록을 얻어온다.
+"										
+										
+										
+										
+										
+Parameter (HashMap)										
+번호	한글명	영문명	길이	필수여부	비    고			참  고	예    시	
+1	고객번호	CUST_NO	20	필수	고객번호					
+합계(null)			21							
+합계			20							
+Return (HashMap)										
+번호	한글명	영문명	길이	필수여부	비    고			참  고	예    시	
+1	에러코드	ERR_CD	6	필수	오류코드				(예) 000000	
+2	활성화된 인증서 개수	ACT_CERT_CNT	3	성공시 필수	활성화된 인증서 개수					
+3	순번	SEQ_NO	3	성공시 필수	순번 (건수가 있을 경우 001부터 시작)					
+4	등록일자	ISNC_YMD	8	성공시 필수	등록일자					
+5	등록일시	ISNC_TS	17	성공시 필수	등록일시					
+6	고객번호	CUST_NO	20	성공시 필수	고객번호					
+7	인증등록수단	AUTH_MTHD_NM	60	성공시 필수	인증등록수단					
+8	매체구분코드	RQST_CHNL_DCD	20	성공시 필수	매체구분코드					
+9	매체구분코드명	RQST_CHNL_DCD_NM	20	성공시 필수	매체구분코드명					
+10	사설인증등록방법	PRIV_CTFC_ERLM_MTHD_NM	20	옵션	사설인증등록방법코드 (“01”(일반), “02”(보안))					
+11	유효기간만료년월일	VLTE_EXPY_YMD	8	성공시 필수	유효기간만료년월일	유효기간만료년월일	유효기간만료년월일			
+12	이용자접속기기모델명	USR_CCTN_MCTL_MDL_NM	100	옵션	이용자접속기기모델명					
+13	이용자접속기기OS구분명	USR_CCTN_MCTL_OPSS_NM	20	옵션	01 : 아이폰, 02 : 안드로이드					
+14	인증서일련번호	CERT_SEQ_NO	12	성공시 필수	인증서일련번호					
+15	PIN데이터내용	PIN_DATA_CON	64	성공시 필수	핀데이터내용 (HexString, 64Byte)					
+16	이용자접속기기ID	USR_CCTN_MCTL_ID	200	성공시 필수	이용자접속기기ID					
+17	(이하 3~16항목을 건수 만큼 반복)				최대 20건					
+합계(null)			11731							
+합계			11449							
+오류코드										
+번호	오류코드	오류내용								
+1	000000	인증서목록조회성공								
+2	000101	필수항목누락								
+3	000102	필수항목길이오류								
+4	100101	Connection 실패								
+5	100102	SQL 수행 오류								
+6	030102	등록되지 않은 고객번호								
+
+
+
+API 명		Wink관리자연동-인증오류조회								
+함수명		getWinkAdminAuthErorList								
+FORM/TR		ATON0034								
+기    능    개    요										
+". Wink관리자연동-인증오류조회 (IBK MBGID 0602)
+  (1) 고객번호로 조회하여 인증오류현황 목록을 얻어온다.
+"										
+										
+										
+										
+										
+Parameter (HashMap)										
+번호	한글명	영문명	길이	필수여부	비    고			참  고	예    시	
+1	고객번호	CUST_NO	20	필수	고객번호					
+합계(null)			21							
+합계			20							
+Return (HashMap)										
+번호	한글명	영문명	길이	필수여부	비    고			참  고	예    시	
+1	에러코드	ERR_CD	6	필수	오류코드				(예) 000000	
+2	인증실패 개수	AUTH_EROR_REC_CNT	3	성공시 필수	인증실패 개수					
+3	순번	SEQ_NO	3	성공시 필수	순번 (건수가 있을 경우 001부터 시작)					
+4	고객번호	CUST_NO	20	성공시 필수	고객번호					
+5	오류등록일시	AUTH_EROR_TS	17	성공시 필수	오류등록일시					
+6	오류인증수단	AUTH_MTHD_NM	60	성공시 필수	오류인증수단					
+7	오류횟수	AUTH_EROR_CNT	3	성공시 필수	오류횟수					
+8	이용자접속기기모델명	USR_CCTN_MCTL_MDL_NM	100	옵션	이용자접속기기모델명					
+9	이용자접속기기OS구분명	USR_CCTN_MCTL_OPSS_NM	20	옵션	01 : 아이폰, 02 : 안드로이드					
+10	(이하 3~9항목을 건수 만큼 반복)				최대 60건					
+합계(null)			13811							
+합계			13389							
+오류코드										
+번호	오류코드	오류내용								
+1	000000	인증오류조회성공								
+2	000101	필수항목누락								
+3	000102	필수항목길이오류								
+4	100101	Connection 실패								
+5	100102	SQL 수행 오류								
+6	030102	등록되지 않은 고객번호								
+
+
+
+API 명		Wink관리자연동-OTP오류횟수조회								
+함수명		getWinkAdminOtpErorList								
+FORM/TR		ATON0035								
+기    능    개    요										
+". Wink관리자연동-OTP오류횟수조회 (IBK MBGID 0603)
+  (1) 고객번호 또는/그리고 OTP일련번호로 조회하여 OTP오류횟수조회 목록을 얻어온다.
+"										
+										
+										
+										
+										
+Parameter (HashMap)										
+번호	한글명	영문명	길이	필수여부	비    고			참  고	예    시	
+1	고객번호	CUST_NO	20		고객번호					
+2	OTP일련번호	OTP_SEQ_NO	12		OTP일련번호					
+합계(null)			34							
+합계			32							
+Return (HashMap)										
+번호	한글명	영문명	길이	필수여부	비    고			참  고	예    시	
+1	에러코드	ERR_CD	6	필수	오류코드				(예) 000000	
+2	OTP 오류횟수 레코드 개수	OTP_EROR_REC_CNT	3	성공시 필수	OTP 오류횟수 레코드 개수					
+3	순번	SEQ_NO	3	성공시 필수	순번 (건수가 있을 경우 001부터 시작)					
+4	고객번호	CUST_NO	20	성공시 필수	고객번호					
+5	OTP일련번호	OTP_SEQ_NO	12	성공시 필수	OTP일련번호					
+6	OTP인증오류발생일	OTP_AUTH_EROR_YMD	8	성공시 필수	OTP인증오류발생일					
+7	OTP인증오류발생일시	OTP_AUTH_EROR_TS	17	성공시 필수	OTP인증오류발생일시 (밀리초단위 포함)					
+8	OTP상태명	OTP_STTS_DCD_NM	20	성공시 필수	OTP상태명					
+9	OTP오류발생기관코드	OTP_EROR_VNDR_CD	3	성공시 필수	OTP오류발생기관코드					
+10	OTP오류발생기관명	OTP_EROR_VNDR_NM	50	성공시 필수	OTP오류발생기관명					
+11	OTP인증오류횟수	OTP_AUTH_EROR_CNT	3	성공시 필수	OTP인증오류횟수					
+12	OTP검증오류발생일	OTP_VRFC_EROR_YMD	8	성공시 필수	OTP검증오류발생일					
+13	OTP검증오류발생일시	OTP_VRFC_EROR_TS	17	성공시 필수	OTP검증오류발생일시 (밀리초단위 포함)					
+14	OTP검증오류횟수	OTP_VRFC_EROR_CNT	3	성공시 필수	OTP검증오류횟수					
+15	(이하 3~14항목을 건수 만큼 반복)				최대 10건					
+합계(null)			1771							
+합계			1649							
+오류코드										
+번호	오류코드	오류내용								
+1	000000	OTP오류횟수조회성공								
+2	000101	필수항목누락								
+3	000102	필수항목길이오류								
+4	100101	Connection 실패								
+5	100102	SQL 수행 오류								
+6	040101	등록되지 않은 OTP일련번호								
+7	040102	등록되지 않은 고객번호								
+8	040103	OTP일련번호와 고객번호 불일치								
+9	900601	OTP오류횟수조회실패								
+
+
+
+API 명		고객인증수단조회								
+함수명		inquiryCertAuthMethodByCust								
+FORM/TR		ATON0036								
+기    능    개    요										
+". 고객인증수단 조회 (IBK MBGID 0604)
+  (1) 고객번호로 조회하여 활성화된 인증서, 인증등록수단, 사설인증등록방법코드를 조회한다.
+"										
+										
+										
+										
+										
+Parameter (HashMap)										
+번호	한글명	영문명	길이	필수여부	비    고			참  고	예    시	
+1	고객번호	CUST_NO	20	필수	고객번호					
+합계(null)			21							
+합계			20							
+Return (HashMap)										
+번호	한글명	영문명	길이	필수여부	비    고			참  고	예    시	
+1	에러코드	ERR_CD	6	필수	오류코드				(예) 000000	
+2	활성화된 인증서 개수	ACT_CERT_CNT	3	성공시 필수	활성화된 인증서 개수					
+3	순번	SEQ_NO	3	성공시 필수	순번 (건수가 있을 경우 001부터 시작)					
+4	등록일자	ISNC_YMD	8	성공시 필수	등록일자					
+5	등록일시	ISNC_TS	17	성공시 필수	등록일시					
+6	고객번호	CUST_NO	20	성공시 필수	고객번호					
+7	매체구분코드	RQST_CHNL_DCD	20	성공시 필수	매체구분코드					
+8	사설인증등록방법코드	PRIV_CTFC_ERLM_MTHD_DCD	2	성공시 필수	“01”(일반), “02”(보안)					
+9	인증등록수단코드(바이오-지문)	AUTH_MTHD_BIO_FP_DCD	2	성공시 필수	등록 시 "50", 미 등록 시 null or empy string					
+10	인증등록수단코드(바이오-안면인식)	AUTH_MTHD_BIO_FACE_DCD	2	성공시 필수	등록 시 "60", 미 등록 시 null or empy string					
+11	인증등록수단코드(간편비밀번호)	AUTH_MTHD_PIN_DCD	2	성공시 필수	등록 시 "70", 미 등록 시 null or empy string					
+12	인증서일련번호	CERT_SEQ_NO	12	성공시 필수	인증서일련번호					
+13	(이하 3~13항목을 건수 만큼 반복)				최대 20건					
+합계(null)			1971							
+합계			1769							
+오류코드										
+번호	오류코드	오류내용								
+1	000000	고객인증수단조회성공								
+2	000101	필수항목누락								
+3	000102	필수항목길이오류								
+4	100101	Connection 실패								
+5	100102	SQL 수행 오류								
+6	030102	등록되지 않은 고객번호								
+
+
+
+API 명		인증서사용자인증								
+함수명		authUserByRelay								
+FORM/TR		ATON0037								
+기    능    개    요										
+. 인증서사용자인증이 필요한 경우 사용자인증정보를 검증한다. (IBK MBGID 0701)										
+										
+										
+										
+										
+Parameter (HashMap)										
+번호	한글명	영문명	길이	필수여부	비    고			참  고	예    시	
+1	매체구분코드	RQST_CHNL_DCD	20	필수	API를 호출한 매체구분코드			APP	(예) PIS	
+2	인증서일련번호	CERT_SEQ_NO	12		"인증서일련번호
+(인증서일련번호와 고객번호는 개별적 필수값은 아니지만 최소 두가지 중 하나는 필수로 입력되어야 함. 두 필드 모두 미입력시 '필수항목누락' (000101) 발생함)"			APP		
+3	고객번호	CUST_NO	20		"고객번호
+(인증서일련번호와 고객번호는 개별적 필수값은 아니지만 최소 두가지 중 하나는 필수로 입력되어야 함. 두 필드 모두 미입력시 '필수항목누락'(000101) 발생함)"			APP		
+4	mSB버전값	MSB_VRSN_VL	32	필수	라이브러리 버전 정보			MSB		
+5	이용자접속기기ID	USR_CCTN_MCTL_ID	200	필수	이용자접속기기ID			APP		
+6	인증유형구분코드	CRTC_PTRN_DCD	2	필수	인증유형구분코드(10:PIN, 20:BIO, 30:Pattern)	인증유형구분코드	인증유형구분코드	APP		
+7	바이오인증성공여부	BIO_CRTC_SUCC_YN	1		바이오인증성공여부	바이오인증성공여부	바이오인증성공여부	APP		
+8	인증유형데이터내용	CRTC_DATA_CON	64		인증유형데이터내용 (HexString, 64Byte)			APP		
+합계(null)			359							
+합계			351							
+Return (HashMap)										
+번호	한글명	영문명	길이	필수여부	비    고				예    시	
+1	에러코드	ERR_CD	6	필수	오류코드				(예) 000000	
+2	인증유형구분코드	CRTC_PTRN_DCD	2	성공시 필수	인증유형구분코드	인증유형구분코드	인증유형구분코드			
+3	인증유형최대오류허용횟수	CRTC_MAX_EROR_ALWN_CNT	3	성공시 필수	인증유형최대오류허용건수	유효기간시작년월일	유효기간시작년월일			
+4	인증유형오류횟수	CRTC_EROR_CNT	3	성공시 필수	인증유형오류횟수					
+5	인증유형사용여부	CRTC_USE_YN	1	성공시 필수	인증유형사용여부					
+6	인증유형잠김여부	CRTC_LOCK_YN	1	성공시 필수	인증유형잠김여부					
+7	BIO인증구분코드	BIO_CRTC_DCD	2	성공시 필수	BIO인증구분코드					
+8	인증거래번호	AUTH_TRAN_NO	20	성공시 필수	이후 사용자인증없는인증서로그인/금융거래검증 전문 호출 시 인증 통과 여부 체크 Chaining-Verification					
+합계(null)			46							
+합계			38							
+오류코드										
+번호	오류코드	오류내용								
+1	000000	인증서 사용자인증 성공								
+2	000101	필수항목누락								
+3	000102	필수항목길이오류								
+4	000103	코드유효성검증실패								
+5	000104	미지원 코드값								
+6	010101	mSB버전정보불일치								
+7	100101	Connection 실패								
+8	100102	SQL 수행 오류								
+9	020102	이용자접속기기정보불일치								
+10	030101	등록되지 않은 인증서일련번호								
+11	030102	등록되지 않은 고객번호								
+12	030103	인증서 일련번호와 고객번호 불일치								
+13	030104	인증서 폐기 상태								
+14	030201	인증서 유효기간 만료								
+15	050101	PIN 잠김 오류								
+16	050102	BIO 잠김 오류								
+17	050103	BIO 미등록 오류								
+18	050104	BIO 인증정보 변경오류								
+19	050108	BIO 사용중지 오류								
+20	0502XX	XX횟수 핀오류 발생								
+21	0503XX	XX횟수 바이오오류 발생								
+22	900506	인증서 사용자인증 실패								
+
+
+
+API 명		사용자인증없는인증서로그인거래검증								
+함수명		verifyLgnTranWithoutAuthUserByRelay								
+FORM/TR		ATON0038								
+										
+". 사용자인증없는 인증서 로그인 거래검증 (IBK MBGID 0702)
+  (1) 서명메시지를 분석하여, 서명원문 일치여부를 판단한다."										
+										
+										
+										
+										
+Parameter (HashMap)										
+번호	한글명	영문명		필수여부	비    고			참  고	예    시	
+1	매체구분코드	RQST_CHNL_DCD	20	필수	API를 호출한 매체구분코드			APP	(예) PIS	
+2	인증서일련번호	CERT_SEQ_NO	12	필수	인증서일련번호			MSB		
+3	이용자접속기기ID	USR_CCTN_MCTL_ID	200	필수	이용자접속기기ID			APP		
+4	로그인거래전자서명원문내용	LGN_ELSG_ONTT_CON	1000	필수	로그인거래전자서명원문내용			APP		
+5	로그인거래전자서명데이터내용	LGN_ELSG_DATA_CON	6144	필수	로그인거래전자서명데이터내용			MSB		
+6	인증거래번호	AUTH_TRAN_NO	20	필수	직전 AuthUser 전문 호출의 인증 통과 여부 체크 Chaining-Verification			APP		
+합계(null)			7402							
+합계			7396							
+Return (HashMap)										
+번호	한글명	영문명		필수여부	비    고			참  고	예    시	
+1	에러코드	ERR_CD	6	필수	오류코드				(예) 000000	
+2	고객번호	CUST_NO	20	성공시 필수	고객번호					
+3	거래검증성공여부	VRFC_SUCC_YN	1	성공시 필수	Y:성공, N:실패					
+4	축약서명검증용공개키	CPRS_PUB_KEY	1024	성공시 필수	축약서명검증용공개키					
+합계(null)			1055							
+합계			1051							
+\										
+번호	오류코드	오류내용								
+1	000000	인증서로그인거래검증성공								
+2	000101	필수항목누락								
+3	000102	필수항목길이오류								
+4	100101	Connection 실패								
+5	100102	SQL 수행 오류								
+6	020102	이용자접속기기정보불일치								
+7	030101	등록되지 않은 인증서일련번호								
+8	030104	인증서 폐기 상태								
+9	030201	인증서 유효기간 만료								
+10	030302	서명내용 불일치		서명내용 불일치	서명내용 불일치	서명내용 불일치	서명내용 불일치		서명내용 불일치	서명내용 불일치
+11	030303	서명메시지 오류 (발급정보 불일치)		서명메시지 오류 (발급정보 불일치)	서명메시지 오류 (발급정보 불일치)	서명메시지 오류 (발급정보 불일치)	서명메시지 오류 (발급정보 불일치)		서명메시지 오류 (발급정보 불일치)	서명메시지 오류 (발급정보 불일치)
+12	030304	서명메시지 오류 (유효하지 않은 인증서)		서명메시지 오류 (유효하지 않은 인증서)	서명메시지 오류 (유효하지 않은 인증서)	서명메시지 오류 (유효하지 않은 인증서)	서명메시지 오류 (유효하지 않은 인증서)		서명메시지 오류 (유효하지 않은 인증서)	서명메시지 오류 (유효하지 않은 인증서)
+13	030305	서명메시지 오류 (서명검증 실패)		서명메시지 오류 (서명검증 실패)	서명메시지 오류 (서명검증 실패)	서명메시지 오류 (서명검증 실패)	서명메시지 오류 (서명검증 실패)		서명메시지 오류 (서명검증 실패)	서명메시지 오류 (서명검증 실패)
+14	030306	서명메시지 오류 (서명메시지 형식 오류)		서명메시지 오류 (서명메시지 형식 오류)	서명메시지 오류 (서명메시지 형식 오류)	서명메시지 오류 (서명메시지 형식 오류)	서명메시지 오류 (서명메시지 형식 오류)		서명메시지 오류 (서명메시지 형식 오류)	서명메시지 오류 (서명메시지 형식 오류)
+15	030401	유효하지 않은 인증거래번호		서명메시지 오류 (서명메시지 형식 오류)	서명메시지 오류 (서명메시지 형식 오류)	서명메시지 오류 (서명메시지 형식 오류)	서명메시지 오류 (서명메시지 형식 오류)		서명메시지 오류 (서명메시지 형식 오류)	서명메시지 오류 (서명메시지 형식 오류)
+16	030402	유효시간 초과 인증거래번호		서명메시지 오류 (서명메시지 형식 오류)	서명메시지 오류 (서명메시지 형식 오류)	서명메시지 오류 (서명메시지 형식 오류)	서명메시지 오류 (서명메시지 형식 오류)		서명메시지 오류 (서명메시지 형식 오류)	서명메시지 오류 (서명메시지 형식 오류)
+17	900202	인증서로그인거래검증실패								
+
+
+
+
+API 명		사용자인증없는인증서거래검증								
+함수명		verifyTranWithoutAuthUserByRelay								
+FORM/TR		ATON0039								
+기    능    개    요										
+". 사용자인증없는 인증서 거래 검증 (IBK MBGID 0703)
+  (1) 금융거래 서명 메시지를 검증한다."										
+										
+										
+										
+										
+Parameter (HashMap)										
+번호	한글명	영문명	길이	필수여부	비    고			참  고	예    시	
+1	매체구분코드	RQST_CHNL_DCD	20	필수	API를 호출한 매체구분코드			APP	(예) PIS	
+2	인증서일련번호	CERT_SEQ_NO	12	필수	인증서일련번호			MSB		
+3	이용자접속기기ID	USR_CCTN_MCTL_ID	200	필수	이용자접속기기ID			APP		
+4	거래전자서명원문내용	TRAN_ELSG_ONTT_CON	1000	필수	거래전자서명원문내용			APP		
+5	거래전자서명데이터내용	TRAN_ELSG_DATA_CON	6144	필수	거래전자서명데이터내용			MSB		
+6	고객번호	CUST_NO	20	필수	고객번호			APP		
+7	인증거래번호	AUTH_TRAN_NO	20	필수	직전 AuthUser 전문 호출의 인증 통과 여부 체크 Chaining-Verification			APP		
+합계(null)			7423							
+합계			7416							
+Return (HashMap)										
+번호	한글명	영문명	길이	필수여부	비    고				예    시	
+1	에러코드	ERR_CD	6	필수	오류코드				(예) 000000	
+2	고객번호	CUST_NO	20	성공시 필수	고객번호					
+3	거래검증성공여부	VRFC_SUCC_YN	1	성공시 필수	Y:성공, N:실패					
+합계(null)			30							
+합계			27							
+오류코드										
+번호	오류코드	오류내용								
+1	000000	인증서금융거래검증성공								
+2	000101	필수항목누락								
+3	000102	필수항목길이오류								
+4	100101	Connection 실패								
+5	100102	SQL 수행 오류								
+6	020102	이용자접속기기정보불일치								
+7	030101	등록되지 않은 인증서일련번호								
+8	030103	인증서 일련번호와 고객번호 불일치								
+9	030104	인증서 폐기 상태								
+10	030201	인증서 유효기간 만료								
+11	030302	서명내용 불일치		서명내용 불일치	서명내용 불일치	서명내용 불일치	서명내용 불일치		서명내용 불일치	서명내용 불일치
+12	030303	서명메시지 오류 (발급정보 불일치)		서명메시지 오류 (발급정보 불일치)	서명메시지 오류 (발급정보 불일치)	서명메시지 오류 (발급정보 불일치)	서명메시지 오류 (발급정보 불일치)		서명메시지 오류 (발급정보 불일치)	서명메시지 오류 (발급정보 불일치)
+13	030304	서명메시지 오류 (유효하지 않은 인증서)		서명메시지 오류 (유효하지 않은 인증서)	서명메시지 오류 (유효하지 않은 인증서)	서명메시지 오류 (유효하지 않은 인증서)	서명메시지 오류 (유효하지 않은 인증서)		서명메시지 오류 (유효하지 않은 인증서)	서명메시지 오류 (유효하지 않은 인증서)
+14	030305	서명메시지 오류 (서명검증 실패)		서명메시지 오류 (서명검증 실패)	서명메시지 오류 (서명검증 실패)	서명메시지 오류 (서명검증 실패)	서명메시지 오류 (서명검증 실패)		서명메시지 오류 (서명검증 실패)	서명메시지 오류 (서명검증 실패)
+15	030306	서명메시지 오류 (서명메시지 형식 오류)		서명메시지 오류 (서명메시지 형식 오류)	서명메시지 오류 (서명메시지 형식 오류)	서명메시지 오류 (서명메시지 형식 오류)	서명메시지 오류 (서명메시지 형식 오류)		서명메시지 오류 (서명메시지 형식 오류)	서명메시지 오류 (서명메시지 형식 오류)
+16	030401	유효하지 않은 인증거래번호		서명메시지 오류 (서명메시지 형식 오류)	서명메시지 오류 (서명메시지 형식 오류)	서명메시지 오류 (서명메시지 형식 오류)	서명메시지 오류 (서명메시지 형식 오류)		서명메시지 오류 (서명메시지 형식 오류)	서명메시지 오류 (서명메시지 형식 오류)
+17	030402	유효시간 초과 인증거래번호		서명메시지 오류 (서명메시지 형식 오류)	서명메시지 오류 (서명메시지 형식 오류)	서명메시지 오류 (서명메시지 형식 오류)	서명메시지 오류 (서명메시지 형식 오류)		서명메시지 오류 (서명메시지 형식 오류)	서명메시지 오류 (서명메시지 형식 오류)
+18	900202	인증서금융거래검증오류								
+
+
+
+API 명		고객 채널목록 조회								
+함수명		InquiryCustChnlList								
+FORM/TR		ATON0040								
+기    능    개    요										
+". 고객 채널목록 조회 (IBK MBGID 0112)
+  (1) 고객번호(또는 요청채널구분코드와 함꼐) 조회하여 고객이 인증서를 발급(폐기 포함)받은 매채구분코드(채널) 목록을 얻어온다.
+"										
+										
+										
+										
+										
+Parameter (HashMap)										
+번호	한글명	영문명	길이	필수여부	비    고			참  고	예    시	
+1	고객번호	CUST_NO	20	필수	고객번호			APP		
+2	요청매체구분코드	RQST_CHNL_DCD	20		요청매체구분코드			APP		
+합계(null)			42							
+합계			40							
+Return (HashMap)										
+번호	한글명	영문명	길이	필수여부	비    고			참  고	예    시	
+1	에러코드	ERR_CD	6	필수	오류코드				(예) 000000	
+2	고객 채널개수	ACT_CHNL_DCD_CNT	3	성공시 필수	최대 20개					
+3	매체구분코드(채널)	RQST_CHNL_DCD	20	성공시 필수	매체구분코드(채널)					
+4	인증서상태구분코드	CERT_STTS_DCD	2	성공시 필수	10:발급, 50:폐기					
+5	이용자접속기기ID	USR_CCTN_MCTL_ID	200	성공시 필수	이용자접속기기ID					
+	(이하 3~5항목을 건수 만큼 반복)				최대 20건					
+합계(null)			4511							
+합계			4449							
+오류코드										
+번호	오류코드	오류내용								
+1	000000	고객채널목록조회성공								
+2	000101	필수항목누락								
+3	000102	필수항목길이오류								
+4	100101	Connection 실패								
+5	100102	SQL 수행 오류								
+7	030102	등록되지 않은 고객번호								
+8	900107	고객채널목록조회실패								

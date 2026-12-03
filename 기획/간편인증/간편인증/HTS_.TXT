@@ -1,0 +1,141 @@
+/* =============================================================================
+ *
+ * 서명원문 등록 구조체 정의 (MSG_ID = regPreTranByRelay)
+ * msg id : 0801
+ * . Web에서 인증서 업무를 처리하기 위한 서명원문, 축약서명공개키 등록한다.
+ *
+ * =============================================================================
+ */
+
+typedef struct tagREG_PRE_TRAN_BY_RELAY_REQ
+{
+    char        RQST_CHNL_DCD             [RQST_CHNL_DCD_LEN(20)                + 1];    /* 요청매체구분코드          (필수)    API를 호출한 매체구분코드               */
+    char        REL_TRAN_LGN_YN           [REL_TRAN_LGN_YN_LEN(1)              + 1];    /* 로그인거래여부            (필수)    Y:로그인, N:금융거래                    */
+    char        TRAN_DTL_DCD              [TRAN_DTL_DCD_LEN(3)                 + 1];    /* 거래상세구분코드          (    )    업무에서 정의한 현재 화면의 거래상세구분코드*/
+    char        CPRS_PUB_KEY              [CPRS_PUB_KEY_LEN(1024)                 + 1];    /* 축약서명검증용공개키      (    )    축약서명검증용공개키                    */
+    char        TRAN_ELSG_ONTT_CON        [TRAN_ELSG_ONTT_CON_LEN(1000)           + 1];    /* 거래전자서명원문내용      (    )    거래전자서명원문내용                    */
+    char        CUST_NO                   [CUST_NO_LEN(20)                      + 1];    /* 고객번호                  (    )    고객번호                                */
+} REG_PRE_TRAN_BY_RELAY_REQ;
+#define SZ_REG_PRE_TRAN_BY_RELAY_REQ    sizeof(REG_PRE_TRAN_BY_RELAY_REQ)
+
+
+typedef struct tagREG_PRE_TRAN_BY_RELAY_RES
+{
+    char        ERR_CD                    [ERR_CD_LEN(6)                       + 1];    /* 에러코드             (필수       )  오류코드                                */
+    char        REL_TRAN_NO               [REL_TRAN_NO_LEN(20)                  + 1];    /* 연계거래번호         (성공시 필수)  연계거래번호                            */
+    char        REL_TRAN_EASY_NO          [REL_TRAN_EASY_NO_LEN(10)             + 1];    /* 연계간편인증번호     (성공시 필수)  연계간편인증번호                        */
+} REG_PRE_TRAN_BY_RELAY_RES;
+#define SZ_REG_PRE_TRAN_BY_RELAY_RES    sizeof(REG_PRE_TRAN_BY_RELAY_RES)
+
+/* =============================================================================
+ *
+ * 서명메시지등록여부 조회 구조체 정의 (MSG_ID = inquiryRegTranByRelay)
+ * msg id : 0805
+ * . 채널에서 서명메시지를 등록했는지 여부를 조회한다.
+ *
+ * =============================================================================
+ */
+
+typedef struct tagINQUIRY_REG_TRAN_BY_RELAY_REQ
+{
+    char        RQST_CHNL_DCD             [RQST_CHNL_DCD_LEN(20)                + 1];    /* 요청매체구분코드          (필수)    API를 호출한 매체구분코드               */
+    char        REL_TRAN_NO               [REL_TRAN_NO_LEN(20)                  + 1];    /* 연계거래번호              (필수)    연계거래번호                            */
+    char        REL_TRAN_EASY_NO          [REL_TRAN_EASY_NO_LEN(10)             + 1];    /* 연계간편인증번호          (필수)    연계간편인증번호                        */
+} INQUIRY_REG_TRAN_BY_RELAY_REQ;
+#define SZ_INQUIRY_REG_TRAN_BY_RELAY_REQ    sizeof(INQUIRY_REG_TRAN_BY_RELAY_REQ)
+
+
+typedef struct tagINQUIRY_REG_TRAN_BY_RELAY_RES
+{
+    char        ERR_CD                    [ERR_CD_LEN(6)                       + 1];    /* 에러코드             (필수       )  오류코드                                */
+    char        REG_TRAN_YN               [REG_TRAN_YN_LEN(1)                  + 1];    /* 서명메시지등록여부   (성공시 필수)  서명메시지등록여부(Y:등록, N:미등록)    */
+    char        CRTC_PTRN_DCD             [CRTC_PTRN_DCD_LEN(2)                + 1];    /* 인증유형구분코드     (REG_TRAN_YN='Y'인 경우 필수)  인증유형구분코드(10:PIN, 20:BIO, 30:PTN)*/
+    char        BIO_CRTC_DCD              [BIO_CRTC_DCD_LEN(2)                 + 1];    /* BIO인증구분코드      (REG_TRAN_YN='Y'인 경우 필수)  BIO인증구분코드(00:사용안함, 01:지문, 02:안면) */
+    char        BIO_CRTC_SUCC_YN          [BIO_CRTC_SUCC_YN_LEN(1)             + 1];    /* 바이오인증성공여부   (REG_TRAN_YN='Y'인 경우 필수)  바이오인증성공여부(Y:성공, N:실패)      */
+    char        LAST_ERR_CD               [LAST_ERR_CD_LEN(6)                  + 1];    /* 가장최근에러코드     (           )  가장최근에러코드                        */
+    char        LAST_ERR_TS               [LAST_ERR_TS_LEN(17)                  + 1];    /* 가장최근에러일시     (           )  가장최근에러일시                        */
+} INQUIRY_REG_TRAN_BY_RELAY_RES;
+#define SZ_INQUIRY_REG_TRAN_BY_RELAY_RES    sizeof(INQUIRY_REG_TRAN_BY_RELAY_RES)
+
+
+/* =============================================================================
+ * 
+ * 인증거래번호 조회 구조체 정의 (MSG_ID = inquiryAuthTranNoByRelay)      
+ *  msg id : 0806
+ * . 직전 인증 성공한 인증거래번호를 조회한다.
+ * 
+ * =============================================================================
+ */
+   
+typedef struct tagINQUIRY_AUTH_TRAN_NO_BY_RELAY_REQ
+{  
+    char        RQST_CHNL_DCD             [RQST_CHNL_DCD_LEN(20)                + 1];    /* 요청매체구분코드          (필수)    API를 호출한 매체구분코드               */
+    char        REL_TRAN_NO               [REL_TRAN_NO_LEN(20)                  + 1];    /* 연계거래번호              (필수)    연계거래번호                            */
+    char        REL_TRAN_EASY_NO          [REL_TRAN_EASY_NO_LEN(10)             + 1];    /* 연계간편인증번호          (필수)    연계간편인증번호                        */
+} INQUIRY_AUTH_TRAN_NO_BY_RELAY_REQ;
+#define SZ_INQUIRY_AUTH_TRAN_NO_BY_RELAY_REQ    sizeof(INQUIRY_AUTH_TRAN_NO_BY_RELAY_REQ)
+   
+   
+typedef struct tagINQUIRY_AUTH_TRAN_NO_BY_RELAY_RES
+{  
+    char        ERR_CD                    [ERR_CD_LEN(6)                       + 1];    /* 에러코드             (필수       )  오류코드                                */
+    char        AUTH_TRAN_NO              [AUTH_TRAN_NO_LEN(20)                 + 1];    /* 인증거래번호         (성공시 필수)  인증거래번호                            */
+} INQUIRY_AUTH_TRAN_NO_BY_RELAY_RES;
+#define SZ_INQUIRY_AUTH_TRAN_NO_BY_RELAY_RES    sizeof(INQUIRY_AUTH_TRAN_NO_BY_RELAY_RES)
+
+
+
+/* =============================================================================
+ * 
+ * 인증서 로그인 거래 검증 구조체 정의 (MSG_ID = verifyLoginTranByRelay)  
+ * msgid : 0807
+ * . 서명메시지를 분석하여, 서명원문 일치여부를 판단한다.                 
+ * 
+ * =============================================================================
+ */
+
+typedef struct tagVERIFY_LOGIN_TRAN_BY_RELAY_REQ
+{   
+    char        RQST_CHNL_DCD             [RQST_CHNL_DCD_LEN(20)                + 1];    /* 요청매체구분코드          (필수)    API를 호출한 매체구분코드               */
+    char        REL_TRAN_NO               [REL_TRAN_NO_LEN(20)                  + 1];    /* 연계거래번호              (필수)    연계거래번호                            */
+    char        REL_TRAN_EASY_NO          [REL_TRAN_EASY_NO_LEN(10)             + 1];    /* 연계간편인증번호          (필수)    연계간편인증번호                        */
+    char        AUTH_TRAN_NO              [AUTH_TRAN_NO_LEN(20)                 + 1];    /* 인증거래번호              (필수)    인증거래번호                            */
+} VERIFY_LOGIN_TRAN_BY_RELAY_REQ;
+#define SZ_VERIFY_LOGIN_TRAN_BY_RELAY_REQ   sizeof(VERIFY_LOGIN_TRAN_BY_RELAY_REQ)
+   
+   
+typedef struct tagVERIFY_LOGIN_TRAN_BY_RELAY_RES
+{      
+    char        ERR_CD                    [ERR_CD_LEN(6)                       + 1];    /* 에러코드             (필수       )  오류코드                                */
+    char        CUST_NO                   [CUST_NO_LEN(20)                      + 1];    /* 고객번호             (성공시 필수)  고객번호                                */
+    char        VRFC_SUCC_YN              [VRFC_SUCC_YN_LEN(1)                 + 1];    /* 거래검증성공여부     (성공시 필수)  거래검증성공여부                        */
+    char        CPRS_PUB_KEY              [CPRS_PUB_KEY_LEN(1024)                 + 1];    /* 축약서명검증용공개키 (성공시 필수)  축약서명검증용공개키                    */
+} VERIFY_LOGIN_TRAN_BY_RELAY_RES;
+#define SZ_VERIFY_LOGIN_TRAN_BY_RELAY_RES   sizeof(VERIFY_LOGIN_TRAN_BY_RELAY_RES)
+
+/* =============================================================================
+ * 
+ * 인증서 거래 검증 구조체 정의 (MSG_ID = verifyTranByRelay)              
+ * msg id : 0808
+ * . 금융거래 서명메시지를 검증한다.
+ * 
+ * =============================================================================
+ */    
+   
+typedef struct tagVERIFY_TRAN_BY_RELAY_REQ
+{  
+    char        RQST_CHNL_DCD             [RQST_CHNL_DCD_LEN(20)                + 1];    /* 요청매체구분코드          (필수)    API를 호출한 매체구분코드               */
+    char        REL_TRAN_NO               [REL_TRAN_NO_LEN(20)                  + 1];    /* 연계거래번호              (필수)    연계거래번호                            */
+    char        REL_TRAN_EASY_NO          [REL_TRAN_EASY_NO_LEN(10)             + 1];    /* 연계간편인증번호          (필수)    연계간편인증번호                        */
+    char        AUTH_TRAN_NO              [AUTH_TRAN_NO_LEN(20)                 + 1];    /* 인증거래번호              (필수)    인증거래번호                            */
+} VERIFY_TRAN_BY_RELAY_REQ;
+#define SZ_VERIFY_TRAN_BY_RELAY_REQ sizeof(VERIFY_TRAN_BY_RELAY_REQ)
+
+   
+typedef struct tagVERIFY_TRAN_BY_RELAY_RES
+{      
+    char        ERR_CD                    [ERR_CD_LEN(6)                       + 1];    /* 에러코드            (필수       )  오류코드                                 */
+    char        CUST_NO                   [CUST_NO_LEN(20)                      + 1];    /* 고객번호            (성공시 필수)  고객번호                                 */
+    char        VRFC_SUCC_YN              [VRFC_SUCC_YN_LEN(1)                 + 1];    /* 거래검증성공여부    (성공시 필수)  거래검증성공여부                         */
+} VERIFY_TRAN_BY_RELAY_RES;
+#define SZ_VERIFY_TRAN_BY_RELAY_RES sizeof(VERIFY_TRAN_BY_RELAY_RES)
