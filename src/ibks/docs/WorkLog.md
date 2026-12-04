@@ -11,6 +11,11 @@ updated: 2026-11-25
 
 - [사용법](#사용법)
 - [다음 할 일 (누적)](#다음-할-일-누적)
+- [2026-12-04 (금)](#2026-12-04-금)
+- [2026-12-03 (목)](#2026-12-03-목)
+- [2026-12-02 (수)](#2026-12-02-수)
+- [2026-12-01 (화)](#2026-12-01-화)
+- [2026-11-30 (월)](#2026-11-30-월)
 - [2026-11-27 (금)](#2026-11-27-금)
 - [2026-11-26 (목)](#2026-11-26-목)
 - [2026-11-25 (수)](#2026-11-25-수)
@@ -57,6 +62,7 @@ updated: 2026-11-25
 - [ ] `tab\newstab`이 로그인 파일 패치 배포 대상인지 확인
 - [ ] 배포: `newstab`과 `MapDlg`(VERSION 5) 반드시 동시 배포 (MapDlg만 먼저 나가면 v5 저장돼 브릿지 자동 체크 안 됨)
 - [ ] (선택) `MapDlg.cpp` 3963줄 주석의 원래 값 정정 (`11111101…` → 실제 `10111101…`)
+- [ ] 전체 맵화면 신규뉴스 관련 브릿지뉴스 조회 구분자 확인: `pibo7710`, `pibo7711`, `bo20010a`, `bomystns`
 
 ### HTS 송신 보안 — 메모리 변조 대응 (클라이언트 한정)
 
@@ -64,12 +70,17 @@ updated: 2026-11-25
 - [ ] **조회전용 로그인 전 구간 평문** (2026-11-16 확인): 서버가 조회전용 로그인 응답 `_signR::flag`에 `0x30`(flagENX+flagCAX)을 내림(일반은 `0x09` ENC+CA) → 키 교환 생략(WizardCtrl.cpp:1010), `m_xecure` 삭제(960), 송신 조건 `!(m_term & flagENX)`가 false → 맵(OP_ENC 포함)·DLL·SVC·CTRL 송신 전부 평문
   - [ ] 서버팀 확인: 조회전용에 ENX를 내리는 게 의도된 정책인지, 조회전용 세션(termN 끝자리 1, menu HTS010)에서 AXISENCX 키 교환·암호 TR 처리 가능한지
   - [ ] 결정: A 서버가 조회전용 flag를 `0x21`(ENC+CAX)로 / B 클라이언트가 ENX 무시(904·960·1010·송신 조건, 테스트 서버 선검증 필수) / C 조회전용에서 OP_ENC 화면 송신 차단 또는 개인정보 화면을 조회전용 메뉴에서 제외
-- [ ] **DataGuard.dll 모듈화** (`ibks/DataGuard/DataGuard/`, MFC 일반 DLL·자동화 없음·MultiByte, 출력 `src/release/DataGuard.dll`) — 4-3·4-4·USERID·`SessionClearKind`까지 완료(2026-11-17), 현재 `DG_VERSION 2`
+- [ ] **DataGuard.dll 모듈화** (`ibks/DataGuard/DataGuard/`, MFC 일반 DLL·자동화 없음·MultiByte, 출력 `src/release/DataGuard.dll`) — 4-3·4-4·USERID·`SessionClearKind`까지 완료(2026-11-17), 현재 `DG_VERSION 2`. **2026-12-04 정부 요청으로 확대**(서비스 70~80개, 계좌·ID·주민번호·전화번호) → [2026-12-04](#2026-12-04-금) 참고
+  - [ ] **(다음) 12-04 변경분 테스트**: DataGuard.dll 빌드 → `[DG] rules=1 fields=1`·`GetApi request=1 dll=2 -> OK` / 고객 ID `login staff=0 -> check ON` + SACMT289 `own=1/0`·BLOCK 차단 / 사번 ID `staff=1 -> check OFF`(Check·Common 로그 없음) / 고객→직원 재로그인 전환 / 임시 규칙으로 `reason=no-session`·`reason=range` 확인 후 원복 / DLL 제거 시 `load FAILED -> fail-open`
+  - [ ] **(다음) 소스 분석 확실히**: 기준값 입력 경로 전수 확인(Sign·AddRegistry·SetAccounts·RemoveRegistry·cbonly), 직원 판정(로그인 ID 전부 숫자, `'9'` 시작=객장 시세전용) 맞는지, 보호 서비스 offset 산정 방식
+  - [ ] 전화번호 infox 필드 index 확인(**마스킹 필수**, LoginSequence.md에도 값 기록 금지) → Wizard Guard.cpp `m_dg.AddTab(DG_PHONE, …)` 주석 해제
+  - [ ] 서비스 70~80개 목록 수령 → `DataGuard/Rules.h`에 행 추가 (서비스별 `svcd / kind / off = 384 + 앞 입력필드 LEN 합 / 선택입력(DGF_EMPTY_OK) / LOG·BLOCK`)
+  - [ ] 플랫폼 개발자 적용 안내서 작성: `h/DataGuardApi.h` + `h/DataGuardClient.h` + 호출 9곳(include·멤버·Load·Sign 3줄·계좌/초기화 5곳·Stream Check). 고객 반영은 플랫폼 개발자 소스
   - [ ] 배포: `axWizard.ocx` + `DataGuard.dll` **반드시 동시** (새 ocx는 version 2 요청 → 옛 DLL이면 NULL → fail-open으로 검사 전부 꺼짐. 옛 ocx + 새 DLL은 정상)
   - [ ] BLOCK 전환 판단: 운영 LOG 기간 동안 `[DG][Common]`(ID 불일치) 0건 확인. 나오면 usid에 로그인 ID가 아닌 값을 넣는 화면 → 화면별 확인
-  - [ ] 2차: CTRL/DLL/`ServiceEx` 송신 경로 적용(지금은 Stream.cpp `TH_LEDGER` 맵 송신만), 수신 검증(`DG_RECV`), DLL 무결성 확인(서명/해시), 해시 재생성 경로를 로그인으로 제한(`AddRegistry(datB,datL)` Dll.cpp:116·Event.cpp:372), 직원 단말 예외
+  - [ ] 2차: CTRL/DLL/`ServiceEx` 송신 경로 적용(지금은 Stream.cpp `TH_LEDGER` 맵 송신만), 수신 검증(`DG_RECV`), DLL 무결성 확인(서명/해시), 해시 재생성 경로를 로그인으로 제한(`AddRegistry(datB,datL)` Dll.cpp:116·Event.cpp:372) (직원 예외는 12-04 DLL에 반영, 테스트 남음)
   - [ ] 세션 후보 추가 검토: `[AddRegistry] COMBO[n]` 목록 로그 확인, infox IP 필드 ↔ ledger `pcip`/`puip`(NAT 오탐 우려), `name`(본문에 이름 싣는 서비스 있을 때만). `termN`은 접속마다 바뀌어 제외
-  - [ ] 운영 전 로그 정리: `[DG][Check] val=`(계좌 평문), `[AddRegistry] ACCNO account=`(Wizard Guard.cpp ~1979), `[LEDGERCHK]`, Guard.cpp LOG_OUTP 비밀번호 출력 제거. DLL `DG_SHAPE_LOG`(송신 평문 덤프)는 반드시 미정의(`#define DG_SHAPE_LOG1`) 상태로 배포. Stream.cpp `[DG] result` 라벨 `missmatch=` → `result=`(값은 불일치 개수가 아니라 0/1/2 결과 코드)
+  - [ ] 운영 전 로그 정리: (`[DG][Check] val=`는 12-04 끝 4자리 마스킹으로 해결, Stream.cpp `[DG] result` 로그는 12-04 클래스 적용으로 삭제됨) `[AddRegistry] ACCNO account=`(Wizard Guard.cpp ~1979), `[LEDGERCHK]`, Guard.cpp LOG_OUTP 비밀번호 출력 제거. DLL `DG_SHAPE_LOG`(송신 평문 덤프)는 반드시 미정의(`#define DG_SHAPE_LOG1`) 상태로 배포
   - [ ] (선택) Wizard Guard.cpp 30~31줄 bcrypt 주석 삭제, DLL 규칙 테이블 위 옛 주석(`test rule: map puts own account into ledger fil2`) 정리
 - [ ] **`CClient::sendInterGroup` 하드코딩 후속** (2026-11-17 소스에서 삭제 완료)
   - [ ] 삭제분 커밋. 같은 코드가 남은 사본 `Wizard_20240827`, `Wizard_test` 처리 여부 결정
@@ -148,7 +159,6 @@ updated: 2026-11-25
 - [ ] IE 전환 상태 IB212800 탭 변경(`Seturl2` → `IE navigate`), 창 크기 변경·화면 닫기 확인
 - [ ] IB212800 운영: Edge READY 뒤 아무 호출 없음 → 맵이 READY(`evOnDblClk`)에서 이동하지 않음(핸들러가 `WebLink1`, 이동은 종목 OnChange·BTN_JM·탭 클릭에서만). 종목 입력·탭 클릭 로그 확인 + 기존 배포 DLL에서는 열자마자 페이지가 떴는지 비교
 - [ ] (선택) `OnTimer` case 첫 줄 `ELOG("timer=[TM_xxx] fired")` — 들여쓰기 부모 줄 보이게. Frame 로그 2줄도 `ELOG_EV(..., m_seqNav, ...)`로 번호 묶기
-- [ ] IB980002(8414 ISR00070)는 Edge·IE 모두 `regular.jsp`(로그인 페이지)로 넘어감 → 11-26 로그: `regular.jsp` 이동은 `status=9`로 중단되고 SignKorea `library.html` → `127.0.0.1:14098`(로컬 인증 에이전트)로 이어짐(비밀번호 로그인 `-> PW` 상태) → 인증서 로그인 요구 화면으로 추정. 집에서 공동인증 로그인으로 열어 `-> CERT`·`Edge POST`·`regular.jsp` 사라지는지 확인
 - [ ] 개선 후보: Edge READY 시 받아 둔 URL 바로 이동 (지금은 TM_IB2023 1초 타이머까지 약 640ms 대기)
 - [ ] (참고) `Navigate` 경로의 `IsDupNavigate`는 맵이 `NavigateAuth`로 바뀌어 실측 못 함 — `Navigate` 쓰는 맵에서 기회 될 때 확인
 - [ ] FnGuide: 이 PC `ONLYBROWSER.INI [FNGUIDE] PublicKey` 없음 → `auth=FAIL(PublicKey?)`, auth 없이도 현재 페이지는 열림(서버 미강제). 배포 계획과 함께 확인
@@ -158,11 +168,40 @@ updated: 2026-11-25
 - [ ] `CheckCloude()`가 axis.ini → 레지스트리로 바뀜: 클라우드 인증서 사용자 웹 로그인 테스트
 - [ ] 배포 로더 정리: 운영 `dev\WEBVIEW2LOADER.DLL`이 1.0.622.22 → 3595.46(`db0a118b…`)으로 맞출지 결정
 - [ ] (참고) IB212800 `WebLink.strLog` 속성은 어느 소스에도 없음
+- [ ] **웹 담당 문의 (IB980002 8414 로그인 페이지)**: 12-02 운영 ID 로그인 + 새 DLL, 운영 전체 재설치(기존 DLL) 모두 `serviceWrapper → ISR00070 → regular.jsp` 동일 → **CX_WEBEDGE는 기획대로 동작, 원인은 웹 서버/화면 쪽**. 문의: ① LoadService/serviceWrapper가 auth를 성공 처리했는지 ② ISR00070이 regular.jsp로 보낸 이유(세션 없음/인증 수준) ③ HTS 연동으로 열리는 화면인지. 로그인만 필요한 다른 웹 화면으로도 비교. (운영 테스트는 기록이 남으니 개발기에서)
+- [ ] (보안·배포 근거) **기존 운영 DLL은 `[EDGE] FrameNavigationCompleted strUrl=[...]`에 auth 전체 평문 출력** → 고정키 XOR라 id/접속비번 복원 가능. 새 DLL(`LogUrl` 마스킹) 배포 필요
+- [ ] **(주중, 집) 운영 반영 테스트**: 맵 수정 없이 운영 `dev\CX_WEBEDGE.DLL`만 오늘 최종 빌드로 교체(원본 백업 `CX_WEBEDGE_.DLL` = 11-23본과 동일 확인). 8414(IB980002 `Navigate2 1`) → **IB980004 `Navigate2 3, u`(오늘 미테스트, IE 경로는 신규·https 보정 없음)** → IB212800(`Seturl2`·뒤로/앞으로) → `BrowserPopup` 맵(IB498973/IB610900). 문제 시 `CX_WEBEDGE_.DLL`로 원복
+- [ ] [IEWnd.cpp:440](../../CONTROL/CX_WEBEDGE/IEWnd.cpp#L440) `MakeFinalUrl` 로그 `ILOG("url=[%s]", (LPCTSTR)LogUrl(url))`로 마스킹 반영 확인 (12-02 테스트 중 auth 평문 출력됨 — 해당 로그 줄 삭제)
+- [ ] CIEWnd 정리: `PopupUrl`의 미사용 `hRet`, 이제 아무도 안 쓰는 `EmbedGet(..., FALSE)` 경로
+- [ ] (선택) [EdgeWnd.cpp:823](../../CONTROL/CX_WEBEDGE/EdgeWnd.cpp#L823) 주석 `// CAxBrowser (IE) URL navigate, not CEdgeWnd::Navigate2(gubn)`
+- [ ] 테스트 후 설정 원복: `BROWSERPOPUP_.TXT` 이름, `WEBINFO.INI [cx_webEdge] browser=` (빈 값). `BrowserMode`는 이제 안 읽음
+- [ ] (잠복) 팝업 인증서 POST용 `tab\edge.html`에 `certType` 없음 → 클라우드 인증서 사용자 실패 가능, 팝업은 FDS 미전송(운영 CX_WebLink `openhtml`과 동일)
+- [ ] (배포 전) 팝업 인증서 POST가 만든 `tab\edgeRP.html`(서명값 auth 포함)이 지워지지 않고 남음 — CX_WebLink부터 같은 방식
+- [ ] (보류) Ready 이후 Edge 런타임 크래시는 IE 전환 안 됨(`ProcessFailed` 미등록) → 빈 화면, 화면 재오픈으로 회복. 필요 시 `add_ProcessFailed` → `WM_EDGE_FAILED 7`
+- [ ] (참고) `Navigate`는 `TM_FNAUTH`/`m_strAuthUrl`을 안 지움 — 지금은 `NavigateAuth` 쓰는 맵이 IB2023Y0뿐이고 `Navigate`와 섞지 않아 무해. 섞게 되면 `Navigate`에 `KillTimer(TM_FNAUTH); m_strAuthUrl.Empty();`
+
+### HTS — 디버거 연결 시 mshtml.dll 접근 위반 (다른 직원 PC)
+
+다른 직원 PC에서 cx_Amount 릴리스 디버깅하려고 axis.exe(x86)에 VS 연결 → `mshtml.dll 0xC0000005 (0x0000010C 읽기)`, F5 해도 반복. 디버거 없이는 정상 → 64비트 Windows가 WndProc 안 예외를 삼키는 것으로 추정(숨은 예외). procmon 결과 mshtml 첫 로드: 화면번호 입력 → `CMapHelper::CreateChild` → 맵 vbscript → **axisform `CfmBrowser::_Navigate` → `Cbrowser::xNavigate`(browser.cpp:115, CHtmlView)** → ieframe → `LoadLibraryExA` → **`paperphk32.dll` 후킹(보안 프로그램 추정)** → mshtml
+
+- [ ] (내일, 그 직원 PC) AxisAgent 종료 → VS 연결 대상 **네이티브만** → 재현 시 `덤프를 다른 이름으로 저장`(힙 포함 미니덤프) → `D:\src\IBKS\err\crash\` → cdb(`D:\symbol;D:\symstore`, mshtml.pdb 8개 버전 보유)로 분석. 끝낼 때는 `모두 분리`
+- [ ] 그때 입력한 화면번호 확인 → 그 맵의 브라우저 컴포넌트 사용 방식 보기
+- [ ] 문제없는 PC의 axis.exe에도 `paperphk32.dll`이 로드되는지 Process Explorer로 비교
+- [ ] (참고) `Cbrowser::xNavigate`: `GetBusy()`면 `TM_WAIT` 반복 재시도, 아니면 `Navigate2` 후 UI 스레드 `Sleep(150)`
 
 ### 공통 로그 체계 ([LogConvention.md](LogConvention.md))
 
 - [ ] CX_MarketPicker: (선택) create `this=%p`·`OnDestroy` destroy 로그, `OnMessage`(DLL_TRIGGER/DLL_OUBx) 입구 로그, 기존 `OutputDebugString` 상태덤프 정리
 - [ ] 새 아이디어는 LogConvention §10 표에 추가 (후보: E 꼬리표 공통화, 요청 단위 경과시간, TR 송신 시 seq 저장, Wizard TR 송신 시점 로그)
+
+### CX_Account(운영) 계좌 콤보 로그 · 직원/고객 동작 ([CX_Account_AccountCombo.md](CX_Account_AccountCombo.md))
+
+- [ ] (선택) `AddAcc` 1155 유형 skip 로그 미적용분 넣기 (`agent skip ... why=[type=%s not allowed]`)
+- [ ] 그룹 메뉴 "전체" 직접 선택 시 `ret=0 (0=all) 2 -> 0` 확인
+- [ ] 테스트 계정 999 그룹 원복 (IB0000A2에서 이름 바꿔 소멸 → 서버에서 재생성 필요할 수 있음)
+- [ ] 배포 전: `StdAfx.h` `DF_TEST_STAFF` 주석 처리, 기존 `[ACCN] 1 [%s]` 평문 히스토리 로그 정리
+- [ ] (업무 확인) 고객이 999 그룹 이름변경/계좌 전부삭제 → 필터 영구 해제 허용 여부, 999 그룹에 유효 유형 계좌 0개면 빈 콤보 의도 여부, 999 그룹 서버 생성 시점
+- [ ] (잠복·기록만) 999 감지=아이디/선택=이름 불일치, `ParseSACMQ329` 4120 `&&`→`||`, 직원 wrap skip 시 `DeleteAcc` 인덱스 어긋남 가능성, `_GetGroup` 사용 맵 조사
 
 ### 종합화면(IB2000XX) 같은 종목 재조회 낭비 — 보류 (로그 근거: [LogConvention.md §9](LogConvention.md#9-적용-현황))
 
@@ -173,6 +212,160 @@ updated: 2026-11-25
 
 - [ ] (CX_WEBEDGE 끝난 뒤) axis-protocol-master 3장 AXIS HEADER(`h/axis.h` `_axisH`: msgK/stat/auxs/winK/unit ↔ MSGK/ACTF/CHKF/XWIN/YWIN)부터 한 장씩 대조. 1~2장(G/W HEADER = `_fmH`, `sock/Stream.cpp`)은 11-26 완료
 - [ ] 이후 fms-rts-format → oop-cases → ledger-plaintext-census 순
+
+### 클라우드 로그인 유도 팝업 (IB820850 → IB9999AE → IB9999AF, 작업 폴더 `D:\src\IBKS\기획\클라우드유도`)
+
+- [ ] 개발기 테스트: 레지스트리 `CLOUDELOGIN`/`OnlySise` 0·1 조합, 직원 로그인 미표시, Trace에 `reg=IBK투자증권MAC` 확인
+- [ ] 기획부 결정 후 설정파일 확정 (`tab\CLOUDEGUIDE.INI [CLOUDEGUIDE] USE/F2/F4/POS` 안) → 패치 목록 등록
+- [ ] 배포 전 IB9999AE의 USE·기간 체크 주석 해제
+- [ ] IB9999AF 화면 내용(안내 문구/이미지, 버튼 동작) 정하기
+
+### CX_Symbol — 실시간 VI 처리 (2016 화면)
+
+- [ ] 2016 화면에서 CX_Symbol 실시간 VI 발동/해제 처리 확인 (참고: 2026-08-27 `m_jinfo` 실시간 alert 미갱신 수정 건)
+
+---
+
+## 2026-12-04 (금)
+
+### 한 일
+
+- **DataGuard 정부 요청 대응 착수** — 서비스 70~80개로 확대, 검사 항목 계좌·ID·주민번호·전화번호, 기능 확장 고려
+- **axsock 이관 검토 → 중단**
+  - 요청: 검사를 axWizard 대신 axsock(송신 마지막 단계)에서
+  - 소스 확인: Wizard `Stream.cpp` 순서가 `[DG] Check → Xecure(DI_ENC) → Guard::Write → axsock WriteStream`(LZW 압축·송신만) → **axsock은 암호문만 봄**. 로그인 응답도 axsock은 해석 안 하고 `FEV_AXIS`로 올림(Wizard `OnRead`가 `statENC`면 복호화 후 `OnSign`). 계좌 변경(`saveACC`/`setACCB`/`accountDLL`)은 네트워크를 안 거침
+  - 1단계(Wizard 기존 코드 제거)·2단계(axsock 로드 include) 진행 중 **플랫폼 개발자 협의로 기존 Wizard 위치 유지, axsock 안 건드림** → `git checkout`으로 원복
+- **플랫폼용 래퍼 클래스 `ibks/h/DataGuardClient.h`** (사용자 작성, ASCII, 헤더 전용 → vcxproj 수정 불필요)
+  - `CDataGuard`: `Load / Add / AddField / AddTab / Remove / Clear / ClearKind / Check`, DLL 없으면 전부 no-op·`DG_PASS`(호출부 `if (m_dg)` 제거), `getApi(1)` + `DG_HAS(fn)` size 검사로 옛 DLL과도 동작, axlog 없음(로드 결과는 `OutputDebugString`)
+  - `h/DataGuardApi.h`에 `DG_PHONE 4` 추가
+- **우리 Wizard에 클래스 적용** (사용자 수정, Claude diff 확인): Guard.h include·`CDataGuard m_dg;`, 소멸자 해제 삭제, `Initial()` → `m_dg.Load();`, `Sign()` → `AddField(USERID)`·`AddTab(JUNO, infox, 7)`, 계좌 5곳 한 줄씩, Stream.cpp `if (m_guard->m_dg.Check(...) == DG_BLOCK)`. 인코딩 유지(Guard.h CP949, Guard.cpp UTF-8, Stream.cpp ASCII), **빌드 통과**
+- **DataGuard.dll 보강** (사용자 수정, Claude 확인, **DLL 빌드·테스트 전**)
+  - 규칙 분리 `DataGuard/Rules.h`(ASCII): `Rule{svc, mode, vector<Field>}`, `Field{off, len, kind, mode, opt}`(필드별 LOG/BLOCK, `DGF_EMPTY_OK`), `g_common`, `g_staffExempt`. 서비스 추가는 이 파일만
+  - Guard.cpp(CP949, ledger 주석 블록 보유): kind 미등록이면 `[DG][Skip] reason=no-session`, offset 초과면 `reason=range`로 건너뜀(전 고객 오탐 방지), 계좌 로그 `Mask()` 끝 4자리, `ValidateRules()`(8자·중복·빈 규칙), `DG_GetApi` 로드 로그
+  - **직원 예외**: 로그인 ID가 전부 숫자(= CX_Account(운영) `m_staff = IsNumber(m_strUser)`, AccountCtrl.cpp:698)면 `g_staff` → `Check()` 즉시 `DG_PASS`. 플랫폼 수정 없음
+  - 형식 통일은 기존 `Normalize()`(영숫자만)로 이미 해결 확인
+
+### 다음 할 일
+
+- 주말 노트북에서 이어감: 12-04 변경분 테스트, 소스 분석 확실히 → 누적 목록 "HTS 송신 보안" 참고
+
+---
+
+## 2026-12-03 (목)
+
+### 한 일
+
+- **공지팝업 룰 분석** (IB820850 → IB0000P0 → IB0000P4, `tab\NOTICEPOPUP.INI`/`NOTICECOOKIE.INI`)
+  - P0: `[TYPE] TP`(D=끔) + **TP 섹션의 F2~F4만** 기간 판단 + 쿠키 `EVENT_POPUP FIRST=1`(날짜 바뀌면 리셋) → `IB0000P4 /p1`
+  - P4: TP A/B/C = 이미지 1/2/3개 가로 배치(ATYPE/BTYPE/CTYPE의 MI/MS/MT), "오늘 열지 않음"은 공통 쿠키 하나
+  - F1/F3/MD는 맵 어디서도 안 읽음 (운영 컴파일 맵도 확인). `CDLG_Notice`(AXIS)는 최선집행 안내라 무관
+  - 2개 이상 운영 방침 (사용자 결정): 짧은 기간으로 A·B 같은 F2/F4 + `TP=B` → 짧은 쪽 끝나면 `TP=A` + 남은 공지·기간 입력. 긴 공지를 A에 두면 전환이 편함
+- **클라우드 로그인 유도 팝업 (신규, 기존 공동인증 팝업 프로세스는 손대지 않음)**
+  - IB820850 `OBJECT20` = `IB9999AE` (숨은 판단 오브젝트, timer 5) → `IB9999AF` 팝업 (사용자 작성)
+  - 조건: 직원(`SYSTEM.ConnectBy=1`) 제외, 시세전용(레지스트리 `OnlySise=1`) 제외, 클라우드(`CLOUDELOGIN=1`) 제외. ID 로그인은 표시. 로그인마다 표시
+  - 레지스트리 경로 = `HKCU\Software\` + `tab\axis.ini [AXIS] reg` + `\AXIS Workstation V04.00\Workstation\`. axis.ini `[CLOUDELOGIN] USE`는 AXIS에서 주석 처리돼 안 씀
+  - 시행착오: `IB820889`는 앞 4자리 `8208`(웹화면) 규칙 때문에 8208이 열림 → 화면번호 IB9999AE/AF로 변경. 팝업 맵은 `MAPTYPE(FIXED)`로 (NORM은 로그인 직후 다른 창에 가려짐)
+  - 위치: p1(공지팝업)·p5(중앙) 피함, 기본 p3
+
+### 다음 할 일
+
+- 클라우드 유도 팝업 개발기 테스트 → 기획부 설정파일 결정 후 이어감 (누적 목록 참고)
+- 간편인증: 자료를 `D:\src\IBKS\기획\간편인증\간편인증`으로 옮김. FLOW PDF 2종 PNG 캡처 + DRM 엑셀은 txt로 추출(`중계서버.txt`, `IBK 간편인증.txt`, `HTS_테스트시나리오…txt`)
+  - 핵심: 로그인은 기존 axlogonc 패킷 + `optn[0]`=5/6(ATON) + ATON LOGIN 7486바이트(0109 verifyLoginTranWithoutPreTran)
+  - 남은 것: `개발요건_v0.3.pptx` 캡처 1개 → `기획/간편인증/`만 커밋(비공개 저장소 확인됨, push 여부 확인) → QR 흐름도(`relay_server_kb_*.png`)·axlogonc 경로 분석
+
+## 2026-12-02 (수)
+
+### 한 일
+
+- **HTS 로그인 3방식 소스 정리** → [CertLogin_3Ways.md](CertLogin_3Ways.md) 신규 (ID / PC 인증서 / 클라우드: 서명 대상·DN 쓰임·`m_cpass`·웹 auth 차이)
+- **IB980002(8414) 로그인 페이지 원인 결론**: 운영 ID 로그인, 운영 재설치(기존 DLL), 개발기 인증서/ID 로그인 모두 `serviceWrapper → ISR00070 → regular.jsp` 동일 → CX_WEBEDGE는 기획대로 동작, **웹 서버/화면 쪽 확인 필요** (누적 "웹 담당 문의")
+- **CX_WEBEDGE `BrowserMode`/`ignoreWMAP` 제거** (사용자 수정, Claude 코드 제시·검증): MAP 등은 항상 LoadService + auth(BROWSER 방식). CEdgeWnd(`m_bCertLogin`/`m_sCert` 응답마다 초기화 포함), CIEWnd `OnMessage` 정리(①~④ + 함수 위 주석)
+- `EdgeWnd.cpp:467` `m_strurl.Trim()` 추가(사용자) — 맵 `edurl` LEN(200) 고정길이 공백 원인
+- 맵 `map_src`에 `Navigate2 3/5` 쓰는 곳 없음(T8 해당 없음) — 단 **운영 IB980002/IB980004는 `Navigate2 3, u` 사용**(map_src에 최신본 없음)
+- `OnEdgeFailed` 검토: `m_pHtml->Navigate2`는 CAxBrowser(IE) URL 이동. 초기화 실패 시 `NavigateAuth`(→`NavigateCore` auth 재생성)/`Navigate`(대기 URL)/`Navigate2`(`evOnDblClk` 후 맵 재호출) 모두 IE 전환됨. 남은 빈틈 = Ready 이후 런타임 크래시
+- 운영 반영 검토: 운영 맵 16개 사용 메서드(Navigate/Navigate2/BrowserPopup/Seturl2/GoBack/GoForward) 모두 지원, dispid 1~7 동일, 운영 tab 설정 OK → **맵 수정 없이 DLL만 교체 가능**
+- 다른 직원 PC mshtml 접근 위반 조사 시작 (누적 새 절)
+
+### 테스트 결과 (사용자 확인)
+
+| | Edge | IE |
+|---|---|---|
+| 인증서 로그인 임베드 BrowserMode 1/0 (A/B, C/D) | ✅ POST | ✅ POST |
+| ID 로그인 임베드 (T4) | ✅ GET+FDS (auth ~128자) | ✅ `EmbedGet` GET+FDS (len 762) |
+| 팝업 인증서 (T3) / 팝업 ID (T5) — 팝업은 항상 IE | – | ✅ `PopupCertPost` / ✅ `PopupUrl` (FDS 없음, CX_WebLink `openhtml`과 동일) |
+| 다른 맵 `Navigate` 직접 URL (T7): IB201800, IB212800 탭·리사이즈·닫기 | ✅ | – |
+
+모든 경우 웹 쪽은 serviceWrapper → ISR00070 → `regular.jsp`로 같음 (ID 로그인 Edge는 프레임 `status=9` 한 줄 추가)
+
+### 다음 할 일
+
+- 내일: 직원 PC mshtml 덤프 (누적 "디버거 연결 시 mshtml" 절)
+- 주중: 집에서 운영 DLL 교체 테스트 (IB980004 `Navigate2 3` 포함)
+
+## 2026-12-01 (화)
+
+### 한 일
+
+**CX_Account(운영) — 히스토리 실측 완료** — [CX_Account_AccountCombo.md](CX_Account_AccountCombo.md) §8.1/8.2/§10/§12 반영 (Claude 문서 수정)
+
+- X 단건삭제 = 그 화면만 숨김(`m_arrDelectAcc`) → 닫을 때 `PushDeleteAccHistory`가 공용(PP_SYM0)에서 제거해 확정 / 전체삭제 = 즉시 전 화면 / ① 은 다시 읽지 않음 / 고객은 ① 없음
+
+**공통 로그 — 칸 맞춤 확정** (Claude `axlog.h` 수정, 사용자 확인 "훨씬 낫내요") — [LogConvention.md](LogConvention.md) §3/§10
+
+- `[들여쓰기 Func:line]` 최소 40자 후 10단위, `<#seq.step>` 12자 패딩
+
+**CX_WEBEDGE `CIEWnd`(IE 모드) 기능 추가 (사용자 수정, 코드는 Claude 제시) — 빌드·IB980002 실측 OK**
+
+- evOnDblClk을 `OnCreate` 안에서 보내 맵이 못 받던 문제 → `PostMessage(WM_IE_READY)`, Edge READY처럼 **항상** 보냄
+- `Navigate2(gubn, 화면번호)` dispid 4(odl 포함) + PMHOWURL TR 송수신 + 인증 헬퍼(GetAuthParam/MakeFinalUrl/GetFSDValue 등, Edge 버전 복사). `CEdgeWnd::CheckCloude`를 public static으로
+- 팝업(BROWSERPOPUP.TXT): CX_WebLink `openhtml` 방식 — LoadService+auth GET(ShellExecute), 인증서는 `tab\edge.html`→`edgeRP.html` 자동 POST → OK
+- 임베드 BROWSER: CEdgeWnd와 같게 인증서 POST / 비번 GET+FDS(`EmbedGet`) → serviceWrapper 도달 OK
+- 임베드 non-BROWSER(BrowserMode=0): CX_WebLink LoadService GET. **인증서 로그인이면 GET 6408자가 IE URL 한도 2083자에서 잘려 serviceWrapper 생략 → 실패** 발견 → 인증서면 BROWSER(POST)로 전환하게 수정, 실측 OK
+- `Navigate2(5, url)` 임베드 = MakeFinalUrl+FDS GET (미검증)
+- `PopupUrl` URL 전체 출력 로그 제거(인증값 노출)
+- 모든 경우 마지막은 `member/login/regular.jsp`(Edge도 동일) → 서버/웹 쪽 원인, 집에서 인증서 테스트 예정
+
+### 다음 할 일 — 먼저 공동인증서 로그인 3방식 소스 설명, 그다음 CIEWnd 전체 테스트
+
+0. **HTS 공동인증서 로그인 3가지 방식** 소스를 짚어가며 설명(로그인 화면 → MainFrm 비번/인증서 비번 저장 → `GetAuthParam` `PW`/`CERT` 판정까지). 사용자 관찰: 인증서 선택 팝업에서 인증서 비번만 넣은 로그인이 `m_bCertLogin=1`, 서명값이 김 / 아이디 로그인은 짧음
+
+준비: `WEBINFO.INI [cx_webEdge] browser=IE`, BROWSERPOPUP 파일 이름(`.TXT` 켬 / `_.TXT` 끔), `ONLYBROWSER.INI BrowserMode`. 맵 IB980002(8414). DebugView 로그 확인.
+
+| # | 설정 | 기대 로그 |
+|---|---|---|
+| T1 | IE, 팝업 끔, BrowserMode=1, 인증서 | `OnIEReady -> evOnDblClk` → `PMHOWURL` → `type=[BROWSER]` → `-> CERT POST` → IE `serviceWrapper.jsp` |
+| T2 | IE, 팝업 끔, BrowserMode=0, 인증서 | `type=[MAP]` → `cert login: GET len over IE limit(2083) -> type=[BROWSER] POST` → `serviceWrapper.jsp` |
+| T3 | IE, 팝업 켬, 인증서 | `popup=1` → `PopupCertPost` ret>32 → 외부 브라우저 열림 |
+| T4 | IE, 팝업 끔, 비밀번호 로그인 | `mode=[PW]` → `-> GET ... fds len>0` → IE 주소 len이 잘리지 않음(2083 아님) |
+| T5 | IE, 팝업 켬, 비밀번호 로그인 | `PopupUrl` → 외부 브라우저에 LoadService+auth |
+| T6 | Edge(browser 빈 값), 팝업 끔 | 기존 Edge 경로 회귀: `CEdgeWnd::Navigate2` → `CERT POST` → `Edge POST hr=0` |
+| T7 | IE, 다른 맵(IB201800, IB212800 탭 클릭) | evOnDblClk 수신, 화면 크기 변경·닫기 크래시 없음 |
+| T8 | IE, `Navigate2 5` 쓰는 맵(있으면) | `-> direct url` → `-> GET` |
+
+끝나면 설정 원복(BrowserMode=1, browser 빈 값, BROWSERPOPUP_.TXT).
+
+---
+
+## 2026-11-30 (월)
+
+### 한 일
+
+**CX_Account(운영) — 공통 로그 적용 + 계좌 콤보 경로 추적 (사용자 수정, 코드는 Claude 제시)** — 정리: [CX_Account_AccountCombo.md](CX_Account_AccountCombo.md)
+
+- `axlog.h`에 `LOG_ACCOUNT` 카테고리 추가 (Claude 수정), `AccountCtrl.h` 모듈 태그 `cxAccount`, `ALOG`·`AccMaskLog`·`SetLogOwner`
+- Initialize / IsFirstValidAcc / IsValidAcc(Complete) / QueryGroupList / OnMessage(R) / ParseGroupList / LoadGroupAcc / ShowAccountList / ShowGroupList 로그 → 빌드·실측 OK
+- LoadHistoryAcc / SaveHistory / OnDestroy / AddAcc / DeleteAcc 로그 → 소스 반영 확인, **빌드·실측은 내일** (AddAcc 1155 유형 skip 1곳 미적용)
+- 실측 결론 (IB101100 AN1A): 고객은 999 그룹 자동 선택(아이디·이름 999, 순서 무관), 없으면 전체 / 직원은 자동선택 없음 + 그룹메뉴. 고객 001-10 미표시는 999 그룹 구성 때문(컨트롤 정상)
+- 그룹 원천 = IB0000A2 계좌그룹편집(PIDOSETA `xflg='2'` 저장). 999 이름 변경 시 새 아이디 → 999 소멸 실측
+- 버그 수정 2건: `_GetGroup` 인덱스 −1 보정, **그룹메뉴 ESC → "전체" 초기화**(`GROUPMENU_ALL` 9999) — 실측 OK
+- 테스트용 `DF_TEST_STAFF`(직원 강제) 추가 — 배포 전 주석 처리 필요
+
+### 다음 할 일
+
+- CX_Account: AddAcc 1155 로그 넣고 빌드 → 열기/히스토리 삭제/전체삭제/닫기 로그 실측, 닫을 때 이중 저장 `len` 비교
+- 테스트 끝나면 `DF_TEST_STAFF` 끄기, 999 그룹 원복
+- CX_WEBEDGE·고도화 분석 등 기존 누적 항목
 
 ---
 

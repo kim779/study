@@ -9,6 +9,7 @@
 #define DG_ACCOUNT	1
 #define DG_USERID	2
 #define DG_JUNO		3
+#define DG_PHONE  	4
 
 // Check() result
 #define DG_PASS		0		// ok, or service not protected

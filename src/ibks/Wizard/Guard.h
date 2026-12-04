@@ -15,7 +15,7 @@
 #include "Misc.h"
 #include "OleDropEx.h"
 #include "encrypt/lz4.h"
-struct DG_API;				// [DG] DataGuard.dll API table (h/DataGuardApi.h)
+#include "../h/DataGuardClient.h"
 
 #define	WM_GUIDE	WM_USER+1
 #define	WM_VERS		WM_USER+2
@@ -324,8 +324,7 @@ public:
 	void	GetCode(CString& domino);
 
 	void	SetAccounts(CString entry);
-	HMODULE		m_hDG = NULL;			// [DG] DataGuard.dll handle
-	const DG_API*	m_dg = NULL;			// [DG] NULL = not loaded -> fail-open (no check)
+	CDataGuard	m_dg;
 	void	GetAccounts(CString& account);
 	void	GetAcName(CString& account, BOOL full);
 	bool	GetAcPass(CString key, CString& pass);

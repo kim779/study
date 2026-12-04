@@ -185,11 +185,6 @@ CGuard::~CGuard()
 	m_hCertSign = NULL;
 #endif
 
-	m_dg = NULL;
-	if (m_hDG)
-		FreeLibrary(m_hDG);
-	m_hDG = NULL;
-
 	if (m_certify)
 		delete m_certify;
 	delete m_sock;
@@ -345,32 +340,7 @@ int CGuard::Initial(CWnd* control)
 	else
 		axlog(LOG_INIT, "CGuard::Initial certsign.dll not found - fallback to vendor control");
 #endif
-	{
-		//DAtaGuard.dll 
-		char exePath[MAX_PATH]{};
-		::GetModuleFileName(NULL, exePath, MAX_PATH);
-		CString dgPath = exePath;
-		int pos = dgPath.ReverseFind('\\');
-		if (pos != -1)
-			dgPath = dgPath.Left(pos);
-
-		dgPath += "\\DataGuard.dll";
-
-		m_hDG = ::LoadLibrary(dgPath);
-		DG_GETAPI getApi = m_hDG ? (DG_GETAPI)::GetProcAddress(m_hDG, DG_GETAPI_NAME) : NULL;
-		m_dg = getApi ? getApi(DG_VERSION) : NULL;
-
-		if (m_dg)
-			axlog(LOG_INIT, "[DG] load OK path=%s ver=%d size=%d", dgPath.GetString(), m_dg->version, m_dg->size);
-		else
-		{
-			axlog(LOG_INIT, "[DG] load FAILED path=%s h=%p getApi=%p err=%d -> fail-open",
-				dgPath.GetString(), m_hDG, getApi, GetLastError());
-			if (m_hDG)
-				FreeLibrary(m_hDG);
-			m_hDG = NULL;
-		}
-	}
+	m_dg.Load();
 
 	if (!m_sock->CreateControl(_T("AxisSock.SockCtrl.IBK2019"), NULL, WS_VISIBLE, CRect(0, 0, 0, 0), control, -1))
 	{
@@ -1756,26 +1726,8 @@ void CGuard::Sign(int signK, char* signB, int signL, CString& dns, bool shop)
 		m_status |= WS_SIGN;
 		RemoveRegistry();
 		AddRegistry(&signB[idx], signL-idx, dns);
-		if (m_dg)	// [DG] session: resident no. (same source as LOGIN.Juno)
-		{
-			CString info(signR->infox, sizeof(signR->infox));                  
-			int z = info.Find('\0');                                          
-			if (z != -1)                                                         
-				info = info.Left(z);                                          
-			CString juno;                                                      
-			AfxExtractSubString(juno, info, 7, '\t');                          
-			juno.Trim();                                                        
-			if (!juno.IsEmpty())                                                 
-				m_dg->SessionAdd(DG_JUNO, juno.GetString());                  
-
-			CString usid(signR->sign, sizeof(signR->sign));	// login id = ledger usid
-			z = usid.Find('\0');
-			if (z != -1)
-				usid = usid.Left(z);
-			usid.Trim();
-			if (!usid.IsEmpty())
-				m_dg->SessionAdd(DG_USERID, usid.GetString());
-		}
+		m_dg.AddField(DG_USERID, signR->sign, sizeof(signR->sign));
+		m_dg.AddTab(DG_JUNO, signR->infox, sizeof(signR->infox), 7);
 		break;
 	case signOX:
 		m_status &= ~WS_SIGN;
@@ -1980,8 +1932,7 @@ void CGuard::AddRegistry(char* datB, int datL, CString& dns)
 LOG_OUTP(3, "[axwizard][loadacc]", entry, __FUNCTION__);
 
 				m_accno.Add(name);
-				if (m_dg)
-					m_dg->SessionAdd(DG_ACCOUNT, name.GetString());
+				m_dg.Add(DG_ACCOUNT, name);
 
 				// 비밀번호(entry, 이 시점엔 이미 lz4enc로 인코딩된 값)는 절대 로그에 남기지 않음 - 계좌번호만 기록
 				axlog(LOG_LOGIN, "[AddRegistry] ACCNO[%d/%d] account=%s (password omitted)", ii + 1, size, name);
@@ -2023,12 +1974,10 @@ void CGuard::RemoveRegistry()
 {
 	m_combo.RemoveAll();
 	m_account.RemoveAll();
-	if(m_dg)
-		m_dg->SessionClear();
 	m_accno.RemoveAll();
-
 	m_stock_accs.Empty();
 	m_future_accs.Empty();
+	m_dg.Clear();
 }
 
 void CGuard::GetSignOn(CString& sign, bool state)
@@ -2139,8 +2088,7 @@ void CGuard::SetAccounts(CString entry)
 			}
 		}
 		m_account.RemoveKey(entry);
-		if (m_dg)
-			m_dg->SessionRemove(DG_ACCOUNT, entry.GetString());
+		m_dg.Remove(DG_ACCOUNT, entry);
 	}
 	else
 	{
@@ -2155,8 +2103,7 @@ LOG_OUTP(3, "[axwizard][loadacc]", tmps, __FUNCTION__);
 
 		lz4enc(tmps);
 		m_account.SetAt(keys, tmps);
-		if (m_dg)
-			m_dg->SessionAdd(DG_ACCOUNT, keys.GetString());
+		m_dg.Add(DG_ACCOUNT, keys.GetString());
 	}
 }
 
@@ -6036,8 +5983,7 @@ void CGuard::AddRegistry(char* datB, int datL, bool cbonly)
 	}
 	m_accno.RemoveAll();
 	m_account.RemoveAll();
-	if(m_dg)
-		m_dg->SessionClearKind(DG_ACCOUNT);
+	m_dg.ClearKind(DG_ACCOUNT);
 	AddRegistry(datB, datL, string);
 	PostAxis(MAKEWPARAM(accnINFO, 0));
 }
