@@ -1,0 +1,104 @@
+GLOBAL DIVISION
+{
+
+MAPNAME(IB9999AE)
+MAPSIZE(535, 257)
+VERSION(000)
+MAPKIND(NORMAL)
+MAPGROUP(0)
+MAPDESC("Untitled")
+MAPPUBLIC(";")
+FONT("±º∏≤", 9, NORMAL)
+TITLE("cloude¿Øµµ")
+TOPATH(AXIS)
+METHOD(FORM)
+MAPTYPE(FIXED)
+HEADER(NOP)
+}
+
+
+
+FORM DIVISION
+{
+
+LABEL  LABEL0(15, 25, 235, 175)  'CLOUDE'  AL_LEFT  FONT("±º∏≤", 10, BOLD)  CUR(0)      COLOR(208, 232)  ENABLE  &
+  VISIBLE  HINTTYPE(IH_NONE)
+}
+
+
+
+RESOURCE DIVISION
+{
+
+
+_AW_ONDECLARE_AW_
+Function readFromRegistry(strRegistryKey, strDefault)
+	Dim WSHShell, value
+	On Error Resume Next
+	Set WSHShell = CreateObject("WScript.Shell")
+	value = WSHShell.RegRead(strRegistryKey)
+	If Err.number <> 0 Then
+		readFromRegistry = strDefault
+	Else
+		readFromRegistry = value
+	End If
+	Set WSHShell = Nothing
+End Function
+
+Sub Check_Cloude()
+	Dim nowtime, use, f2, f4, pos, reg, wskey, cloude, onlysise
+
+	' staff: skip
+	If SYSTEM.ConnectBy = 1 Then Exit Sub
+
+	nowtime = Year(Now) & Right("0" & Month(Now), 2) & Right("0" & Day(Now), 2) _
+	        & Right("0" & Hour(Now), 2) & Right("0" & Minute(Now), 2)
+
+	If Not SCREEN.CreateObject("Info") Then Exit Sub
+	use = Trim(INFO.PopData("", "CLOUDEGUIDE.INI", "CLOUDEGUIDE", "USE"))
+	f2  = Trim(INFO.PopData("", "CLOUDEGUIDE.INI", "CLOUDEGUIDE", "F2"))
+	f4  = Trim(INFO.PopData("", "CLOUDEGUIDE.INI", "CLOUDEGUIDE", "F4"))
+	pos = Trim(INFO.PopData("", "CLOUDEGUIDE.INI", "CLOUDEGUIDE", "POS"))
+	reg = Trim(INFO.PopData("", "axis.ini", "AXIS", "reg"))
+
+	SYSTEM.Trace "[IB9999AE] use=" & use & " f2=" & f2 & " f4=" & f4 & " pos=" & pos & " reg=" & reg & " now=" & nowtime
+
+'	If use <> "1" Or Len(f2) <> 12 Or Len(f4) <> 12 Or reg = "" Then
+'		Exit Sub
+'	End If
+'	If Not (CDbl(f2) < CDbl(nowtime) And CDbl(nowtime) < CDbl(f4)) Then
+'		Exit Sub
+'	End If
+
+	If pos = "" Or pos = "1" Or pos = "5" Then
+		pos = "3"
+	End If
+
+	wskey = "HKEY_CURRENT_USER\Software\" & reg & "\AXIS Workstation V04.00\Workstation\"
+	cloude   = readFromRegistry(wskey & "CLOUDELOGIN", 0)
+	onlysise = readFromRegistry(wskey & "OnlySise", 0)
+
+	SYSTEM.Trace "[IB9999AE] cloude=" & cloude & " onlysise=" & onlysise
+
+	If CStr(onlysise) = "1" Then
+		Exit Sub
+	End If
+	If CStr(cloude) = "1" Then
+		Exit Sub
+	End If
+
+	SCREEN.CreateWindow 1, "IB9999AF /p" & pos, ""
+End Sub
+
+_AW_ONSTART_AW_
+SCREEN.SetTimer 5, False
+
+_AW_ONENDSUB_AW_
+_AW_ONTIMER_AW_
+Call Check_Cloude()
+
+_AW_ONENDSUB_AW_
+}
+
+
+

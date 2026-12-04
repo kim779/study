@@ -15,7 +15,7 @@
 #include <regex>
 #include <algorithm>
 
-
+#define TK_ACCCHECK		(504)
 using namespace nlohmann;
 
 #define MB_CAPTION		("IBK투자증권")
@@ -1382,6 +1382,16 @@ void CIBKSConnectorCtrl::RequestNextContract()
 {
 	if (m_chkIdx >= m_chkQueue.size())
 	{
+		// notify client: one record per checked account (svcd[8] + masked acno[11] + result[1])
+		for (size_t n = 0; n < m_chkQueue.size(); ++n)
+		{
+			const CString& acc = m_chkQueue[n];
+			CString odat;
+			odat.Format("%-8.8s%-11.11s%c", "SACAQ504",
+				(LPCSTR)(acc.Left(3) + "****" + acc.Right(4)),
+				(m_delAcno.find(acc) == m_delAcno.end()) ? 'Y' : 'N');
+			FireOnRecvData(TK_ACCCHECK, (long)(LPCSTR)odat, odat.GetLength(), false, "");
+		}
 		//every account decided : remove the non-contracted ones at once, then complete login
 		for (std::set<CString>::const_iterator it = m_delAcno.begin(); it != m_delAcno.end(); ++it)
 		{

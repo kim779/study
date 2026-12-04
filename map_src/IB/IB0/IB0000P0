@@ -91,7 +91,8 @@ Sub Set_Ini()
 	nowtime = cday + shhmm
 
 
-    SYSTEM.Trace "shhmm:"&shhmm
+    SYSTEM.Trace "[ÆË¾÷°øÁö][IB0000P0] shhmm:"&shhmm
+    SYSTEM.Trace "[ÆË¾÷°øÁö][IB0000P0] nowtime:"&nowtime
 
 	If SCREEN.CreateObject("Info") Then
 		Today = INFO.PopData("", "NOTICECOOKIE.INI", "EVENT_POPUP", "TODAY")
@@ -100,9 +101,9 @@ Sub Set_Ini()
 		f4 = INFO.PopData("", "NOTICEPOPUP.INI", tp&"TYPE", "F4")
 
 		'nowtime = Today + shhmm
-		SYSTEM.Trace "nowtime:"&nowtime
-		SYSTEM.Trace "f2:"&f2
-		SYSTEM.Trace "f4:"&f4
+		SYSTEM.Trace "[ÆË¾÷°øÁö][IB0000P0] nowtime:"&nowtime
+		SYSTEM.Trace "[ÆË¾÷°øÁö][IB0000P0] f2:"&f2
+		SYSTEM.Trace "[ÆË¾÷°øÁö][IB0000P0] f4:"&f4
 
 	 	If Today = "0" Or (Today <> CDAT.Data) Then
 			INFO.PushData "", "NOTICECOOKIE.INI", "EVENT_POPUP", "TODAY", CDAT.Data
@@ -260,7 +261,7 @@ SCREEN.SetTimer 5, False
 _AW_ONENDSUB_AW_
 _AW_ONSEND_AW_
 SCREEN.OnSend = False
-
+ SYSTEM.Trace "[ÆË¾÷°øÁö] OnSend uID = "& LOGIN.User
 i_usid.Data = LOGIN.User
 If Trim(i_usid.Data) = "" Then
 	Exit Sub

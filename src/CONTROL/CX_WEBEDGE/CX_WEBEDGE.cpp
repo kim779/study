@@ -134,7 +134,6 @@ __declspec(dllexport) CWnd* WINAPI axCreate(CWnd* parent, void* pParam)
 	strTarget.TrimRight();
 
 	if (strTarget.Find("86") >= 0 || strTarget.Find("Program") >= 0)
-	//if(strTarget.Find("86") >= 0 || strTarget.Find("HTS") >= 0)
 		sBrowser = "IE";
 
 	CString sPopupFile;

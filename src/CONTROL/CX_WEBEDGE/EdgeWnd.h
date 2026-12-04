@@ -136,12 +136,13 @@ public:
 protected:
 	void GoBack();
 	void GoForward();
-
+	
 private:
-	BOOL CheckCloude();
-	BOOL IsRegistryKeyExist(HKEY hRootKey, LPCTSTR pszPath);
+	
+	static BOOL IsRegistryKeyExist(HKEY hRootKey, LPCTSTR pszPath);
 
 public:  //weblink 방식 추가
+	static BOOL CheckCloude();
 	CWnd* m_pMainFrame{};
 
 	int	m_width, m_height;					// web page's size information

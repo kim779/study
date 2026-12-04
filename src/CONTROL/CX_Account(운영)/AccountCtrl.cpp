@@ -5,7 +5,6 @@
 #include "CX_Account.h"
 #include "AccountCtrl.h"
 #include "../../axis/axMsg.hxx"
-#include "../../ibks/h/axlog.h"
 
 #include "AccCrypto.h"
 #ifdef DF_SINGLETONE_FILE
@@ -17,6 +16,8 @@
 #undef THIS_FILE
 static char THIS_FILE[] = __FILE__;
 #endif
+
+#define ALOG(fmt, ...)	axlogc(m_log, LOG_ACCOUNT, fmt, ##__VA_ARGS__)
 
 #define IDC_COMBO		0x80000001
 #define IDC_EDIT		0x80000002
@@ -92,6 +93,7 @@ static char THIS_FILE[] = __FILE__;
 #define LEN_GPNM		40
 
 #define GID_CLIENT		"999"
+#define GROUPMENU_ALL	9999
 
 typedef struct _IAccnm
 {
@@ -507,7 +509,7 @@ BSTR CAccountCtrl::_GetGroup()
 	CString strResult(_T(""));
 
 	if (m_nSelectGroup > 0)
-		strResult = m_arrGroupList.GetAt(m_nSelectGroup)->m_strGrName;
+		strResult = m_arrGroupList.GetAt(m_nSelectGroup - 1)->m_strGrName;
 	else
 		strResult = _T("전체");
 
@@ -655,9 +657,28 @@ void CAccountCtrl::_SetFocus()
 /////////////////////////////////////////////////////////////////////////////
 // CAccountCtrl message handlers
 //사용안함
+static CString AccMaskLog(const CString& acc)
+{
+	if (acc.GetLength() < 8)
+		return acc;
+	return acc.Left(5) + CString('*', acc.GetLength() - 7) + acc.Right(2);
+}
+
+void CAccountCtrl::SetLogOwner()
+{
+	CString name = m_Param.name;
+	name.Trim();
+	if (name.IsEmpty())
+		m_log.owner = m_mapName;
+	else
+		m_log.owner.Format("%s:%s", (LPCTSTR)m_mapName, (LPCTSTR)name);
+}
+
 BOOL CAccountCtrl::Initialize(BOOL bDLL)
 {
 	AFX_MANAGE_STATE(AfxGetStaticModuleState());
+	AXLOG_SCOPE(m_log);  //Initialize SB
+	AXLOG_BEGIN(m_log);   //Initialize SB
 
 	m_bKeyIn = false;
 	m_bDLL = bDLL;
@@ -680,6 +701,9 @@ BOOL CAccountCtrl::Initialize(BOOL bDLL)
 #ifdef DF_TEST_MODE
 	m_staff = true;
 #endif
+#ifdef DF_TEST_STAFF                                                  
+	m_staff = true;                                                      
+#endif         
 
 	m_pCombo = std::make_unique<CAccCombo>(this);
 	m_pEdit  = std::make_shared<CAccEdit>();
@@ -777,6 +801,13 @@ BOOL CAccountCtrl::Initialize(BOOL bDLL)
    
 	m_onlysise = GetOnlySise();
 	m_mapName = (LPCTSTR)m_pParent->SendMessage(WM_USER, MAKEWPARAM(mapDLL, 0));
+	SetLogOwner();
+#ifdef DF_TEST_STAFF
+	ALOG("TEST force staff=1 user=[%s]", (LPCTSTR)(m_strUser.Left(2) + "***"));
+#endif
+		ALOG("in staff=%d dept=[%s] accnDept=[%s] wrap=%d allowDeleg=%d orderEnable=%d editMode=%d hideAgent=[%s]",
+			m_staff, (LPCTSTR)m_strDept, (LPCTSTR)m_sAccnDept, m_bWrap, m_bAllowDelegation,
+			m_bOrderEnable, m_bEditMode, (LPCTSTR)m_sHideTradeAgent);
 
 	std::shared_ptr<CAccount> pAcc = nullptr;
 
@@ -833,7 +864,6 @@ BOOL CAccountCtrl::Initialize(BOOL bDLL)
 		}
 	}
 
-
 	if (m_strDept != m_sAccnDept)
 	{
 		CString strData = Variant(accountCC);
@@ -868,6 +898,10 @@ BOOL CAccountCtrl::Initialize(BOOL bDLL)
 		Path.Format("%s\\user\\%s\\%s", m_strRoot, Variant(nameCC), "userconf.ini");
 		m_nSort = GetPrivateProfileInt(_T("IB0000A4"), _T("SORT"), 0, Path);
 
+		int nTotal = 0, nAdd = 0, nSkip = 0;
+		ALOG("accountCC len=%d map=%d ignore571=%d ignore561=%d save15=%d sort=%d",
+			strData.GetLength(), nMapNo, bIgnore571, bIgnore561, bISETF_SAVE_ACC, m_nSort);
+
 		while (!strData.IsEmpty())
 		{
 			strAccInfo = Parser(strData, _T("\n"));
@@ -883,6 +917,8 @@ BOOL CAccountCtrl::Initialize(BOOL bDLL)
 			pAcc->m_bDelegation = (aflg & 0x01) ? TRUE : FALSE;
 			pAcc->m_bWrap = (aflg & 0x02) ? TRUE : FALSE;
 
+			nTotal++;
+
 //m_slog.Format("[cx_account][%s]<%d> [%s] [%s]  [%d]", __FUNCTION__,   __LINE__ ,   pAcc->m_strAccntNum, pAcc->m_strAccntName, aflg);
 //Output_DebugString(m_slog);
 
@@ -892,6 +928,7 @@ BOOL CAccountCtrl::Initialize(BOOL bDLL)
 				{
 				//	m_slog.Format("[cx_account][%s]<%d> 주문 대리인 삭제  [%s] [%s]  [%d]", __FUNCTION__, __LINE__, pAcc->m_strAccntNum, pAcc->m_strAccntName, aflg);
 				//	Output_DebugString(m_slog);
+					ALOG("skip acc=[%s] flg=%d why=[hideAgent]", (LPCTSTR)AccMaskLog(pAcc->m_strAccntNum), aflg); nSkip++;
 					pAcc.reset();
 					continue;
 				}
@@ -906,6 +943,7 @@ BOOL CAccountCtrl::Initialize(BOOL bDLL)
 				// 고객의 경우 랩계좌중 종합계좌만 처리한다.
 				if (!m_staff && m_bWrap && pAcc->m_strAccntNum.Mid(3,2)!="00")
 				{
+					ALOG("skip acc=[%s] flg=%d why=[customer wrap not 00]", (LPCTSTR)AccMaskLog(pAcc->m_strAccntNum), aflg); nSkip++;
 					pAcc.reset();
 					continue;
 				}
@@ -918,9 +956,11 @@ BOOL CAccountCtrl::Initialize(BOOL bDLL)
 					strTemp.Format("%.3s00%.6s", pAcc->m_strAccntNum.Mid(0,3), pAcc->m_strAccntNum.Mid(5,6));
 					if (tmpAcc.LookupKey(strTemp, key)) 
 					{
+						ALOG("skip acc=[%s] flg=%d why=[staff wrap alreay exists]", (LPCTSTR)AccMaskLog(pAcc->m_strAccntNum), aflg); nSkip++;
 						pAcc.reset();
 						continue;
 					}
+					ALOG("staff wrap -> [%s]", (LPCTSTR)AccMaskLog(strTemp));
 					pAcc->m_strAccntNum = strTemp;
 					tmpAcc.SetAt(strTemp, "");
 				}
@@ -930,6 +970,7 @@ BOOL CAccountCtrl::Initialize(BOOL bDLL)
 				{
 					if ((m_bWrap && !pAcc->m_bWrap) || (!m_bWrap && pAcc->m_bWrap))
 					{
+						ALOG("skip acc=[%s] flg=%d why=[wrap mismatch]", (LPCTSTR)AccMaskLog(pAcc->m_strAccntNum), aflg); nSkip++;
 						pAcc.reset();
 						continue;
 					}
@@ -938,12 +979,14 @@ BOOL CAccountCtrl::Initialize(BOOL bDLL)
 			// 571 계좌 필터링
 			if (bIgnore571 && pAcc->m_strAccntNum.Mid(0,3)=="571")
 			{
+				ALOG("skip acc=[%s] flg=%d why=[571 ignore]", (LPCTSTR)AccMaskLog(pAcc->m_strAccntNum), aflg); nSkip++;
 				pAcc.reset();
 				continue;
 			}
 
 			if (bIgnore561 && pAcc->m_strAccntNum.Mid(0,3) == "561")
 			{
+				ALOG("skip acc=[%s] flg=%d why=[561 ignore]", (LPCTSTR)AccMaskLog(pAcc->m_strAccntNum), aflg); nSkip++;
 				pAcc.reset();
 				continue;
 			}
@@ -958,24 +1001,28 @@ BOOL CAccountCtrl::Initialize(BOOL bDLL)
 
 			if (!bISETF_SAVE_ACC && (pAcc->m_strAccntNum.Mid(3, 2) == "15"))
 			{
+				ALOG("skip acc=[%s] flg=%d why=[not bISETF_SAVE_ACC && 15 ACCtype]", (LPCTSTR)AccMaskLog(pAcc->m_strAccntNum), aflg); nSkip++;
 				pAcc.reset();
 				continue;
 			}
 
 			if (m_mapName == "IB170960" && (pAcc->m_strAccntNum.Mid(3, 2) == "12"))
 			{
+				ALOG("skip acc=[%s] flg=%d why=[IB170960 && 12 ACCtype]", (LPCTSTR)AccMaskLog(pAcc->m_strAccntNum), aflg); nSkip++;
 				pAcc.reset();
 				continue;
 			}
 
 			if (!IsFirstValidAcc(pAcc->m_strAccntNum))
 			{
+				ALOG("skip acc=[%s] flg=%d why=[IsFirstValidAcc is false]", (LPCTSTR)AccMaskLog(pAcc->m_strAccntNum), aflg); nSkip++;
 				pAcc.reset();
 				continue;
 			}
 			
 			if (!m_bAllowDelegation && pAcc->m_bDelegation==0)
 			{
+				ALOG("skip acc=[%s] flg=%d why=[!m_bAllowDelegation]", (LPCTSTR)AccMaskLog(pAcc->m_strAccntNum), aflg); nSkip++;
 				pAcc.reset();
 				continue;
 			}
@@ -989,6 +1036,7 @@ BOOL CAccountCtrl::Initialize(BOOL bDLL)
 			//2013.04.23 KSJ
 
 			//2013.05.28 KSJ 계좌명정렬시
+			nAdd++;
 			if (m_nSort ==1)
 			{
 				bool	bSwap = false;
@@ -1011,10 +1059,13 @@ BOOL CAccountCtrl::Initialize(BOOL bDLL)
 			else
 				m_arrAllAcc.Add(pAcc);
 		}
+		ALOG("accountCC total=%d add=%d skip=%d all=%d", nTotal, nAdd, nSkip, (int)m_arrAllAcc.GetSize());
 	}
 	else  //파생상품 영업팀이라면
 	{
-		if (!ReadAcc813())
+		BOOL b813 = ReadAcc813();
+		ALOG("dept==accnDept -> ReadAcc813=%d all=%d", b813, (int)m_arrAllAcc.GetSize());
+		if (!b813)
 		{
 			SetTimer(TT_813REREAD, 3000, NULL);
 		}
@@ -1044,6 +1095,8 @@ BOOL CAccountCtrl::Initialize(BOOL bDLL)
 		}
 	}
 
+	ALOG("out all=%d history=%d groupList=%d -> TT_INIT", (int)m_arrAllAcc.GetSize(),
+		(int)m_arrHistoryAcc.GetSize(), (int)m_arrGroupList.GetSize());
 	SetTimer(TT_INIT, 10, NULL);
 
 	return TRUE;
@@ -1051,6 +1104,7 @@ BOOL CAccountCtrl::Initialize(BOOL bDLL)
 
 void CAccountCtrl::AddAcc(CString strAcc, CString strPassword, CString strAccName, CString strItems)	//2013.03.12 KSJ 자금대체, 금융매매대리 전용 계좌입력
 {
+	AXLOG_SCOPE(m_log);
 	std::shared_ptr<CAccount> pAcc = nullptr;
 	BOOL	bAdd = FALSE;
 	BOOL	bFilter = FALSE; //TRUE 기존과 같이 필터링한다. TRUE 필터링 하지 않는다.
@@ -1071,10 +1125,17 @@ void CAccountCtrl::AddAcc(CString strAcc, CString strPassword, CString strAccNam
 	}
 
 	if (!bAdd)
+	{
+		ALOG("agent skip acc=[%s] why=[agentType=%d items=[%s] not allowed]",
+			(LPCTSTR)AccMaskLog(strAcc), m_nAgentType, (LPCTSTR)strItems);
 		return;	//해당하는 타입이 아닐때 넣어줄 필요는 없음
+	}
 	
 	if (IsValidAcc(strAcc, FALSE, TRUE))
+	{
+		ALOG("agent skip acc=[%s] why=[already valid]", (LPCTSTR)AccMaskLog(strAcc));
 		return;
+	}
 
 	if (bFilter)	//AGENT_ITEM5 False일때는 필터링을 해주어야 한다.
 	{
@@ -1092,7 +1153,10 @@ void CAccountCtrl::AddAcc(CString strAcc, CString strPassword, CString strAccNam
 		}
 
 		if (!bValid)
+		{
+			ALOG("agent skip acc=[%s] why=[type=%s not allowed]", (LPCTSTR)AccMaskLog(strAcc), (LPCTSTR)strType);
 			return;
+		}
 	}
 
 	pAcc = std::make_shared<CAccount>();
@@ -1107,6 +1171,7 @@ void CAccountCtrl::AddAcc(CString strAcc, CString strPassword, CString strAccNam
 	//Output_DebugString(m_slog);
 
 	m_arrAllAcc.Add(pAcc);
+	ALOG("agent add acc=[%s] items=[%s] all=%d", (LPCTSTR)AccMaskLog(strAcc), (LPCTSTR)strItems, (int)m_arrAllAcc.GetSize());
 	m_pCombo->AddAccString(strAcc + _T("\t") + strAccName);
 
 	CString strGubn, strAccText;
@@ -1143,6 +1208,11 @@ void CAccountCtrl::AddAcc(CString strAcc, CString strPassword, CString strAccNam
 
 void CAccountCtrl::DeleteAcc(int nDeleteIndex)
 {
+	AXLOG_SCOPE(m_log);
+	AXLOG_BEGIN(m_log);
+	ALOG("in index=%d group=%d selectGroup=%d all=%d groupAcc=%d history=%d",
+		nDeleteIndex, m_bGroup, m_nSelectGroup, (int)m_arrAllAcc.GetSize(),
+		(int)m_arrGroupAcc.GetSize(), (int)m_arrHistoryAcc.GetSize());
 	CString str;
 	CString strItem;
 	int	nCount = 0;
@@ -1215,6 +1285,7 @@ void CAccountCtrl::DeleteAcc(int nDeleteIndex)
 	
 	if (nCount > 0 && m_bGroup == FALSE && !m_pCombo->GetSearchType())	//2012.02.27 KSJ 검색시에는 전체삭제 안보이게
 		m_pCombo->AddAccString(STR_ALL_DELECT);
+	ALOG("out src=[%s] remain=%d", m_bGroup ? (m_nSelectGroup == 0 ? "all" : "group") : "history", nCount);
 	SaveHistory();
 };
 
@@ -1701,15 +1772,21 @@ BOOL CAccountCtrl::CreateFont()
 
 void CAccountCtrl::ShowAccountList(BOOL bGroup, BOOL bSearch)
 {
+	AXLOG_SCOPE(m_log);   //ShowAccountList SB
+	AXLOG_BEGIN(m_log);   //ShowAccountList  SB
 	if (!m_bEnableCtrl)
+	{
+		ALOG("SKIP why=[ctrl disabled]");
 		return;
-
+	}
 	Invalidate();
 
 	//=====고객시세단말 접속용 아이디일 경우
-	if (((m_strUser[0] == ONLY_SISE) &&(IsNumber(m_strUser))) || /*m_onlysise == 1 ||*/ m_strUser == "##ibk9")
+	if (((m_strUser[0] == ONLY_SISE) && (IsNumber(m_strUser))) || /*m_onlysise == 1 ||*/ m_strUser == "##ibk9")
+	{
+		ALOG("SKIP why=[sise only user]");
 		return;
-
+	}
 	CAccountArr	*pArr = nullptr;
 	std::shared_ptr<CAccount> pAcc = nullptr;
 	int	nCount = 0;
@@ -1738,6 +1815,10 @@ void CAccountCtrl::ShowAccountList(BOOL bGroup, BOOL bSearch)
 					LoadGroupAcc();	
 				}
 			}
+			else
+			{
+				ALOG("group cache key=%d -> reuse groupAcc=%d",   m_nSelectGroup, (int)m_arrGroupAcc.GetSize());
+			}
 
 			pArr = &m_arrGroupAcc;
 		}
@@ -1760,6 +1841,9 @@ void CAccountCtrl::ShowAccountList(BOOL bGroup, BOOL bSearch)
 	//	m_pCombo->AddAccString(m_acif1);
 	
 	nCount = pArr->GetSize();
+	ALOG("in group=[%d] search=[%d] selectGroup=[%d] src=[%s] count=[%d]", bGroup, bSearch, m_nSelectGroup,  
+		pArr == &m_arrAllAcc ? "all" : pArr == &m_arrGroupAcc ? "group" :  pArr == &m_arrSearchAcc ? "search" : "history", nCount);
+	int nAdded = 0;                                                                        
 	for (int ii = 0; ii < nCount; ii++)
 	{
 		pAcc = pArr->GetAt(ii);
@@ -1776,11 +1860,15 @@ void CAccountCtrl::ShowAccountList(BOOL bGroup, BOOL bSearch)
 		{
 			if ((pAcc->m_bWrap && !m_bWrap) || (!pAcc->m_bWrap && m_bWrap))
 			{
+				ALOG("  skip acc=[%s] why=[staff wrap mismatch acc=%d ctrl=%d]",
+					(LPCTSTR)AccMaskLog(pAcc->m_strAccntNum), pAcc->m_bWrap, m_bWrap);
 				continue;
 			}
 		}
 
 		m_pCombo->AddAccString(strItem);
+		nAdded++;
+		ALOG("  add #%d acc=[%s]", nAdded, (LPCTSTR)AccMaskLog(pAcc->m_strAccntNum));
 		bAddAccount = TRUE;
 	}
 
@@ -1798,6 +1886,8 @@ void CAccountCtrl::ShowAccountList(BOOL bGroup, BOOL bSearch)
 	m_pCombo->SendMessage(WM_SIZE, (WPARAM)SIZE_RESTORED, MAKELPARAM(rc.Width(), rc.Height()));
 	m_pCombo->Invalidate(FALSE);
 	m_pCombo->SetGroup(bGroup);
+	ALOG("out added=%d combo=%d allDelete=%d -> ShowDropDown",
+		nAdded, m_pCombo->GetCount(), (bAddAccount&& m_bGroup == FALSE && !bSearch));
 	m_pCombo->ShowDropDown();
 
 	if (!bSearch)
@@ -1809,13 +1899,22 @@ void CAccountCtrl::ShowAccountList(BOOL bGroup, BOOL bSearch)
 
 void CAccountCtrl::ShowGroupList()
 {
+	AXLOG_SCOPE(m_log);   //ShowGroupList SB
+	AXLOG_BEGIN(m_log);   //ShowGroupList  SB
+	ALOG("in selectGroup=%d groupList=%d", m_nSelectGroup, (int)m_arrGroupList.GetSize());   
 	if (!m_bEnableCtrl)
+	{
+		ALOG("SKIP why=[ctrl disabled]");
 		return;
+	}
 
 	Invalidate();
 
-	if (((m_strUser[0] == ONLY_SISE) &&(IsNumber(m_strUser))) || /*m_onlysise == 1 ||*/ m_strUser == "##ibk9")
+	if (((m_strUser[0] == ONLY_SISE) && (IsNumber(m_strUser))) || /*m_onlysise == 1 ||*/ m_strUser == "##ibk9")
+	{
+		ALOG("SKIP why=[sise only user]");
 		return;
+	}
 
 	CRect  rcGroupList;
 	int	nCount = 0;
@@ -1825,7 +1924,7 @@ void CAccountCtrl::ShowGroupList()
 	{
 		m_pGroupList = std::make_unique<CMenu>();
 		m_pGroupList->CreatePopupMenu();
-		m_pGroupList->AppendMenu(MF_STRING, 0, "전체");
+		m_pGroupList->AppendMenu(MF_STRING, GROUPMENU_ALL, "전체");
 		
 		nCount = m_arrGroupList.GetSize();
 		if (nCount > 0)
@@ -1847,10 +1946,20 @@ void CAccountCtrl::ShowGroupList()
 	
 	itmp = m_pGroupList->TrackPopupMenu(TPM_LEFTALIGN | TPM_LEFTBUTTON | TPM_RIGHTBUTTON | TPM_RETURNCMD,
 								rcGroupList.left, rcGroupList.bottom, this);
+
+	if(itmp == 0)                                                             
+	{                                                               
+		ALOG("group menu cancel -> keep selectGroup=%d", m_nSelectGroup);
+		return; 
+	} 
+	if (itmp == GROUPMENU_ALL)                                                
+		itmp = 0;
+
 	nCount = m_arrGroupList.GetSize();
 	CString strAcc2, strDept;
 	if (itmp == nCount+1)
 	{
+		ALOG("group menu ret=%d -> account info (SACMQ748)", itmp);
 		//QueryAccntInfo("");
 		strAcc2 = m_pEdit->GetInputData();
 		BOOL bList = FALSE;
@@ -1892,6 +2001,7 @@ void CAccountCtrl::ShowGroupList()
 	}
 	else
 	{
+		ALOG("group menu ret=%d (0=all) selectGroup %d -> %d", itmp, m_nSelectGroup, itmp);
 		m_nSelectGroup = itmp;
 	}
 	Invalidate();
@@ -2032,19 +2142,25 @@ void CAccountCtrl::OnComboSelChange()
 
 void CAccountCtrl::LoadHistoryAcc()
 {
+	AXLOG_SCOPE(m_log);
 	if (m_strDept == m_sAccnDept)
+	{
+		ALOG("SKIP why=[dept==accnDept %s]", (LPCTSTR)m_sAccnDept);
 		return;
+	}
 	
 	SafeRemoveAccArray(&m_arrHistoryAcc);
 
 	CString strData, strTemp, strPop = PopAccHistory();
 	std::shared_ptr<CAccount> pAcc = nullptr;
+	int nPop = 0;
 
 	while (!strPop.IsEmpty())
 	{
 		strData = Parser(strPop, _T("|"));
 		strTemp = Parser(strData, _T("\t"));
 		strTemp.TrimRight();
+		nPop++;
 		if (!IsValidAcc(strTemp, FALSE))
 			continue;
 
@@ -2056,6 +2172,7 @@ void CAccountCtrl::LoadHistoryAcc()
 
 		m_arrHistoryAcc.Add(pAcc);
 	}
+	ALOG("pop=%d kept=%d", nPop, (int)m_arrHistoryAcc.GetSize());
 }
 
 //2013.05.28 KSJ 계좌명정렬
@@ -2183,6 +2300,7 @@ CString CAccountCtrl::PopAccHistory()
 
 void CAccountCtrl::QueryGroupList()
 {
+	AXLOG_SCOPE(m_log);   //QueryGroupList S
 	char	datb[L_gmid + 128]{};
 	struct	_gmid* gmid = (struct _gmid*)datb;
 
@@ -2199,6 +2317,9 @@ void CAccountCtrl::QueryGroupList()
 		gmid->sflag = '2';				// 선물옵션 조회
 		break;
 	default:						// 현재 두종류 외에는 그룹계좌 지원안함
+		{
+			ALOG("type=%d not ST/FU -> no PIDOSETa", m_nType);
+		}
 		return;
 	}
 
@@ -2210,12 +2331,14 @@ void CAccountCtrl::QueryGroupList()
 
 	strData.Format("[%s][%s]", strUserName, strMapName1);
 	CopyMemory(&datb[L_gmid], (char*)strData.GetString(), strData.GetLength());
+	ALOG("-> PIDOSETa send sflag=[%c]", gmid->sflag);
 	SendTR(_T("PIDOSETa"), NULL, datb, L_gmid + strData.GetLength(), TRKEY_GROUP);
 	//KSJ
 }
 
 void CAccountCtrl::LoadGroupAcc()
 {
+	AXLOG_SCOPE(m_log);    //LoadGroupAcc S
 	if (m_nSelectGroup == 0)
 		return;
 
@@ -2230,7 +2353,10 @@ void CAccountCtrl::LoadGroupAcc()
 		pAcc = pGroup->m_arrAccount.GetAt(ii);
 		if (!pAcc->m_strAccntNum.IsEmpty() && IsValidAcc(pAcc->m_strAccntNum))
 			m_arrGroupAcc.Add(pAcc);
+		else
+			ALOG("skip acc=[%s] why=[IsValidAcc false]", (LPCTSTR)AccMaskLog(pAcc->m_strAccntNum));
 	}
+	ALOG("group=[%s] total=%d kept=%d", (LPCTSTR)pGroup->m_strGrName, nCount, (int)m_arrGroupAcc.GetSize());
 }
 
 //2013.05.28 KSJ 계좌명 정렬
@@ -2272,6 +2398,7 @@ void CAccountCtrl::LoadGroupAccName()
 
 BOOL CAccountCtrl::IsValidAcc(CString strAccount, BOOL bOrderCheck, BOOL bAgent)
 {
+	AXLOG_SCOPE(m_log);  //IsValidAcc S
 	if (!m_bOrderEnable && bOrderCheck)
 		return FALSE;
 
@@ -2311,7 +2438,11 @@ BOOL CAccountCtrl::IsValidAcc(CString strAccount, BOOL bOrderCheck, BOOL bAgent)
 	
 	//2013.03.12 KSJ Agent를 추가하기 위해서 연결한 것이라면
 	if (!bValid && !bAgent)
+	{
+		ALOG("false acc=[%s] type=[%s] why=[type not in %s or wrap mismatch]",
+			(LPCTSTR)AccMaskLog(strAccount), (LPCTSTR)strType, (LPCTSTR)m_Param.name);
 		return bValid;
+	}
 
 	bValid = TRUE;
 
@@ -2324,7 +2455,10 @@ BOOL CAccountCtrl::IsValidAcc(CString strAccount, BOOL bOrderCheck, BOOL bAgent)
 		{
 			pAcc = m_arrDelectAcc.GetAt(ii);
 			if (strAccount == pAcc->m_strAccntNum)
+			{
+				ALOG("false acc=[%s] why=[user deleted]", (LPCTSTR)AccMaskLog(strAccount));
 				return FALSE;
+			}
 		}
 	}
 	
@@ -2369,6 +2503,8 @@ BOOL CAccountCtrl::IsValidAcc(CString strAccount, BOOL bOrderCheck, BOOL bAgent)
 	if (bValid && bList)
 		return TRUE;
 
+	ALOG("false acc=[%s] why=[not in all list] staff=%d editMode=%d",
+		(LPCTSTR)AccMaskLog(strAccount), m_staff, m_bEditMode);
 	return FALSE;
 }
 
@@ -2715,8 +2851,10 @@ LRESULT CAccountCtrl::OnMessage(WPARAM wParam, LPARAM lParam)
 
 		case TRKEY_GROUP:
 			{
+				AXLOG_TAG(m_log, 'R');
 				const	struct _gmod* gmod = (_gmod*)exth->data;
 
+				ALOG("<< PIDOSETa okgb=[%c] size=%d", gmod->okgb, exth->size);
 				if (gmod->okgb == _T('Y'))
 					ParseGroupList(exth->data);
 			}
@@ -3429,6 +3567,7 @@ bool CAccountCtrl::IsChosung(WORD wHangul, WORD &wStart, WORD &wEnd)
 
 void CAccountCtrl::ParseGroupList(char* pBuf)
 {
+	AXLOG_SCOPE(m_log);  //ParseGroupList S
 	const	struct _gmod* gmod = (_gmod*)pBuf;
 	
 	if (gmod->okgb != _T('Y'))
@@ -3436,6 +3575,7 @@ void CAccountCtrl::ParseGroupList(char* pBuf)
 	
 	bool	bFind_GID_CLIENT = false;
 	int	nGrec = atoi(CString(gmod->grec, sizeof(gmod->grec)));
+	ALOG("in grec=%d staff=%d wrap=%d", nGrec, m_staff, m_bWrap);
 
 	if (nGrec == 0)
 		return;
@@ -3459,6 +3599,10 @@ void CAccountCtrl::ParseGroupList(char* pBuf)
 		pGp->m_strGrName = CString(group->gnam, sizeof(group->gnam));
 		pGp->m_strAccntCnt = CString(group->nrec, sizeof(group->nrec));
 		nAccCount = atoi(pGp->m_strAccntCnt);
+
+		ALOG("group #%d GROUP ID=[%s] name=[%s] nrec=%d", ii, (LPCTSTR)pGp->m_strGroupID,
+			(LPCTSTR)CString(pGp->m_strGrName).Trim(), nAccCount);
+
 		if (pGp->m_strGroupID == GID_CLIENT)
 		{
 			bFind_GID_CLIENT = true;
@@ -3476,6 +3620,7 @@ void CAccountCtrl::ParseGroupList(char* pBuf)
 			{
 				if ((m_bWrap && !pAcc->m_bWrap) || (!m_bWrap && pAcc->m_bWrap))
 				{
+					ALOG("skip acc=[%s] why=[staff wrap mismatch]", (LPCTSTR)AccMaskLog(strAccountNum));
 					pBuf += L_accn;
 					continue;
 				}
@@ -3501,15 +3646,20 @@ void CAccountCtrl::ParseGroupList(char* pBuf)
 			acSave->TrimData();
 
 			pGp->m_arrAccount.Add(acSave);
+			ALOG("  add acc=[%s]", (LPCTSTR)AccMaskLog(acSave->m_strAccntNum));
 			pBuf += L_accn;
 		}
-
 		pGp->TrimData();
 		m_arrGroupList.Add(pGp);
+		ALOG("group #%d kept=%d", ii, (int)pGp->m_arrAccount.GetSize());
 	}
+	ALOG("out groupList=%d findClient=%d staff=%d -> %s", (int)m_arrGroupList.GetSize(),
+		bFind_GID_CLIENT, m_staff, (bFind_GID_CLIENT && !m_staff) ? "_SetGroup(GID_CLIENT)" : "no auto select");
 	if (bFind_GID_CLIENT && (!m_staff))
-	{		
+	{
 		_SetGroup(GID_CLIENT);
+		ALOG("selectGroup=%d (index+1) -> [%s]", m_nSelectGroup,
+			m_nSelectGroup > 0 ? (LPCTSTR)m_arrGroupList.GetAt(m_nSelectGroup - 1)->m_strGrName : "none");
 	}	
 }
 
@@ -3549,6 +3699,8 @@ void CAccountCtrl::OnTimer(UINT nIDEvent)
 	if (nIDEvent == TT_INIT)
 	{
 		KillTimer(TT_INIT);
+		AXLOG_TAG(m_log, 'T');
+		ALOG("timer=[TT_INIT] fired cnt=%d orderEnable=%d", m_nTimerCnt, m_bOrderEnable);
 		m_bInit = TRUE;
 		
 		//2013.01.16 KSJ TT_INIT 타이머 실행 횟수를 최대 2번으로 제한한다.
@@ -4210,6 +4362,8 @@ void CAccountCtrl::SetAccountType()
 
 void CAccountCtrl::OnDestroy() 
 {
+	AXLOG_SCOPE(m_log);
+	AXLOG_BEGIN(m_log);
 	CString strUserPath;
 	CString strSaveData, strAccInfo;
 	CString strKey = m_Param.name;
@@ -4218,6 +4372,7 @@ void CAccountCtrl::OnDestroy()
 	strKey.Trim();
 	strUserPath.Format("%s\\user\\%s\\%s.ini", m_strRoot, Variant(nameCC), Variant(nameCC));
 	const	int	nCount = m_arrHistoryAcc.GetSize();
+	ALOG("destroy history=%d", nCount);
 
 	if (nCount == 0)
 	{
@@ -4255,8 +4410,10 @@ void CAccountCtrl::OnDestroy()
 	//WritePrivateProfileString(_T("AccountHistory"), (LPCTSTR)strKey, (LPCTSTR)strSaveData, (LPCTSTR)strUserPath);
 	//enc
 	WriteAccountHistory(strUserPath, strKey, strSaveData);
+	ALOG("write#1 key=[%s] len=%d", (LPCTSTR)strKey, strSaveData.GetLength());
 	//enc
 	PushDeleteAccHistory();
+	ALOG("PushDeleteAccHistory -> SaveHistory");
 
 	m_bDestroy = TRUE;	//2012.02.08 KSJ
 	SaveHistory();
@@ -4288,8 +4445,12 @@ void CAccountCtrl::OnDestroy()
 
 void CAccountCtrl::SaveHistory()
 {
+	AXLOG_SCOPE(m_log);
 	if (m_strDept == m_sAccnDept)
+	{
+		ALOG("SKIP why=[dept==accnDept %s]", (LPCTSTR)m_sAccnDept);
 		return;
+	}
 
 	CString strSaveData;
 	CString strAccInfo;
@@ -4312,6 +4473,7 @@ void CAccountCtrl::SaveHistory()
 	}
 
 	const	int	nCount = m_arrHistoryAcc.GetSize();
+	ALOG("in sort=%d history=%d destroy=%d", m_nSort, nCount, m_bDestroy);
 	if (nCount == 0)
 	{
 		if (m_pEdit)
@@ -4359,6 +4521,7 @@ void CAccountCtrl::SaveHistory()
 	//WritePrivateProfileString(_T("AccountHistory"), (LPCTSTR)strKey, (LPCTSTR)strSaveData, (LPCTSTR)strUserPath);
 	//enc
 	WriteAccountHistory(strUserPath, strKey, strSaveData);
+	ALOG("write key=[%s] len=%d", (LPCTSTR)strKey, strSaveData.GetLength());
 	//enc
 	SortHistory();
 }
@@ -4398,15 +4561,21 @@ void CAccountCtrl::InitAllowDept()
 //초기화시 유효계좌 체크   2008.07.22 추가분
 BOOL CAccountCtrl::IsFirstValidAcc(CString strAccount, BOOL bOrderCheck)
 {
-
+	AXLOG_SCOPE(m_log);  //IsFirstValidAcc S
 	if (!m_bOrderEnable && bOrderCheck)
+	{
+		ALOG("false acc=[%s] why=[order disabled]", (LPCTSTR)AccMaskLog(strAccount));
 		return FALSE;
+	}
 
 	strAccount.Remove(_T('-'));
 	strAccount.Trim();
 
 	if (strAccount.IsEmpty() || strAccount.GetLength() != 11)
+	{
+		ALOG("false acc=[%s] why=[length %d]", (LPCTSTR)AccMaskLog(strAccount), strAccount.GetLength());
 		return FALSE;
+	}
 
 	BOOL bValid = FALSE;
 	CString strType = strAccount.Mid(3, 2);
@@ -4422,6 +4591,9 @@ BOOL CAccountCtrl::IsFirstValidAcc(CString strAccount, BOOL bOrderCheck)
 			break;
 		}
 	}
+
+	if (!bValid)
+		ALOG("false acc=[%s] type=[%s] why=[type not in %s]", (LPCTSTR)AccMaskLog(strAccount), (LPCTSTR)strType, (LPCTSTR)m_Param.name);
 
 	return bValid;
 
@@ -4718,13 +4890,20 @@ LRESULT CAccountCtrl::WindowProc(UINT message, WPARAM wParam, LPARAM lParam)
 
 BOOL CAccountCtrl::IsValidAccComplete(CString strAccount, CString dept, BOOL bOrderCheck)
 {
+	AXLOG_SCOPE(m_log);  //IsValidAccComplete S
 	if (!m_bOrderEnable && bOrderCheck)
+	{
+		ALOG("false acc=[%s] why=[order disabled]", (LPCTSTR)AccMaskLog(strAccount));
 		return FALSE;
+	}
 
 	strAccount.Remove(_T('-'));
 	strAccount.Trim();	
 	if (strAccount.IsEmpty() || strAccount.GetLength() != 11)
+	{
+		ALOG("false acc=[%s] why=[length %d]", (LPCTSTR)AccMaskLog(strAccount), strAccount.GetLength());
 		return FALSE;
+	}
 	
 	BOOL	bValid = FALSE;
 	CString strType = strAccount.Mid(3, 2);
@@ -4741,7 +4920,11 @@ BOOL CAccountCtrl::IsValidAccComplete(CString strAccount, CString dept, BOOL bOr
 	}
 	
 	if (!bValid)
+	{
+		ALOG("false acc=[%s] type=[%s] why=[type not in %s]", (LPCTSTR)AccMaskLog(strAccount),
+			(LPCTSTR)strType, (LPCTSTR)m_Param.name);
 		return bValid;
+	}
 	
 	BOOL	bList = FALSE;
 	std::shared_ptr<CAccount> pAcc = nullptr;
@@ -4757,6 +4940,8 @@ BOOL CAccountCtrl::IsValidAccComplete(CString strAccount, CString dept, BOOL bOr
 		}
 	}
 
+	ALOG("acc=[%s] inAllAcc=%d", (LPCTSTR)AccMaskLog(strAccount), bList);
+
 	// 전계좌 조회 부서 혹은 지점 체크
 	CString strDept;
 	if (m_bEditMode) //직원이라면 지점번호받아옴
@@ -4768,6 +4953,7 @@ BOOL CAccountCtrl::IsValidAccComplete(CString strAccount, CString dept, BOOL bOr
 	{
 		if (strAccount.GetLength() >= 3 && strDept.GetLength() >= 3)
 		bList = TRUE;
+		ALOG("myDept=[%s] allow-all dept -> list=%d", (LPCTSTR)strDept, bList);
 	}
 	else if (m_bEditMode && m_bOrderEnable && !bList)	// 직원이면서 관리 계좌가 아닌 경우
 	{
@@ -4777,14 +4963,17 @@ BOOL CAccountCtrl::IsValidAccComplete(CString strAccount, CString dept, BOOL bOr
  		{
  			//if (strAccount.Left(3) == strDept.Left(3))
  				bList = TRUE;
+				
  		}
+		ALOG("staff + not managed acc -> list=%d (dept compare disabled)", bList);
 	}
 
 	//TRACE(strDept+" <==> "+dept);
-	if ((bValid && bList) || (strDept == dept))
-		return TRUE;
-
-	return FALSE;
+	const BOOL bRet = (bValid && bList) || (strDept == dept);
+	ALOG("%s acc=[%s] valid=%d list=%d myDept=[%s] accDept=[%s] editMode=%d",
+		bRet ? "true" : "false", (LPCTSTR)AccMaskLog(strAccount), bValid, bList,
+		(LPCTSTR)strDept, (LPCTSTR)dept, m_bEditMode);
+	return bRet;
 }
 
 BOOL CAccountCtrl::IsNumber(CString str)

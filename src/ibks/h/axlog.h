@@ -25,9 +25,10 @@
 // #define DF_LOG_AXISFORM
 #define DF_LOG_WEB
 #define DF_LOG_MARKET
+#define DF_LOG_ACCOUNT
 
 // New categories go at the end only (catNames[] below index by this enum).
-enum axLogCat { LOG_INIT, LOG_EVENT, LOG_DATA, LOG_RTM, LOG_SCRIPT, LOG_AXISFORM, LOG_FILEPATCH, LOG_LOGIN, LOG_SOCK_SEND, LOG_SOCK_RECEIVE, LOG_CERTIFY, LOG_WEB, LOG_MARKET };
+enum axLogCat { LOG_INIT, LOG_EVENT, LOG_DATA, LOG_RTM, LOG_SCRIPT, LOG_AXISFORM, LOG_FILEPATCH, LOG_LOGIN, LOG_SOCK_SEND, LOG_SOCK_RECEIVE, LOG_CERTIFY, LOG_WEB, LOG_MARKET, LOG_ACCOUNT };
 
 inline bool axLogOn(axLogCat cat)
 {
@@ -72,6 +73,9 @@ inline bool axLogOn(axLogCat cat)
 #ifdef DF_LOG_MARKET
 	case LOG_MARKET:  return true;
 #endif
+#ifdef DF_LOG_ACCOUNT
+	case LOG_ACCOUNT: return true;
+#endif
 	default: return false;
 	}
 }
@@ -83,7 +87,7 @@ inline void axlogImpl(axLogCat cat, const char* func, int line, LPCTSTR fmt, ...
 	// Category names padded to the width of the longest one (SOCK_RECEIVE=12) so
 	// "[TAG][xxx]" is always the same length regardless of category.
 	static const char* catNames[] = {
-		"INIT", "EVENT", "DATA", "RTM", "SCRIPT", "AXISFORM", "FILEPATCH", "LOGIN", "SOCK_SEND", "SOCK_RECEIVE", "CERTIFY", "WEB", "MARKET"
+		"INIT", "EVENT", "DATA", "RTM", "SCRIPT", "AXISFORM", "FILEPATCH", "LOGIN", "SOCK_SEND", "SOCK_RECEIVE", "CERTIFY", "WEB", "MARKET", "ACCOUNT"
 	};
 
 	va_list args;
@@ -224,7 +228,17 @@ inline void axlogcImpl(axLogCtx& ctx, axLogCat cat, const char* func, int line, 
 		owner.Format("[%s@%d]", (LPCTSTR)ctx.owner, ctx.inst);
 
 	CString out;
-	out.Format("[%s]%s[%s%s:%d]<%s> %s\n", AXLOG_MODULE_TAG, (LPCTSTR)owner, (LPCTSTR)indent, func, line, (LPCTSTR)ctx.Id(), (LPCTSTR)msg);
+	// Pad [<indent>Func:line] to at least 40, then to the next multiple of 10,
+	// so <#seq> lines up in columns.
+	CString where;
+	where.Format("[%s%s:%d]", (LPCTSTR)indent, func, line);
+	int padTo = (where.GetLength() + 9) / 10 * 10;
+	if (padTo < 40)
+		padTo = 40;
+	// Pad <#seq.step> to 12 so the message also starts in one column (~5 spaces after '>').
+	CString id;
+	id.Format("<%s>", (LPCTSTR)ctx.Id());
+	out.Format("[%s]%s%-*s%-12s%s\n", AXLOG_MODULE_TAG, (LPCTSTR)owner, padTo, (LPCTSTR)where, (LPCTSTR)id, (LPCTSTR)msg);
 	OutputDebugString(out);
 }
 
@@ -381,7 +395,7 @@ inline void axlogShowImpl(axLogCat cat, const char* func, int line, LPCTSTR fmt,
 	if (!axLogOn(cat)) return;
 
 	static const char* catNames[] = {
-		"INIT", "EVENT", "DATA", "RTM", "SCRIPT", "AXISFORM", "FILEPATCH", "LOGIN", "SOCK_SEND", "SOCK_RECEIVE", "CERTIFY", "WEB", "MARKET"
+		"INIT", "EVENT", "DATA", "RTM", "SCRIPT", "AXISFORM", "FILEPATCH", "LOGIN", "SOCK_SEND", "SOCK_RECEIVE", "CERTIFY", "WEB", "MARKET", "ACCOUNT"
 	};
 
 	va_list args;

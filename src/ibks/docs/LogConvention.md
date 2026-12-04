@@ -57,6 +57,7 @@ updated: 2026-11-26
 |---|---|---|---|
 | `LOG_WEB` | ON | 2026-11-26 | CX_WEBEDGE (웹 컨트롤) |
 | `LOG_MARKET` | ON | 2026-11-27 | CX_MarketPicker (거래소 KRX/NXT/통합 선택 컨트롤) |
+| `LOG_ACCOUNT` | ON | 2026-11-30 | CX_Account (계좌 콤보 컨트롤) |
 
 나머지 카테고리는 [[DebugLogGuide.md]] 1절을 본다.
 
@@ -74,6 +75,7 @@ updated: 2026-11-26
 | `[주인@번호]` (선택) | `m_log.owner`가 있을 때만 찍힘. **여러 화면에 동시에 뜨는 컨트롤**이 어느 인스턴스인지 표시 (예: `[IB100800:mk1@3]` = 화면번호:컨트롤이름@인스턴스번호). `@번호`는 `axLogCtx`가 만들어질 때 모듈 안에서 1, 2, 3… 자동 부여 — 이름이 같은 인스턴스(종합화면의 이름 없는 피커 여러 개)도 구분됨. 화면에 하나뿐인 모듈은 owner를 비워 둠(번호도 안 찍힘) |
 | 들여쓰기 (함수 앞) | 호출 깊이 1단계마다 공백 2칸 (5절) |
 | `함수:줄` | `__FUNCTION__:__LINE__`. 매크로라서 **호출한 자리** 값이 찍힌다 |
+| 칸 맞춤 | `[들여쓰기 함수:줄]` 블록 뒤를 공백으로 채워 **최소 40칸, 넘으면 10자 단위**로 맞춘다 → `<#seq>`가 같은 열에 선다 (대개 40칸, 길면 50칸). 2026-12-01 (처음엔 10단위만 → 30자 이하 짧은 함수가 30칸으로 어긋나 최소 40 추가). `<#seq.step>`도 12칸으로 채워 메시지 시작 열을 맞춘다 (`>` 뒤 공백 약 5칸) |
 | `<#seq.step>` | 4절 |
 | 메시지 | `키=[값]` 형식. 값은 대괄호로 감싸서 빈 값과 공백이 보이게 한다 |
 
@@ -197,6 +199,7 @@ updated: 2026-11-26
 |---|---|---|
 | CX_WEBEDGE (`EdgeWnd.cpp`) | `ELOG` → `axlogc(m_log, LOG_WEB, ...)`, `AXLOG_SCOPE` 23개 함수, T(OnTimer)·R(OnMessage DLL_OUBx), E는 `ELOG_EV` 유지 | 2026-11-26 적용·빌드 OK, IB2023Y0 실측 확인(T·E·깊이·WAIT), 11-27 IB980002 확인(R 경로·`#1.E1`·frame E 연속) |
 | CX_MarketPicker (`MainWnd.cpp`) | `MLOG` → `axlogc(m_log, LOG_MARKET, ...)`, owner=`화면[:컨트롤]`, `SetsCode`/`SetsMarket`/`OnLButtonDown` 입구 + `in`/`out` 쌍 | 2026-11-27 적용(사용자 수정)·빌드 OK, 종합화면 IB2000XX 실측 확인(`@n` 구분·재진입 복원·`(unchanged)`) |
+| CX_Account(운영) (`AccountCtrl.cpp`) | `ALOG` → `axlogc(m_log, LOG_ACCOUNT, ...)`, 모듈 태그 `cxAccount`, owner=`화면:컨트롤`, 계좌번호 `AccMaskLog` 마스킹. BEGIN = Initialize/ShowAccountList/ShowGroupList/OnDestroy/DeleteAcc, T(TT_INIT)·R(PIDOSETa) | 2026-11-30 적용(사용자 수정). 열기~그룹~드롭다운 경로 실측 OK(IB101100 AN1A, 직원/고객 차이·ESC 버그 발견). 히스토리/닫기/삭제/대리인 로그는 빌드·실측 대기. 정리: [CX_Account_AccountCombo.md](CX_Account_AccountCombo.md) |
 | Wizard / axisvbs / axSock / AXIS 등 | 기존 `axlog()` | 변경 없음 |
 
 **실측 활용 사례 (2026-11-27, CX_MarketPicker + Wizard `[TR-RTT]`, 종합화면 IB2000XX)**
@@ -208,6 +211,7 @@ updated: 2026-11-26
 
 | 날짜 | 내용 | 상태 |
 |---|---|---|
+| 2026-12-01 | `[함수:줄]` 블록 10자 단위 칸 맞춤 (`<#seq>` 열 정렬, axlog.h `axlogcImpl`) | axlog.h 적용 (최소 40칸 + `<#..>` 12칸), CX_Account DebugView 확인 OK. 비례폭 글꼴이면 약간 어긋남 → DebugView 글꼴을 Consolas 등 고정폭으로 |
 | 2026-11-26 | 외부 콜백 줄 `\t\t` 들여쓰기 | 11-27 `>>` 표시로 대체 |
 | 2026-11-27 | 들여쓰기 = 깊이, `>>` = 외부 콜백으로 통일. Frame 이벤트·Edge READY도 `ELOG_EV`로 번호 연결, IE 콜백 4줄 `>> IE …` | 적용 (사용자 수정), IB2023Y0 로그 확인 OK |
 | 2026-11-26 | `<#seq.step>` 요청 번호 | 적용 |

@@ -43,6 +43,27 @@ Sub refresh()
 	CONTROL0.Navigate2 "http://www.ibks.com/customer/ranking/index.jsp?popup=Y&hts=Y",False
 End Sub
 
+Dim SkipList
+SkipList = Array("8809")
+
+Function SetCheck(data)
+	Dim i
+	SetCheck = "0"
+	For i = LBound(SkipList) To UBound(SkipList)
+		If Trim(data) = SkipList(i) Then
+			SetCheck = "1"
+			Exit Function
+		End If
+	Next
+End Function
+
+_AW_ONTIMERX_AW_
+Select Case id
+	Case 3
+		SCREEN.CloseWindow
+End Select
+
+_AW_ONENDSUB_AW_
 _AW_SCRIPT_AW_(BROWSER0)
 _AW_ONDBLCLK_AW_
 If SCREEN.CreateObject("Info") Then
@@ -50,8 +71,8 @@ If SCREEN.CreateObject("Info") Then
 	url = Trim(INFO.PopData("", "WEBINFO.INI", Trim(edmap.Data), "EDGE_URL"))
 End If
 
-SYSTEM.Trace "[IB980000][EDGE] OnStart  bEdge = " & bEdge & " url = " & url
-SYSTEM.Trace "[IB980000][EDGE] OnStart  edmap.Data = " & Trim(edmap.Data)
+SYSTEM.Trace "[IB980002][EDGE] OnStart  bEdge = " & bEdge & " url = " & url
+SYSTEM.Trace "[IB980002][EDGE] OnStart  edmap.Data = " & Trim(edmap.Data)
 
 If SCREEN.CreateObject("Info") Then
 	width = Trim(INFO.PopData("", "WEBINFO.INI", edmap.Data, "width"))
@@ -59,11 +80,19 @@ If SCREEN.CreateObject("Info") Then
 	SCREEN.SetSize width, height
 End If
 
-If  Len(Trim(url)) = 0 Then
-	BROWSER0.Navigate2 1, edmap.Data
+Dim chk
+chk = SetCheck(Trim(edmap.Data))
+
+If chk = "1" Then
+	BROWSER0.Navigate2 3, url
+	SCREEN.SetTimerX 3,3, False
+	Exit Sub
 Else
-	edurl.Data = url
-	BROWSER0.Navigate(edurl.Data)
+	BROWSER0.Navigate2 1, edmap.Data
+End If
+
+If Trim(title) <> "" Then
+	SCREEN.SetTimer 1, False
 End If
 _AW_ONENDSUB_AW_
 _AW_ENDSCRIPT_AW_

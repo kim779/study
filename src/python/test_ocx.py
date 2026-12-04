@@ -110,6 +110,7 @@ TK_TR5010A = 167  # 환전 중계은행조회 (TR5006 전에 필수)
 TK_TR5007 = 168  # 환전 기업은행 환율조회 (SDPKT183)
 TK_TR5004 = 169  # 환전 국민은행 환율조회 (SDPKT169)
 TK_TR5011 = 171  # 해외주식 가정산조회 (COSCQ002, 개발자 추가 dispid 85)
+TK_ACCCHECK = 504  # 로그인 계좌검증 결과 (OCX가 계좌별로 OnRecvData 전송, 예약 key)
 
 # TR1002(NXT/통합 시세조회) 요청 시 1777(장운영구분) 뒤에 붙이는 요청 필드번호 목록
 # 순서 = 응답에서 값이 오는 순서와 동일하다고 가정 (실측 후 확정 필요)
@@ -1827,7 +1828,11 @@ class TestWindow(QMainWindow):
             addr = dptr & 0xFFFFFFFF
             raw = ctypes.string_at(addr, size)
             def s(b): return b.decode('cp949', errors='ignore').strip()
-            if key == TK_TR1001:
+            if key == TK_ACCCHECK:
+                # svcd[8] + acno[11](masked, e.g. 001****6701) + result[1] ('Y' kept / 'N' removed)
+                svcd, acno, rslt = s(raw[0:8]), s(raw[8:19]), s(raw[19:20])
+                self._log(f"  [계좌검증] {svcd} {acno} {'통과' if rslt == 'Y' else '제외'}")
+            elif key == TK_TR1001:
                 mod = tr1001_mod.from_buffer_copy(raw)
                 self.lbl_curr.setText(s(mod.curr))
                 self.lbl_diff.setText(s(mod.diff))

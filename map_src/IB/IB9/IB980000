@@ -48,20 +48,38 @@ WebCtrl.UserID = LOGIN.User
 If SCREEN.CreateObject("Info") Then
 	bEdge = Trim(INFO.PopData("", "WEBINFO.INI", data, "EDGE"))
 	url = Trim(INFO.PopData("", "WEBINFO.INI", data, "EDGE_URL"))
+	fail = Trim(INFO.PopData("", "WEBINFO.INI", "EDGE", "EDGE"))
 End If
 
 SYSTEM.Trace "[IB980000[EDGE] OnSelect data = " & data & "  bEdge = " & bEdge & " url = " & url
 
-If bEdge = "1" Then
+If fail = "0" Then
+	WebCtrl.ItemCode = SYSTEM.GetHistory(True, "1301")
+	WebCtrl.Navigate
+	SCREEN.SetSize WebCtrl.Width-4, WebCtrl.Height-4
+	SCREEN.SetTimerX 5,5, False
+	SCREEN.SetCaption WebCtrl.GetCaption
+	Exit Sub
+End If
+
+If Trim(WebCtrl.CheckHome) = "0" Then
+	SCREEN.CreateWindow 1, "IB980005 /p5 /d", dmsg
+	SCREEN.CloseWindow
+	Exit Sub
+End If
+
+If Trim(WebCtrl.CheckEdge) = "0" Then
+	SCREEN.CreateWindow 1, "IB980003 /p5 /d", dmsg
+	SCREEN.CloseWindow
+	Exit Sub
+Else
 	dmsg = "edmap" & vbTab & data
 	SCREEN.SetTimerX 4,5, False
 	Exit Sub
 End If
 
 WebCtrl.ItemCode = SYSTEM.GetHistory(True, "1301")
-
 WebCtrl.Navigate
-
 SCREEN.SetSize WebCtrl.Width-4, WebCtrl.Height-4
 SCREEN.SetTimerX 5,5, False
 SCREEN.SetCaption WebCtrl.GetCaption

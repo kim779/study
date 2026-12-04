@@ -112,6 +112,10 @@ public:
 
 /////////////////////////////////////////////////////////////////////////////
 // CAccountCtrl window
+#ifndef AXLOG_MODULE_TAG
+#define AXLOG_MODULE_TAG "cxAccount"
+#endif
+#include "../../ibks/h/axlog.h"
 
 class CAccountCtrl : public CWnd
 {
@@ -420,6 +424,8 @@ protected:
 	void FileLog(CString strhome, LPCSTR log, ...);
 	CString m_sbAgn{}, m_sInvst{}, m_sInfogubn{}, m_sInvsCnvs{}, m_sWeakInv{}, m_sCusGrdNm{}, m_sDueDt{};
 	CString m_slog{};
+	axLogCtx m_log;			// correlation log state, owner = mapName:ctrlName
+	void	SetLogOwner();	// m_log.owner = mapName[:ctrlName]
 	void ShowAcntCheckResult();
 	bool SACAQ0239Ret_Check();
 	void EnableCtrl(SHORT bEnable);

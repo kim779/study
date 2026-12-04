@@ -464,6 +464,7 @@ void CEdgeWnd::Navigate(BSTR sUrl)
 	AXLOG_SCOPE(m_log);
 	KillTimer(TM_IB2023);
 	m_strurl.Format("%s", sUrl);
+	m_strurl.Trim();
 
 	AXLOG_BEGIN(m_log);
 	ELOG("url=[%s] webView=%d IE=%d", (LPCTSTR)LogUrl(m_strurl), m_webView != nullptr, m_bUseIE);
@@ -1140,9 +1141,6 @@ HRESULT CEdgeWnd::OnCreateCoreWebView2ControllerCompleted(HRESULT result, ICoreW
 		Output_DebugString(slog);
 		if (result != E_ABORT && GetSafeHwnd())	// E_ABORT = window closing, not a real failure
 			PostMessage(WM_EDGE_FAILED, 3, result);
-
-		//ShellExecute(NULL, _T("open"), m_strurl, NULL, NULL, SW_SHOW);
-		//m_pParent->GetParent()->PostMessage(WM_CLOSE);
 	}
 
 
@@ -1254,39 +1252,18 @@ LRESULT CEdgeWnd::OnMessage(WPARAM wParam, LPARAM lParam)
 		m_url.Remove(0);
 ELOG("PMHOWURL resp type=[%s] url=[%s]", (LPCTSTR)m_type, (LPCTSTR)LogUrl(m_url));
 
-		// ---- 로컬 설정 파일에 따른 강제 BROWSER 모드 ----
-		CString filename;
-		filename.Format("%s\\%s\\%s", m_sRoot, "exe", "ignoreWMAP");
-		const BOOL bIgnoreWMAP = (GetFileAttributes(filename) != INVALID_FILE_ATTRIBUTES);
-		if (bIgnoreWMAP)
-		{
-			if (m_type.CompareNoCase("BROWSER") != 0)
-			{
-				m_type = "BROWSER";
-				m_url = GetURL();
-			}
-		}
+		m_bCertLogin = FALSE;		// reset per response (GetAuthParam sets it again)
+		m_sCert.Empty();
 
-		const char* iniName = "ONLYBROWSER.INI";
-		CString path;
-		path.Format("%s\\tab\\%s", m_sRoot, iniName);
-		int nMode = ProfileInt("MODE", "BrowserMode", 0, path).value;
-ELOG("ignoreWMAP=%d BrowserMode=%d", bIgnoreWMAP, nMode);
-
-		if (m_type != "BROWSER" && nMode == 1)      // 원본과 동일(대소문자 구분)
+		// Always BROWSER style. BrowserMode / ignoreWMAP are no longer read
+		// (same result as BrowserMode=1, and works even if ONLYBROWSER.INI is missing).
+		// MAP etc: relative path -> LoadService + auth (GetURL). BROWSER: url as is.
+		if (m_type.CompareNoCase("BROWSER") != 0)
 		{
+			ELOG("type=[%s] -> BROWSER (LoadService)", (LPCTSTR)m_type);
 			m_type = "BROWSER";
 			m_url = GetURL();
 		}
-
-
-		if (m_type.CompareNoCase("BROWSER") != 0)
-		{
-			ELOG("type=[%s] not BROWSER -> stop", (LPCTSTR)m_type);
-			//AfxMessageBox("확인필요!!");
-			break;
-		}
-
 		// ---- 최종 URL 조립 ----
 		m_finalurl = MakeFinalUrl(m_url);
 ELOG("final=[%s] certLogin=%d", (LPCTSTR)LogUrl(m_finalurl), m_bCertLogin);
