@@ -180,7 +180,7 @@ puserTH->stat = iStat | US_ENC;
 | 2 | APPL/IB0000x2 - DDE엑셀시세연동 | ☐ |
 | 3 | APPL/IB100300 - 주식클릭주문(운영) | ☐ |
 | 4 | APPL/IB110600 - 주식실시간매매현황 | ☐ |
-| 5 | APPL/IB202200[멀티쓰레딩] | 진행중 (12-11) |
+| 5 | APPL/IB202200[멀티쓰레딩] | 🔧 (12-11 수정, 테스트 전) |
 | 6 | APPL/IB300200 - 선물옵션클릭주문(운영) | ☐ |
 | 7 | APPL/IB300600(운영) | ☐ |
 | 8 | APPL/IB300700 - 선물옵션복수계좌클릭주문(운영) | ☐ |
@@ -269,7 +269,7 @@ puserTH->stat = iStat | US_ENC;
 | P1 | ☐ | APPL/IB110600 - 주식실시간매매현황 | 1 |  | piboPBxQ[N] |  | (래퍼 인자/직접 SendTR — 소스 확인) |
 | P1 | ☐ | APPL/IB191000 | 15 |  | PIBOFJGO[?], piboPBxQ/pibopbxq[?], PIBOTUXQ[?] | PIBO2022[?], pibo2101[N?], PIBO2805[?], PIBOSJGO[?], pidomyst[N?], PIDOSETA[?], pidouini[?], pihomyst[?], pihorsdt[?], piioaccn[?], PIIOSETA[?], pooppoop[?] | MainWnd.cpp:778 `uTH->stat = US_PASS`; RTSWnd.cpp:247 `userth->stat = 0` |
 | P1 | ☐ | APPL/IB200300 - 손익평가 | 3 |  | PIBOFJGO[N] | PIBOSJGO[N], POOP0090[N] | (래퍼 인자/직접 SendTR — 소스 확인) |
-| P1 | ☐ | APPL/IB202200[멀티쓰레딩] | 14 |  | PIBOFJGO[N], piboPBxQ[N], PIBOTUXQ[N] | bo221199[N], pibf2101[N], PIBO2022[N], PIBO2805[N], PIBOSJG2[N], pidomemo[N], pidomyst[N], PIDOSETA[N], pihomyst[N], pihorsdt[N], pooppoop[N] | MainWnd.cpp:1275 `uTH->stat = US_PASS` |
+| P1 | 🔧 | APPL/IB202200[멀티쓰레딩] | 14 |  | PIBOFJGO[N], piboPBxQ[N], PIBOTUXQ[N] | bo221199[N], pibf2101[N], PIBO2022[N], PIBO2805[N], PIBOSJG2[N], pidomemo[N], pidomyst[N], PIDOSETA[N], pihomyst[N], pihorsdt[N], pooppoop[N] | MainWnd.cpp:1275 `uTH->stat = US_PASS` |
 | P1 | ☐ | APPL/IB202700[서버최적화] | 14 |  | PIBOFJGO[N], piboPBxQ[N], PIBOTUXQ[N] | bo221199[N], pibf2101[N], PIBO2022[N], PIBO2805[N], PIBOSJG2[N], pidomemo[N], pidomyst[N], PIDOSETA[N], pihomyst[N], pihorsdt[N], pooppoop[N] | MainWnd.cpp:1272 `uTH->stat = US_PASS` |
 | P1 | ☐ | APPL/IB300200 - 선물옵션클릭주문(운영) | 6 | 2 | PIBOPBXQ/piboPBxQ/pibopbxq[?], PIBOTUXQ[?] | PIBO3002[?], PIBOFCAN[?] | (래퍼 인자/직접 SendTR — 소스 확인) |
 | P1 | ☐ | APPL/IB300600(운영) | 7 | 2 | PIBOFJGO[?], PIBOFODR/pibofodr[?] | PIBO3002[?], PIBO3006[?], PIBOFCHG[?] | (래퍼 인자/직접 SendTR — 소스 확인) |
@@ -365,6 +365,7 @@ puserTH->stat = iStat | US_ENC;
 |---|---|---|---|---|---|---|---|
 | 12-11 | APPL/IBXXXX01-운영 | PIBOSJG2 (주식 잔고), PIBOFJGO (선옵 잔고), PIHOFCHG (선옵 미체결) | MapWnd.cpp:700 / 736 / 1053 — `sendTR(…, 0 → US_ENC, …)` | ✅ | PIBOSJG2 ✅ (AxisChaser: 본문 암호화 확인) / PIBOFJGO ☐ / PIHOFCHG ☐ | ☐ | 리뷰 OK, 활성 송신 3곳 전부 적용(프로젝트 완료). POOPPOOP(1981)는 `/* */` 주석 블록 안이라 송신 안 함 — 되살릴 경우 5번째 인자에 `US_OOP`를 넘기는 버그(4번째가 stat) 주의 |
 | 12-11 | APPL/IB190000 - 복수계좌그룹편집 | piboPBxQ (SDLDQ003 그룹/계좌 조회, SDLDT003 저장) | 수정 불필요 — MapWnd.cpp:128/228/1321/1602 모두 `SendTR("piboPBxQ", US_ENC, …)`, 래퍼 AxisExt.cpp:100 `udat->stat = type` | - | ✅ (사용자 확인) | | 원래 암호화. 다른 송신 없음 |
+| 12-11 | APPL/IB202200[멀티쓰레딩] | pooppoop 외 13개 (PIBOSJG2, PIBOFJGO, piboPBxQ, PIBOTUXQ, PIDOSETA, PIBO2805, pihorsdt, pidomyst, pihomyst, pidomemo, PIBO2022, pibf2101, bo221199) | MainWnd.cpp:1277 `CMainWnd::sendTR`(모든 송신이 모이는 곳)에 `if (trCode.CompareNoCase("pooppoop") != 0) uTH->stat \|= US_ENC;` — `US_PASS` 유지 | ☐ | ☐ | ☐ | 리뷰 OK. GridWnd.cpp:8986 빈 TR 송신에도 US_ENC가 붙음(기존 문제, 영향 없음 예상). 같은 구조 IB202700[서버최적화]도 필요 여부 확인 |
 
 ## 10. 서비스별 적용 현황
 
@@ -375,7 +376,7 @@ puserTH->stat = iStat | US_ENC;
 | 프로젝트 | 위치 | 상태 |
 |---|---|---|
 | APPL/IBXXXX01-운영 | MapWnd.cpp:736 | 🔧 |
-| APPL/IB202200[멀티쓰레딩] | treewnd.cpp:4287 (`sendTR` 래퍼가 `US_PASS` 고정, MainWnd.cpp:1275) | ☐ |
+| APPL/IB202200[멀티쓰레딩] | treewnd.cpp:4287 → MainWnd.cpp:1267 `sendTR` | 🔧 |
 | APPL/IB202700[서버최적화] | treewnd.cpp:4323 | ☐ |
 | CONTROL/CX_INTEREST(운영) | MainWnd.cpp:1373 | Y |
 | CONTROL/CX_INTEREST(운영) | treewnd.cpp:3223 | ? |
@@ -388,7 +389,7 @@ puserTH->stat = iStat | US_ENC;
 | APPL/IBXXXX01-운영 | MapWnd.cpp:700 (PIBOSJG2와 같은 함수 `sendRemainTR`) | 🔧 |
 | APPL/IBXXXX00-선옵잔고(운영) | MapWnd.cpp:593 | ☐ |
 | APPL/IBXXXX02 | MapWnd.cpp:520 | ☐ |
-| APPL/IB202200[멀티쓰레딩] | treewnd.cpp:4245 | ☐ |
+| APPL/IB202200[멀티쓰레딩] | treewnd.cpp:4245 → MainWnd.cpp:1267 `sendTR` | 🔧 |
 | APPL/IB202700[서버최적화] | treewnd.cpp:4281 | ☐ |
 | APPL/IB200300 - 손익평가 | JangoDlg.cpp:199 | ☐ |
 | CONTROL/Cx_NotifyEx | controlWnd.cpp:375 | ☐ |
