@@ -31,6 +31,16 @@ updated: 2026-12-11
 
 > 이 절은 집 PC의 Claude Code 세션이 이 문서만 읽고 바로 이어가기 위한 것이다.
 
+**12-11 퇴근 시점 상태 (먼저 읽을 것)**
+
+- **작업 기준표 = [US_ENC_ChangeList.md §9](US_ENC_ChangeList.md#9-확정-대상-목록-사용자-추림-2026-12-11)** (사용자 확정, 18개 프로젝트). 범위는 원장(pibopbxq) 서비스 + 잔고조회(PIBOSJGO/SJG2/FJGO) + IB100300 `pibopswd`. 아래 §6.1(29개)·§8(99개)은 배경 자료.
+- 줄 단위 before/after 코드는 ChangeList §4. §9 표의 "수정할 줄"에 있는 줄만 고친다(§4에 있어도 §9에 없는 줄은 이번 범위 아님).
+- 완료(테스트만 남음): IBXXXX01, IB202200, IB300200. 남은 수정 15개.
+- 진행 방식: **사용자가 직접 소스를 고치고, Claude는 확인(check-my-edit)·문서 갱신만** 해 왔다. 시작할 때 이 방식 그대로인지 한 번 묻는다.
+- 한 프로젝트 끝날 때마다: 리뷰 → 사용자 체이서 확인 → §9 진행 기록 한 줄 + ChangeList §1·§9 상태 갱신 → 커밋·푸시(문서만; 사용자 소스 변경은 커밋하지 않는다).
+- 결정 대기: ChangeList §9.1 (IB885200 `pibopswd`, IB300800 주문 `pibofodr`).
+- `IB300200.vcxproj` 변경(WindowsTargetPlatformVersion)은 자동 변경분이라 커밋하지 말 것.
+
 1. `git pull` 후 이 문서 전체를 읽는다. 함께 볼 것: [TR_ByProject.md](TR_ByProject.md)(프로젝트별 TR·암호화 판정), [US_ENC_Worklist.csv](US_ENC_Worklist.csv)(§8 표의 원본, 엑셀용).
 2. **인코딩 규칙 (필수)**: `.cpp/.h/.rc`는 CP949다. Edit/Write로 직접 고치지 말 것. `iconv -f CP949 -t UTF-8 f > f.utf8.tmp` → tmp 수정 → `iconv -f UTF-8 -t CP949 f.utf8.tmp > f` → tmp 삭제 → `git diff --stat -- f`로 변경 줄 수 확인 (수백 줄이면 즉시 `git checkout -- f`). 저장소 루트 `CLAUDE.md` 참고.
 3. **코드 주석은 영어만** (한글 주석은 빌드 오류 사례 있음).
@@ -176,7 +186,7 @@ puserTH->stat = iStat | US_ENC;
 
 | # | 프로젝트 | 상태 |
 |---|---|---|
-| 1 | APPL/IB0000A3 - 인쇄 | ☐ |
+| 1 | APPL/IB0000A3 - 인쇄 | ☐ (다음 차례) |
 | 2 | APPL/IB0000x2 - DDE엑셀시세연동 | ☐ |
 | 3 | APPL/IB100300 - 주식클릭주문(운영) | ☐ |
 | 4 | APPL/IB110600 - 주식실시간매매현황 | ☐ |

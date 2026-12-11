@@ -48,8 +48,10 @@ updated: 2026-12-11
 
 ### US_ENC 송신 암호화 전면 적용 — 네이티브 소스 ([US_ENC_Rollout.md](US_ENC_Rollout.md))
 
-- [ ] **(12-12~13 주말, 집)** 시작 시 사용자에게 범위(전체 TR vs 민감 TR 우선)·방식(호출부 개별 vs 래퍼 일괄)·P3 포함 여부·직접수정/코드제시 확인 → [US_ENC_Rollout.md §5](US_ENC_Rollout.md#5-시작-전에-정할-것--주의할-것)
-- [ ] P1 27개 (원장·비밀번호 TR 평문) — 첫 대상 IB202200 `sendTR`(MainWnd.cpp:1275 `US_PASS` 고정, PIBOSJG2/PIBOFJGO 비밀번호 평문) → IB100300(`pibopswd`·`pibopbxq`) → IB100600(주문 `stat = 0`)
+- [ ] **(12-12~13 주말, 집)** 기준표 = [US_ENC_ChangeList.md §9](US_ENC_ChangeList.md#9-확정-대상-목록-사용자-추림-2026-12-11) (사용자 확정 18개; 원장 pibopbxq + 잔고 SJGO/SJG2/FJGO + IB100300 pibopswd). 시작 전 [US_ENC_Rollout.md §0](US_ENC_Rollout.md#0-집에서-시작하는-법-claude-세션-인계) 읽기
+- [ ] 남은 수정 15개, 순서대로: IB0000A3 → IB0000x2 → IB100300 → IB110600 → IB300800 → IB310600 → IB315400 → IB885200 → IBXXXX00 → IBXXXX02 → AXIS → CX_INTEREST(US_OOP+US_ENC 1건 먼저 테스트) → Cx_NotifyEx → ibk_chart → IBK_DRFN
+- [ ] 테스트만 남음: IBXXXX01(PIBOFJGO), IB202200(PIBOSJG2 외), IB300200(SONBQ101) — 체이서로 본문 암호화 확인
+- [ ] 결정 대기: IB885200 `pibopswd`(1927), IB300800 주문 `pibofodr`(3616) 포함 여부 → ChangeList §9.1
 - [ ] 정보계 TR(`pooppoop` 등) `US_ENC` 서버 수용 테스트 3~5개 → 결과 보고 P2 65개 일괄
 - [ ] 매 프로젝트 `[SENDENC] req=1 enc=1` 로그 확인 + `tools/tr_usage/run.sh` 재실행 + Rollout §9 기록
 
@@ -270,6 +272,7 @@ updated: 2026-12-11
 - **원장 판정·서비스(svcd)** 추가: pibopbxq=조회공통, 그 외 TH_LEDGER 14개 TR. `ledger.svcd` 서비스 602개(맵 trxH + 스크립트 `LEDGER.Svcd` + 소스 문자열) → [TR_LedgerSvcd.csv](TR_LedgerSvcd.csv), TR_Usage §8
 - 발견: IB202200 `sendTR`이 전부 `US_PASS`(평문) — 직원 비밀번호 실리는 PIBOSJG2/PIBOFJGO도 평문 (CX_INTEREST는 `US_ENC|US_KEY`). IB100300 `pibopswd`, IB100600 주문 `stat = 0` 등
 - **주말 작업 문서화**: [US_ENC_Rollout.md](US_ENC_Rollout.md) (배경·수정 패턴·결정 사항·작업 순서·검증·프로젝트 99개 목록) + [US_ENC_Worklist.csv](US_ENC_Worklist.csv). 생성 스크립트를 `tools/tr_usage/`(run.sh + data/)로 저장소에 보관
+- **US_ENC 적용 시작(사용자 수정·Claude 리뷰)**: IBXXXX01·IB202200·IB300200 완료(PIBOSJG2 체이서 암호화 확인). 29개 프로젝트 수정안 [US_ENC_ChangeList.md](US_ENC_ChangeList.md) 작성, 사용자가 원장 서비스 기준 18개로 확정(§9, IB100300 pibopswd 추가). IB0000A3 서비스는 `tab\WXREPORT_01~07`의 SVCNAME(7개)
 
 ### 다음 할 일
 

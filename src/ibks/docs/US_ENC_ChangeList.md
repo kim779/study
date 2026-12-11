@@ -363,34 +363,39 @@ OpenAPI 제외. `Y` 원래 암호화 · `Y(수정)` 이번에 수정 완료 · *
 
 ## 9. 확정 대상 목록 (사용자 추림, 2026-12-11)
 
-기준: **원장(pibopbxq 계열) 서비스만** 대상. 잔고조회 PIBOSJGO/PIBOSJG2(SONAQ052/SONAQ452), PIBOFJGO(SONBQ021)는 포함.
-비원장 TR(pibopswd, pihocust, pidoseta, bo221199, pidomemo, pidomyst, PIHOFCHG/PIBOFCHG 등)은 이번 범위에서 제외.
-"현재"는 수정 전 기준 값이며, 오늘 수정한 화면(IBXXXX01·IB202200·IB300200)도 N으로 적었다.
+**주말 작업은 이 표가 기준이다.** 범위: 원장(pibopbxq 계열) 서비스 + 잔고조회(PIBOSJGO/PIBOSJG2 = SONAQ052/SONAQ452, PIBOFJGO = SONBQ021) + **IB100300 `pibopswd`**(비밀번호 확인, 사용자 추가).
+제외: 그 밖의 비원장 TR(pihocust, pidoseta, bo221199, pidomemo, pidomyst, PIHOFCHG/PIBOFCHG, pibofodr 등) — §4에 수정안은 남아 있지만 이번 범위 아님.
 
-| 프로젝트 | 서비스(svcd) | 현재 |
-|---|---|---|
-| APPL/IB0000A3 - 인쇄 | SDPAQ911 · SDPBQ005 · SONBQ750 · SDPBQ001 · SONAQ001 · SDPNQ002 · SDPBQ905 | N |
-| APPL/IB0000x2 - DDE엑셀시세연동 | SONAQ052 | N |
-| APPL/IB100300 - 주식클릭주문(운영) | SACMT238 · SONAQ200 · SONAQ222 | N |
-| APPL/IB110600 - 주식실시간매매현황 | SACMT238 | N |
-| APPL/IB202200[멀티쓰레딩] | SONAQ452 · SONBQ021 | N (오늘 수정) |
-| APPL/IB300200 - 선물옵션클릭주문(운영) | SACMT238 · SONBQ101 | N (SONBQ101 오늘 수정) |
-| APPL/IB300800+-+선물옵션스탑로스 | SACMT238 · SONBQ021 | N |
-| APPL/IB310600 - 선물실시간매매현황 | SACMT238 | N |
-| APPL/IB315400 - 상품선물옵션복수계좌설정 | SONBQ743 · SONBQ744 | N |
-| APPL/IB885200 - 주식클릭주문 | SONAQ200 | N |
-| APPL/IBXXXX00-선옵잔고(운영) | SONAQ052 · SONBQ021 | N |
-| APPL/IBXXXX01-운영 | SONAQ452 · SONBQ021 | N (오늘 수정) |
-| APPL/IBXXXX02 | SONAQ052 · SONBQ021 | N |
-| AXIS | SACMQ101 · SAMFQ014 | N |
-| CONTROL/CX_INTEREST(운영) | SONAQ452 · SONBQ021 | N |
-| CONTROL/Cx_NotifyEx | SONBQ021 | N |
-| CONTROL/ibk_chart_dll_20220831 | SONAQ052 · SONBQ021 | N |
-| IBK_DRFN/ProjSrc | SONAQ052 · SONAQ200 · SONBQ021 · SONBQ101 · SONBT001 | N |
+"사용자 표기"는 사용자가 정리한 값(수정 전 기준, 오늘 수정분도 N). "소스 확인"은 12-11 정적 확인 결과. 수정 코드(before/after)는 §4의 같은 프로젝트 절 참고.
 
-확인 메모
-- IBK_DRFN의 SONAQ200 · SONBQ101 · SONBT001은 송신 줄이 주석 처리되어 실제로 나가지 않는다(§8). 실제 수정 지점은 SONAQ052(3747)·SONBQ021(3687) 두 곳.
-- IB100300의 `pibopswd`(TN_CHECKPSWD, MapWnd.cpp:2837)는 비원장이라 빠졌지만 **비밀번호 자체를 보내는 TR**이다. 범위 밖이어도 같은 한 줄 수정이라 포함 여부 재검토 권장.
+| # | 프로젝트 | 서비스(svcd) | 사용자 표기 | 소스 확인 | 수정할 줄 (이번 범위만) |
+|---|---|---|---|---|---|
+| 1 | APPL/IB0000A3 - 인쇄 | SDPAQ911 · SDPBQ005 · SONBQ750 · SDPBQ001 · SONAQ001 · SDPNQ002 · SDPBQ905 | N | N | MainDlg.cpp:87 `US_PASS` → `US_ENC \| US_PASS` (7개 한 번에) |
+| 2 | APPL/IB0000x2 - DDE엑셀시세연동 | SONAQ052 | N | N | MapWnd.cpp:2898 |
+| 3 | APPL/IB100300 - 주식클릭주문(운영) | SACMT238 · SONAQ200 · SONAQ222 · **pibopswd** | N | N | MapWnd.cpp:2391, 2468, 2519, 2922, 3296 (pibopbxq) + **2837** (pibopswd) |
+| 4 | APPL/IB110600 - 주식실시간매매현황 | SACMT238 | N | N | MapWnd.cpp:735 |
+| 5 | APPL/IB202200[멀티쓰레딩] | SONAQ452 · SONBQ021 | N | **수정 완료** (SONAQ452 체이서 ✅) | MainWnd.cpp:1277 — 끝. 테스트만 |
+| 6 | APPL/IB300200 - 선물옵션클릭주문(운영) | SACMT238 · SONBQ101 | N | SACMT238 **원래 Y**(2405, 2482) / SONBQ101 **수정 완료** | MapWnd.cpp:1824, 1828 — 끝. 테스트만 |
+| 7 | APPL/IB300800+-+선물옵션스탑로스 | SACMT238 · SONBQ021 | N | SACMT238 N / SONBQ021 **원래 Y**(2549) | MainWnd.cpp:4951 |
+| 8 | APPL/IB310600 - 선물실시간매매현황 | SACMT238 | N | N | MapWnd.cpp:676 |
+| 9 | APPL/IB315400 - 상품선물옵션복수계좌설정 | SONBQ743 · SONBQ744 | N | N | MapWnd.cpp:909, 1081 |
+| 10 | APPL/IB885200 - 주식클릭주문 | SONAQ200 | N | N | MapWnd.cpp:1607, 2010 (1927 pibopswd는 결정 필요 ↓) |
+| 11 | APPL/IBXXXX00-선옵잔고(운영) | SONAQ052 · SONBQ021 | N | N | MapWnd.cpp:621 (SJGO), 593 (FJGO) |
+| 12 | APPL/IBXXXX01-운영 | SONAQ452 · SONBQ021 | N | **수정 완료** (SONAQ452 체이서 ✅) | MapWnd.cpp:736, 700 — 끝. 테스트만 |
+| 13 | APPL/IBXXXX02 | SONAQ052 · SONBQ021 | N | N | MapWnd.cpp:537 (SJGO), 520 (FJGO) |
+| 14 | AXIS | SACMQ101 · SAMFQ014 | N | N | MainFrm.cpp:17519, 17538 `US_KEY` → `US_KEY \| US_ENC` |
+| 15 | CONTROL/CX_INTEREST(운영) | SONAQ452 · SONBQ021 | N | PIBOSJG2/PIBOFJGO 경로 **원래 Y**(1375) / piboPBxQ 경로 N | MainWnd.cpp:1401 (pooppoop 제외 `US_ENC`, §4 코드) — **US_OOP+US_ENC 첫 사례, 1건 먼저 테스트** |
+| 16 | CONTROL/Cx_NotifyEx | SONBQ021 | N | N | controlWnd.cpp:375 |
+| 17 | CONTROL/ibk_chart_dll_20220831 | SONAQ052 · SONBQ021 | N | N | AxMCtrl/ConfigBar_Pru.cpp:470, 1581 |
+| 18 | IBK_DRFN/ProjSrc | SONAQ052 · SONAQ200 · SONBQ021 · SONBQ101 · SONBT001 | N | SONAQ052 · SONBQ021 N / 나머지 3개 **송신 안 함**(주석) | DrCommon/TreeListMng/AgentTreeList.cpp:3747, 3687 `US_KEY` → `US_KEY \| US_ENC` |
+
+남은 수정: 15개 프로젝트(#5·#6·#12는 테스트만).
+
+### 9.1 결정 필요 (사용자에게 물을 것)
+
+- **IB885200 `pibopswd`(MapWnd.cpp:1927)** — IB100300과 같은 비밀번호 확인 TR. IB100300은 포함하기로 했으니 같이 넣을지.
+- **IB300800 `pibofodr`(MainWnd.cpp:3616)** — 스탑로스 **주문**이 `udat->stat = 0`으로 평문·무서명 송신. 원장 범위 밖이지만 주문이라 포함 여부. 넣으면 `US_ENC`만(서명 `US_CA`는 별도 결정).
+- 사용자 표기와 소스가 다른 칸(#6 SACMT238, #7 SONBQ021, #15 잔고 TR 경로)은 이미 Y라 수정 불필요 — 테스트 때 체이서로 확인만.
 
 ## 관련 문서
 
