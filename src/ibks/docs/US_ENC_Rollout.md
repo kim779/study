@@ -1,0 +1,272 @@
+---
+project: ibks
+category: plan
+status: 진행중
+updated: 2026-12-11
+---
+
+# US_ENC 송신 암호화 전면 적용 — 네이티브 소스 작업 계획
+
+## 목차
+
+- [0. 집에서 시작하는 법 (Claude 세션 인계)](#0-집에서-시작하는-법-claude-세션-인계)
+- [1. 목표와 범위](#1-목표와-범위)
+- [2. 암호화가 실제로 일어나는 곳 (Wizard)](#2-암호화가-실제로-일어나는-곳-wizard)
+- [3. 현재 현황](#3-현재-현황)
+- [4. 수정 패턴](#4-수정-패턴)
+- [5. 시작 전에 정할 것 / 주의할 것](#5-시작-전에-정할-것--주의할-것)
+- [6. 작업 순서](#6-작업-순서)
+- [7. 검증 방법](#7-검증-방법)
+- [8. 프로젝트별 작업 목록](#8-프로젝트별-작업-목록)
+- [9. 진행 기록](#9-진행-기록)
+- [관련 문서·도구](#관련-문서도구)
+
+---
+
+## 0. 집에서 시작하는 법 (Claude 세션 인계)
+
+> 이 절은 집 PC의 Claude Code 세션이 이 문서만 읽고 바로 이어가기 위한 것이다.
+
+1. `git pull` 후 이 문서 전체를 읽는다. 함께 볼 것: [TR_ByProject.md](TR_ByProject.md)(프로젝트별 TR·암호화 판정), [US_ENC_Worklist.csv](US_ENC_Worklist.csv)(§8 표의 원본, 엑셀용).
+2. **인코딩 규칙 (필수)**: `.cpp/.h/.rc`는 CP949다. Edit/Write로 직접 고치지 말 것. `iconv -f CP949 -t UTF-8 f > f.utf8.tmp` → tmp 수정 → `iconv -f UTF-8 -t CP949 f.utf8.tmp > f` → tmp 삭제 → `git diff --stat -- f`로 변경 줄 수 확인 (수백 줄이면 즉시 `git checkout -- f`). 저장소 루트 `CLAUDE.md` 참고.
+3. **코드 주석은 영어만** (한글 주석은 빌드 오류 사례 있음).
+4. 진행 방식은 사용자 지시에 따른다. 회사에서는 "수정안 코드만 제시, 사용자가 직접 수정"이 기본이었다. 집 작업 시작 시 "직접 고칠지, 코드만 보여줄지"를 먼저 물어본다.
+5. 판정 데이터를 다시 만들려면: `sh D:/src/IBKS/src/tools/tr_usage/run.sh` (소스만 재스캔, 맵 데이터는 `data/`에 저장된 것 재사용. 수십 초). 한 프로젝트 고친 뒤 다시 돌리면 §8 표(`tools/tr_usage/data/worklist.md`)와 TR_ByProject.md가 갱신된다.
+6. 한 프로젝트 끝날 때마다 §9 진행 기록에 한 줄 추가하고 커밋한다.
+
+## 1. 목표와 범위
+
+- **목표**: 네이티브(C++) 화면·컨트롤이 서버로 보내는 TR에 `US_ENC`를 붙여, Wizard가 송신 데이터를 암호화(`statENC`)해서 보내게 한다. 비밀번호·계좌·주문 데이터가 평문으로 나가는 경로를 없애는 보안 강화.
+- **대상**: `D:\src\IBKS\src` 아래 C++ 프로젝트 — `APPL/*`(DLL 화면), `CONTROL/*`(CX 컨트롤), `DLL/*`·`AXIS`(플랫폼, 해당 시). §8 목록 99개 프로젝트.
+- **제외**: `src_7_11/`, 경로에 `복사본`·`_back`·`Wizard_20240827`. 맵(map_src) 화면은 이번 범위 아님(맵은 `OP_ENC` 옵션으로 별도 관리).
+- **P3(나중/결정 필요)**: `python`, `tools`, `HTS_OpenAPI(운영)`, `TestDLL` 류 — §5 참고.
+
+## 2. 암호화가 실제로 일어나는 곳 (Wizard)
+
+화면은 `_userTH` 헤더의 `stat` 비트로 "암호화해 달라"고 **요청만** 한다. 실제 암호화는 Wizard(`ibks/Wizard/Guard.cpp`)가 한다.
+
+```cpp
+// ibks/h/axisfire.h
+struct _userTH { char trc[8]; char key; char stat; };
+#define US_ENC   0x01   // encrypt request
+#define US_OOP   0x02   // OOP (auxsOOP)
+#define US_PASS  0x04   // no wait cursor/panel (PostAxis waitPAN skipped)
+#define US_CA    0x08   // certify (sign) - order
+#define US_KEY   0x10   // userTH + DATAs[0] -> user TRx key
+#define US_XRTM  0x80   // no RTM
+```
+
+| 송신 경로 | Guard.cpp 위치 (2026-12-11) | 조건 | 로그 |
+|---|---|---|---|
+| DLL 화면 `invokeTRx` → `CGuard::Write` | 3136 | `!IsNoEncMode() && !(m_term & flagENX) && stat & US_ENC` | `[SENDENC][DLL-send]` |
+| 스크립트 `Service` | 3287 | `mode & US_ENC` | `[SENDENC][SVC-send]` |
+| `UploadFile` / `DownloadFile` | 3450 / 3522 | `mode & US_ENC` | — |
+| CX 컨트롤 `Invoke` | 3639 | `stat & US_ENC` | `[SENDENC][CTRL-send]` |
+
+- 조건 통과 시: `GetFdsValue`(FDS 정보 첨부, `auxsFDS`) → `Xecure(DI_ENC)` → `axisH->stat |= statENC`. 실패하면 `AE_CSECURE` 안내 후 **송신 안 함**.
+- `flagENX`(0x10, `ibks/h/axis.h:228`)는 로그인 응답 `signR->flag`로 서버가 내려줌 → 1이면 요청해도 평문.
+- `NOENC.TXT`가 실행 폴더에 있으면 개발용으로 암호화 생략(`IsNoEncMode`). `DF_NOENC` 정의 시 컴파일 단계에서 생략(현재 `DF_NOENC1`이라 꺼져 있음).
+- **`US_PASS`는 "평문"이 아니라 "대기 표시 안 함"이다.** 기존 `stat = US_PASS`를 `US_ENC`로 바꾸면 대기 커서가 생기는 부작용 → **`US_ENC | US_PASS`**로 OR 해야 동작이 그대로다. `US_OOP`, `US_KEY`, `US_CA`도 마찬가지로 유지하고 `US_ENC`만 OR.
+
+## 3. 현재 현황
+
+정적 분석 결과(2026-12-11, [TR_ByProject.md](TR_ByProject.md) 기준). TR 위치 단위:
+
+| 판정 | 건수 | 뜻 |
+|---|---|---|
+| Y | 189 | 이미 `US_ENC` |
+| N | 292 | 프로젝트에 `US_ENC`가 아예 없거나 래퍼가 `US_PASS`/`NULL` 등으로 고정 |
+| N? | 55 | `#define` TR인데 사용처에 `US_ENC` 근거 없음 (기본 인자 0으로 나가는 경우가 대부분) |
+| ? | 213 | 판정 불가(stat을 인자로 받는 래퍼, 변수 TR) → 소스 확인 |
+
+미적용 TR이 하나라도 있는 프로젝트 99개: **P1 27 / P2 65 / P3 7** (§8).
+
+대표 사례:
+- **IB202200[멀티쓰레딩]**: `MainWnd.cpp:1275` `sendTR`이 모든 TR을 `uTH->stat = US_PASS`로 보냄 → 직원 계좌 비밀번호가 실리는 `PIBOSJG2`/`PIBOFJGO`(treewnd.cpp 4245/4287)까지 평문. 같은 기능의 `CX_INTEREST(운영)`은 `US_ENC|US_KEY`로 보냄.
+- **IB100300 주식클릭주문**: `CTool::SendTR(..., int iStat = NULL)` 기본 인자 → 주문(`TN_JUMUN`)과 미체결만 `US_ENC`, 비밀번호 확인 `TN_CHECKPSWD "pibopswd"`(MapWnd.cpp:2837)와 원장조회 `TN_MAXJMCT "pibopbxq"`는 평문.
+- **IB100600 주식복수종목주문**: `MapWnd.cpp:674` `user.stat = 0` → 주문 `PIBOSODR`까지 평문.
+
+## 4. 수정 패턴
+
+**A. 래퍼가 상수로 고정** (`stat = US_PASS` / `0` / `NULL`)
+```cpp
+// before
+uTH->stat = US_PASS;
+// after
+uTH->stat = US_ENC | US_PASS;
+```
+
+**B. 래퍼가 인자를 받고 기본값이 0** (`SendTR(code, data, key, int iStat = NULL)`)
+- B-1(권장): 호출부에서 개별 지정 — 의도가 보이고 영향 범위가 좁다.
+```cpp
+m_pTool->SendTR(TN_CHECKPSWD, (char*)&mid, L_pmid, TK_CHECKPSWD, US_ENC);
+```
+- B-2: 래퍼 안에서 일괄 OR — 빠르지만 시세/종목조회 TR까지 전부 암호화됨(§5 결정 사항).
+```cpp
+puserTH->stat = iStat | US_ENC;
+```
+
+**C. 직접 `_userTH`를 채워 `invokeTRx`** — A와 동일하게 `stat`에 `US_ENC` OR.
+
+**D. CX 컨트롤** — 컨트롤이 Wizard `Invoke`로 보내는 경로도 같은 `stat` 비트를 본다. 처리 방법은 A~C와 동일.
+
+공통: 기존 비트(`US_OOP`, `US_KEY`, `US_CA`, `US_PASS`, `US_XRTM`)는 지우지 말고 **OR만** 한다.
+
+## 5. 시작 전에 정할 것 / 주의할 것
+
+**사용자 결정 필요 (작업 시작 시 확인):**
+1. **범위**: 모든 TR에 붙일지, 민감 TR(비밀번호·계좌·원장·주문·잔고)만 우선할지. 시세/종목 조회(`pooppoop`, `PIBO1003` 등)까지 암호화하면 서버·클라이언트 부하가 늘어난다.
+2. **방식**: §4 B-1(호출부 개별) vs B-2(래퍼 일괄).
+3. **P3 프로젝트**: `HTS_OpenAPI(운영)`(고객 배포 OCX — 배포 일정 별도), `python`, `TestDLL`, `tools` 포함 여부.
+4. **날짜 붙은 사본**(예: `CX_Account(운영) - 20240530`), `IMaxContainer_`, `ibk_chart_dll_20220831` 등 빌드 대상 아닌 사본은 건너뛸지 — 프로젝트별로 `.sln`/`axis.sln` 참조 여부 확인.
+
+**확인할 것:**
+- **서버 수용 여부**: 지금까지 평문으로만 오던 TR이 `statENC`로 와도 서버가 복호화하는지. 원장·주문 계열은 이미 암호화 TR이 많아 문제 없을 가능성이 높지만, `pooppoop`·`pidomyst`·`bo221199`·`pnewsrch` 같은 정보계 TR은 **한 개씩 먼저 테스트**(응답 정상 여부)한 뒤 넓힌다.
+- **암호화 실패 시 송신 중단**: `Xecure` 실패면 TR이 아예 안 나간다. 보안모듈(Xecure/securesession) 세션이 없는 상황(로그인 전, 일부 팝업)에서 보내는 TR은 영향 확인.
+- **FDS**: `US_ENC` TR은 `GetFdsValue`로 FDS 정보가 붙는다. 송신 버퍼는 `+2048`이라 크기 문제는 없지만 FDS 대상 TR 목록과의 관계는 확인.
+- **실시간 등록/해제, 파일 전송**은 TR 송신과 경로가 다르다 — `alertR.stat` 등 실시간 구조체의 `stat`은 건드리지 않는다.
+- 플랫폼(Wizard) 코드는 바꾸지 않는다. DLL 경계 vtable 변경 없음.
+
+## 6. 작업 순서
+
+1. **0단계 — 테스트 기반**: 개발 빌드에서 `NOENC.TXT` 없는지 확인, 로그에 `[SENDENC]`가 찍히는지 확인(`axlog` LOG_DATA).
+2. **1단계 — 민감 TR (P1, 27개)**: 원장 TR 또는 비밀번호 TR이 평문인 프로젝트. 첫 번째로 **IB202200** (`sendTR` → TR별 분기 또는 `US_ENC|US_PASS`), 다음 IB100300(`pibopswd`, `pibopbxq`), IB100600(주문 평문).
+3. **2단계 — 정보계 TR 서버 수용 테스트**: 대표 TR 3~5개만 `US_ENC`로 보내 응답 확인 → 결과를 §9에 기록.
+4. **3단계 — 나머지 (P2, 65개)**: 2단계 결과에 따라 일괄 적용.
+5. **4단계 — P3**: 사용자 결정에 따라.
+6. 매 프로젝트: 수정 → 빌드 → 화면 실행 → 로그 확인 → `run.sh` 재실행 → §9 기록 → 커밋.
+
+## 7. 검증 방법
+
+- 빌드: 해당 프로젝트 Release|Win32 (경고/오류 없음).
+- 실행 로그(LOG_DATA): 바꾼 TR마다
+  ```
+  [SENDENC][DLL-send] map=... tr=PIBOSJG2 ... req(US_ENC)=1 enc(statENC)=1 enx=0
+  ```
+  `req=1 enc=0`이면 `flagENX`/`NOENC.TXT`/보안 세션 문제. `enx=1`이면 서버가 그 사용자에 대해 암호화 금지.
+- 화면 동작: 조회 결과 정상, 대기 커서 동작이 이전과 같음(`US_PASS` 유지 확인), 오류 안내(`AE_CSECURE`) 없음.
+- 정적 재확인: `run.sh` 후 [TR_ByProject.md](TR_ByProject.md)에서 그 프로젝트 TR이 `Y`로 바뀌었는지.
+
+## 8. 프로젝트별 작업 목록
+
+`tools/tr_usage/worklist.py`가 생성(원본 [US_ENC_Worklist.csv](US_ENC_Worklist.csv)). TR 뒤 `[N]/[N?]/[?]`는 현재 판정. "stat 지정 위치"는 `US_ENC` 없이 `stat`을 정하는 코드 줄(자동 검색, 실시간 구조체 제외) — 없으면 래퍼 인자·기본 인자로 나가는 경우라 소스를 직접 봐야 한다.
+
+- **P1**: 원장 TR(pibopbxq·주문·체결·잔고) 중 미적용이 있음 → 먼저
+- **P2**: 그 밖의 TR만 미적용
+- **P3**: python / tools / HTS_OpenAPI / test — 결정 후
+
+| 우선 | 상태 | 프로젝트 | TR | 이미 Y | 원장 TR(미적용) | 그 밖의 TR(미적용) | US_ENC 없는 stat 지정 위치 |
+|---|---|---|---|---|---|---|---|
+| P1 | ☐ | APPL/IB0000A2 - 계좌그룹편집 | 2 | 1 | PIBOTUXQ[?] |  | (래퍼 인자/직접 SendTR — 소스 확인) |
+| P1 | ☐ | APPL/IB0000A3 - 인쇄 | 1 |  | PIBOPBXQ[N] |  | MainDlg.cpp:87 `uTH->stat = US_PASS` |
+| P1 | ☐ | APPL/IB100300 - 주식클릭주문(운영) | 6 | 2 | pibopbxq[N?] | PIBO1003[N?], pibopswd[N?], POOPPOOP[N?] | (래퍼 인자/직접 SendTR — 소스 확인) |
+| P1 | ☐ | APPL/IB100400+-+주식스탑로스(운영) | 5 | 1 | piboPBxQ[?], PIBOSODR[N?] | pidologm[N?], POOPPOOP[N?] | (래퍼 인자/직접 SendTR — 소스 확인) |
+| P1 | ☐ | APPL/IB100600 - 주식복수종목주문 | 6 |  | piboPBxQ[N], PIBOSODR[N], PIHOSCHG[N] | PIBO1006[N], PIBOSJGO[N], POOPPOOP[N] | MapWnd.cpp:674 `user.stat = 0` |
+| P1 | ☐ | APPL/IB100700 - 주식복수계좌주문 | 3 |  | PIBOPBXO[N], PIBOPBXQ/piboPBxQ[N] | POOPPOOP[N] | (래퍼 인자/직접 SendTR — 소스 확인) |
+| P1 | ☐ | APPL/IB100701 - 주식복수계좌설정 | 1 |  | PIBOPBXQ[N] |  | (래퍼 인자/직접 SendTR — 소스 확인) |
+| P1 | ☐ | APPL/IB110600 - 주식실시간매매현황 | 1 |  | piboPBxQ[N] |  | (래퍼 인자/직접 SendTR — 소스 확인) |
+| P1 | ☐ | APPL/IB191000 | 15 |  | PIBOFJGO[?], piboPBxQ/pibopbxq[?], PIBOTUXQ[?] | PIBO2022[?], pibo2101[N?], PIBO2805[?], PIBOSJGO[?], pidomyst[N?], PIDOSETA[?], pidouini[?], pihomyst[?], pihorsdt[?], piioaccn[?], PIIOSETA[?], pooppoop[?] | MainWnd.cpp:778 `uTH->stat = US_PASS`; RTSWnd.cpp:247 `userth->stat = 0` |
+| P1 | ☐ | APPL/IB200300 - 손익평가 | 3 |  | PIBOFJGO[N] | PIBOSJGO[N], POOP0090[N] | (래퍼 인자/직접 SendTR — 소스 확인) |
+| P1 | ☐ | APPL/IB202200[멀티쓰레딩] | 14 |  | PIBOFJGO[N], piboPBxQ[N], PIBOTUXQ[N] | bo221199[N], pibf2101[N], PIBO2022[N], PIBO2805[N], PIBOSJG2[N], pidomemo[N], pidomyst[N], PIDOSETA[N], pihomyst[N], pihorsdt[N], pooppoop[N] | MainWnd.cpp:1275 `uTH->stat = US_PASS` |
+| P1 | ☐ | APPL/IB202700[서버최적화] | 14 |  | PIBOFJGO[N], piboPBxQ[N], PIBOTUXQ[N] | bo221199[N], pibf2101[N], PIBO2022[N], PIBO2805[N], PIBOSJG2[N], pidomemo[N], pidomyst[N], PIDOSETA[N], pihomyst[N], pihorsdt[N], pooppoop[N] | MainWnd.cpp:1272 `uTH->stat = US_PASS` |
+| P1 | ☐ | APPL/IB300200 - 선물옵션클릭주문(운영) | 6 | 2 | PIBOPBXQ/piboPBxQ/pibopbxq[?], PIBOTUXQ[?] | PIBO3002[?], PIBOFCAN[?] | (래퍼 인자/직접 SendTR — 소스 확인) |
+| P1 | ☐ | APPL/IB300600(운영) | 7 | 2 | PIBOFJGO[?], PIBOFODR/pibofodr[?] | PIBO3002[?], PIBO3006[?], PIBOFCHG[?] | (래퍼 인자/직접 SendTR — 소스 확인) |
+| P1 | ☐ | APPL/IB300800+-+선물옵션스탑로스 | 6 | 1 | PIBOFODR/pibofodr[?], piboPBxQ[?] | PIBOSJGO[?], pidologm[N?], POOPPOOP[N?] | MainWnd.cpp:3616 `udat->stat = 0` |
+| P1 | ☐ | APPL/IB310600 - 선물실시간매매현황 | 1 |  | piboPBxQ[N] |  | (래퍼 인자/직접 SendTR — 소스 확인) |
+| P1 | ☐ | APPL/IB315400 - 상품선물옵션복수계좌설정 | 1 |  | PIBOPBXQ[N] |  | (래퍼 인자/직접 SendTR — 소스 확인) |
+| P1 | ☐ | APPL/IB410100 - 전략분석 | 5 |  | PIBOTUXQ[N?] | BO410101[N?], BO410102[N?], PIBO4101[N?], POOPPOOP[N?] | (래퍼 인자/직접 SendTR — 소스 확인) |
+| P1 | ☐ | APPL/IB885200 - 주식클릭주문 | 6 | 2 | pibopbxq[N?] | PIBO1003[N?], pibopswd[N?], POOPPOOP[N?] | (래퍼 인자/직접 SendTR — 소스 확인) |
+| P1 | ☐ | APPL/IBXXXX00-선옵잔고(운영) | 4 |  | PIBOFJGO[N], PIHOFCHG[N] | PIBOSJGO[N], POOPPOOP[N] | (래퍼 인자/직접 SendTR — 소스 확인) |
+| P1 | ☐ | APPL/IBXXXX01-운영 | 4 |  | PIBOFJGO[N], PIHOFCHG[N] | PIBOSJG2[N], POOPPOOP[N] | (래퍼 인자/직접 SendTR — 소스 확인) |
+| P1 | ☐ | APPL/IBXXXX02 | 4 |  | PIBOFJGO[N], PIHOFCHG[N] | PIBOSJGO[N], POOPPOOP[N] | (래퍼 인자/직접 SendTR — 소스 확인) |
+| P1 | ☐ | AXIS | 18 | 2 | pibopbxq[?] | GOOPPOOP[?], pibfenca[?], pibfjinf[?], pibfstup[?], pibo2018[?], PIBOSISE[?], pibostaf[?], PIBOTICK[?], pibotran[?], pidomemo[?], PIDOMYST[?], pidouini[?], pihoerpt[?], pihoitgy[?], PMHOUPLD[?] | Infofile.cpp:303 `userTH->stat = US_PASS`; Infofile.cpp:340 `userTH->stat = US_PASS`; Infofile.cpp:819 `userTH->stat = US_PASS` 외 6 |
+| P1 | ☐ | CONTROL/CX_INTEREST(운영) | 16 |  | PIBOFJGO[?], piboPBxQ[?], PIBOTUXQ[?] | bo221199[?], pibf2101[?], PIBO2022[?], PIBO2805[?], PIBOSJG2[?], pidomemo[?], pidomyst[?], PIDOSETA[?], pihomyst[?], pihorsdt[?], piioaccn[?], PIIOSETA[?], pooppoop[?] | (래퍼 인자/직접 SendTR — 소스 확인) |
+| P1 | ☐ | CONTROL/Cx_NotifyEx | 4 |  | PIBOFJGO[N] | PIBO3101[N], PIBOFCHG[N], POOPPOOP[N] | controlWnd.cpp:465 `user.stat = nStat \| US_KEY` |
+| P1 | ☐ | CONTROL/ibk_chart_dll_20220831 | 8 |  | PIBOFJGO[N?] | chbohold[N?], chbojrnk[N?], chbospcl[N?], chhoinqu[?], GOOPHOOP[N?], GOOPPOOP[?], PIBOSJGO[N?] | chart_dll/AxMCtrl/ConfigBar_Pru.cpp:326 `trInfo.stat = stat`; chart_dll/AxMCtrl/ConfigBar_Pru.cpp:376 `trInfo.stat = 0`; chart_dll/AxMCtrl/ConfigBar_Pru.cpp:470 `trInfo.stat = 0` 외 7 |
+| P1 | ☐ | IBK_DRFN/ProjSrc | 23 |  | PIBOFJGO[N?] | GOOPHOOP[?], pibopswd[?], PIBOSJGO[N?], PIDOMYST[N?], pidosyst[N], pijs0110[N?], pijs0111[N?], pijs0112[N?], pijs0361[N?], pijs0362[N?], pijs0366[N?], pijs0368[N?], pijs0370[N?], pijs0371[N?], pijs0380[N?], pijs0400[?], pijs0410[?], pijs0420[N?], pijs0430[?], pijs0500[N?], poop0090[?], POOPPOOP/poop… | SrcDrfn/Chart/MULTICHART/InputBarDlg.cpp:7322 `userth->stat = US_OOP`; SrcDrfn/TRDll/ChartSectionSearch/MainFrmWnd.cpp:6018 `userth->stat = US_OOP`; SrcDrfn/TRDll/Lib_SignalMng/Lib_SignalMng.cpp:253 `stHeader.stat = US_KEY` 외 4 |
+| P2 | ☐ | APPL/IB0000X8 - 미니종목팝업관리자(운영) | 3 | 1 |  | PIDOMYST/pidomyst[?], pooppoop[?] | MapWnd.cpp:2126 `uTH->stat = US_PASS` |
+| P2 | ☐ | APPL/IB0000x2 - DDE엑셀시세연동 | 4 |  |  | ho270102[N], pibo2701[N], PIBOSJGO[N], pidomyst[N] | InterMon.cpp:53 `uTH->stat = US_PASS` |
+| P2 | ☐ | APPL/IB192000 | 1 |  |  | pibo1920[N] | (래퍼 인자/직접 SendTR — 소스 확인) |
+| P2 | ☐ | APPL/IB192000_20230831 | 2 |  |  | pibo1920[N], POOPPOOP[N] | (래퍼 인자/직접 SendTR — 소스 확인) |
+| P2 | ☐ | APPL/IB192100 선물옵션클릭주문특화 | 4 | 3 |  | PIBO3002[?] | (래퍼 인자/직접 SendTR — 소스 확인) |
+| P2 | ☐ | APPL/IB200200 - 관심종목전광판 | 2 |  |  | pidomyst[N], pooppoop[N] | MapDlg.cpp:1823 `uTH->stat = US_PASS`; MapWnd.cpp:1931 `uTH->stat = US_PASS` |
+| P2 | ☐ | APPL/IB201600(운영) | 1 |  |  | POOPPOOP[N] | SiseWnd.cpp:948 `uTH->stat = US_PASS` |
+| P2 | ☐ | APPL/IB202201+-+관심종목설정(운영) | 4 |  |  | PIBO2805[N], pidomyst[N], pihorsdt[N], pooppoop[N] | MapWnd.cpp:1546 `uTH->stat = US_PASS`; Page3.cpp:986 `uTH->stat = US_PASS` |
+| P2 | ☐ | APPL/IB202202+-+관심종목설정 | 4 |  |  | PIBO2805[N], PIDOMYST/pidomyst[N], pihorsdt[N], pooppoop[N] | MapWnd.cpp:1792 `uTH->stat = US_PASS`; Page3.cpp:988 `uTH->stat = US_PASS` |
+| P2 | ☐ | APPL/IB202700 | 3 |  |  | bo221199[N], pidomyst[N], pooppoop[N] | (래퍼 인자/직접 SendTR — 소스 확인) |
+| P2 | ☐ | APPL/IB210100+-+시세변동판 | 1 |  |  | pibf2101[N] | MapWnd.cpp:600 `userth->stat = 0` |
+| P2 | ☐ | APPL/IB210200+-+마켓레이더 | 2 |  |  | pihoscrn[N], pooppoop[N] | MapWnd.cpp:572 `userth->stat = oop ? US_OOP : 0` |
+| P2 | ☐ | APPL/IB230100+-+장중종목거래원별거래동향(090327) | 2 |  |  | pino2301[N], pooppoop[N] | MapWnd.cpp:1003 `userth->stat = oop ? US_OOP\|US_PASS : US_PASS` |
+| P2 | ☐ | APPL/IB300700 - 선물옵션복수계좌클릭주문(운영) | 5 | 4 |  | PIBO3002[?] | (래퍼 인자/직접 SendTR — 소스 확인) |
+| P2 | ☐ | APPL/IB300900-(상품선물클릭주문)(운영) | 4 | 3 |  | PIHO3002[?] | (래퍼 인자/직접 SendTR — 소스 확인) |
+| P2 | ☐ | APPL/IB301000 - 주식선물클릭주문(운영) | 5 | 4 |  | PIBO3002[?] | (래퍼 인자/직접 SendTR — 소스 확인) |
+| P2 | ☐ | APPL/IB401300(운영) | 2 |  |  | pibo401B/pibo401b[N], pooppoop[N] | (래퍼 인자/직접 SendTR — 소스 확인) |
+| P2 | ☐ | APPL/IB401500 - 옵션월물별시세 | 2 |  |  | PIBO4015[N], POOPPOOP[N] | (래퍼 인자/직접 SendTR — 소스 확인) |
+| P2 | ☐ | APPL/IB420300 | 1 |  |  | PIBF4203[N] | MapWnd.cpp:199 `udat.stat = US_PASS` |
+| P2 | ☐ | APPL/IB611000 - 관심펀드 | 2 |  |  | pidomyfd[N], pihomyfd[N] | (래퍼 인자/직접 SendTR — 소스 확인) |
+| P2 | ☐ | APPL/IB771000+-+종합시황(운영) | 5 |  |  | pibo7710[N], pidouini[N], piho7711[N], pnewsrch[N], POOPPOOP[N] | MapDlg.cpp:4976 `userth->stat = US_OOP`; MapDlg.cpp:5014 `uTH->stat = US_PASS`; MapDlg.cpp:5035 `userTH->stat = NULL` |
+| P2 | ☐ | APPL/IB771100 - 시황리서치 | 5 |  |  | pibo7710[N], pibonews[N], piho7711[N], pnewsrch[N], POOPPOOP[N] | MapDlg.cpp:3788 `userth->stat = US_OOP`; MapDlg.cpp:3822 `uTH->stat = US_PASS`; MapDlg.cpp:3844 `userTH->stat = NULL` |
+| P2 | ☐ | APPL/IB871000 - 복수계좌체결내역 | 2 | 1 |  | pidoseta[?] | (래퍼 인자/직접 SendTR — 소스 확인) |
+| P2 | ☐ | APPL/IB877000 - 시장부입력(운영) | 5 |  |  | pibo7710[N], pibonews[N], pidosihw[N], pidotuja[N], pnewsrch[N] | (래퍼 인자/직접 SendTR — 소스 확인) |
+| P2 | ☐ | APPL/IBNEWSXX(운영) | 1 |  |  | pnewsrch[N] | (래퍼 인자/직접 SendTR — 소스 확인) |
+| P2 | ☐ | APPL/IBXXXX08 - 시세포착설정 | 3 |  |  | pidomyst[N], pihomyst[N], POOPPOOP[N] | mapForm.cpp:2534 `udat->stat = stat`; mapForm.cpp:2581 `uTH->stat = US_PASS` |
+| P2 | ☐ | APPL/IBXXXX09 | 1 |  |  | POOPPOOP[N] | mapWnd.cpp:1187 `udat->stat = stat` |
+| P2 | ☐ | APPL/IBXXXX12 | 1 |  |  | PIDOMYST/pidomyst[N] | IBXXXX12/CHDwnd.cpp:119 `uTH->stat = US_PASS`; IBXXXX12/CHiddenWnd.cpp:165 `uTH->stat = US_PASS`; IBXXXX12/CMapWnd.cpp:217 `uTH->stat = US_PASS` |
+| P2 | ☐ | APPL/IBXXXX13 | 1 |  |  | pidomyst[N] | (래퍼 인자/직접 SendTR — 소스 확인) |
+| P2 | ☐ | CONTROL/CX_Account(운영) - 20240530 | 3 | 1 |  | PIBFUSIF[?], PIDOSETa[?] | AccountCtrl.cpp:3416 `udat.stat = type \| US_KEY` |
+| P2 | ☐ | CONTROL/CX_ContractX | 1 |  |  | pooppoop[N] | (래퍼 인자/직접 SendTR — 소스 확인) |
+| P2 | ☐ | CONTROL/CX_MARKETMAP(운영) | 3 |  |  | pibo2133[N], PIBO2911[N], PIDOJID2[N] | MainWnd.cpp:1035 `udat.stat = US_KEY` |
+| P2 | ☐ | CONTROL/CX_Market | 2 |  |  | bo200522[N], POOPPOOP[N] | ControlWnd.cpp:1094 `udat.stat = istat \| US_KEY` |
+| P2 | ☐ | CONTROL/CX_NoticeWeb | 1 |  |  | PMHOWURL[N] | (래퍼 인자/직접 SendTR — 소스 확인) |
+| P2 | ☐ | CONTROL/CX_OOPSise | 1 |  |  | pooppoop[N] | (래퍼 인자/직접 SendTR — 소스 확인) |
+| P2 | ☐ | CONTROL/CX_OPTIONRTS | 1 |  |  | pibo401c[N] | Mainwnd.cpp:110 `userth.stat = stat` |
+| P2 | ☐ | CONTROL/CX_OrderCfg | 2 | 1 |  | POOPPOOP[?] | (래퍼 인자/직접 SendTR — 소스 확인) |
+| P2 | ☐ | CONTROL/CX_PORTFOLIO | 1 |  |  | PIDOMYST/pidomyst[N] | Portfolio.cpp:240 `udat.stat = US_KEY` |
+| P2 | ☐ | CONTROL/CX_STOPLOSS | 1 |  |  | PIDOLOGM[N] | (래퍼 인자/직접 SendTR — 소스 확인) |
+| P2 | ☐ | CONTROL/CX_SimpleAuth | 1 |  |  | piboatca[N] | MainWnd.cpp:107 `udat->stat = US_KEY` |
+| P2 | ☐ | CONTROL/CX_WEBEDGE | 1 |  |  | PMHOWURL[N] | (래퍼 인자/직접 SendTR — 소스 확인) |
+| P2 | ☐ | CONTROL/CX_WebLink(운영) | 1 |  |  | PMHOWURL[N] | (래퍼 인자/직접 SendTR — 소스 확인) |
+| P2 | ☐ | CONTROL/CX_WebLink(운영)_20250821 | 1 |  |  | PMHOWURL[N] | (래퍼 인자/직접 SendTR — 소스 확인) |
+| P2 | ☐ | CONTROL/Cx_MiniChart | 1 |  |  | gooppoop[N] | (래퍼 인자/직접 SendTR — 소스 확인) |
+| P2 | ☐ | CONTROL/cx_Category | 2 |  |  | PIBOJRNK[N], PIDOMYST/pidomyst[N] | ControlWnd.cpp:1260 `udat.stat = US_KEY` |
+| P2 | ☐ | CONTROL/cx_FODepth(운영) | 2 |  |  | bo221199[N], pooppoop[N] | depth.cpp:5163 `udat.stat = US_OOP`; depth.cpp:5179 `udat.stat = US_KEY` |
+| P2 | ☐ | CONTROL/cx_MKcodectrl(운영) | 1 |  |  | POOPPOOP[N] | AxWnd.cpp:171 `udat.stat = stat` |
+| P2 | ☐ | CONTROL/cx_News | 1 |  |  | pihoifns[N] | (래퍼 인자/직접 SendTR — 소스 확인) |
+| P2 | ☐ | CONTROL/cx_Price | 1 |  |  | pooppoop[N] | ControlWnd.cpp:702 `udat->stat = type \| US_KEY`; ControlWnd.cpp:718 `udat.stat = type \| US_KEY` |
+| P2 | ☐ | CONTROL/cx_Symbol(운영) | 2 |  |  | pidomemo[N], POOPPOOP/pooppoop[N] | ControlWnd.cpp:2064 `udat.stat = stat \| US_KEY`; ControlWnd.cpp:2088 `info->stat = US_KEY \| US_PASS \| US_OOP`; ControlWnd.cpp:2141 `udat.stat = stat` 외 3 |
+| P2 | ☐ | CONTROL/cx_codectrl | 1 |  |  | POOPPOOP[N] | AxWnd.cpp:171 `udat.stat = stat` |
+| P2 | ☐ | CONTROL/cx_codectrl(운영) | 1 |  |  | POOPPOOP[N] | AxWnd.cpp:171 `udat.stat = stat` |
+| P2 | ☐ | CONTROL/cx_codectrl(초성) | 1 |  |  | POOPPOOP[N] | AxWnd.cpp:171 `udat.stat = stat` |
+| P2 | ☐ | CONTROL/cx_codectrlex(운영) | 1 |  |  | POOPPOOP[N] | AxWnd.cpp:174 `udat.stat = stat` |
+| P2 | ☐ | CONTROL/cx_comboList | 1 |  |  | POOPPOOP[N] | AxWnd.cpp:175 `udat.stat = stat` |
+| P2 | ☐ | CONTROL/cx_depth(운영) | 2 |  |  | PIBO1011[N], POOPPOOP[N] | (래퍼 인자/직접 SendTR — 소스 확인) |
+| P2 | ☐ | CONTROL/cx_log | 1 |  |  | pidomemo[N] | MapWnd.cpp:761 `udat.stat = stat`; MapWnd.cpp:782 `udat.stat = stat` |
+| P2 | ☐ | CONTROL/cx_upload | 1 |  |  | PMHOUPLD[N] | (래퍼 인자/직접 SendTR — 소스 확인) |
+| P2 | ☐ | DLL/glb | 1 |  |  | pibowglb[N] | (래퍼 인자/직접 SendTR — 소스 확인) |
+| P2 | ☐ | DLL/sm | 3 |  |  | PIBFACLS[N], pidomyst[N], PIHOAGLS[N] | AcntDialogBar.cpp:1096 `userTH->stat = stat` |
+| P2 | ☐ | H | 4 |  |  | chbojrnk[?], chhomyst[?], pidologm[?], PIDOSETA[?] | (래퍼 인자/직접 SendTR — 소스 확인) |
+| P2 | ☐ | ibks/Wizard | 3 |  |  | AXLOGONC[?], AXLOGONE[?], pidomyst[?] | Dde.cpp:523 `userth->stat = US_PASS` |
+| P2 | ☐ | ibks/dll | 1 |  |  | pibfwglb[N] | (래퍼 인자/직접 SendTR — 소스 확인) |
+| P2 | ☐ | ibks/h | 1 |  |  | PIIOSETA[?] | (래퍼 인자/직접 SendTR — 소스 확인) |
+| P2 | ☐ | ibks/sock_log | 1 |  |  | pibopswd[N] | Stream.cpp:327 `fmh->stat = 0`; Stream.cpp:371 `fmh->stat = 0` |
+| P3 | ☐ | APPL/TestDLL | 3 |  | pibopbxq[?] | poop0200[?], POOPPOOP[?] | (래퍼 인자/직접 SendTR — 소스 확인) |
+| P3 | ☐ | HTS_OpenAPI(운영)/IBKSConnector | 20 | 5 | pibofodr[?], pibosodr[?] | bo292101[?], pibo1003[?], pibo3002[?], PIBO4013[?], pibo5101[?], pibo5102[?], pibo5103[?], pibo5104[?], pibotran[?], pidouini[?], pihocust[?], pihoitgy[?], pooppoop[?] | IBKSConnectorCtl.cpp:648 `th->stat = (char)stat` |
+| P3 | ☐ | HTS_OpenAPI(운영)/IBKSConnector_test | 24 | 8 | pihoschg[?] | bo292101[?], GOOPHOOP[?], pibo1003[?], pibo3002[?], PIBO4013[?], pibo5101[?], pibo5102[?], pibo5103[?], pibo5104[?], pibotran[?], pidouini[?], pihocust[?], pihoitgy[?], pino2901[?], pooppoop[?] | IBKSConnectorCtl.cpp:770 `th->stat = (char)stat` |
+| P3 | ☐ | TestDlg-b_TestDlg/TestDlg-b_TestDlg | 5 |  |  | AXISENCX[?], piboac10[?], pidouini[?], PMHOUPLD[?], pooppoop[?] | TestDlgDlg.cpp:2250 `th->stat = (char)stat` |
+| P3 | ☐ | ibks/Wizard_test | 2 |  |  | AXLOGONC[?], pidomyst[?] | Dde.cpp:520 `userth->stat = US_PASS` |
+| P3 | ☐ | python | 10 |  | pibofjgo[N], pibofodr[N], piboschg[N], pibosodr[N], pihofchg[N] | bo292101[N], PIBO4013[N], pibosjgo[N], pino2901[N], pooppoop[N] | (래퍼 인자/직접 SendTR — 소스 확인) |
+| P3 | ☐ | tools | 1 |  | piboPBxQ/pibopbxq[N] |  | (래퍼 인자/직접 SendTR — 소스 확인) |
+
+## 9. 진행 기록
+
+| 날짜 | 프로젝트 | 변경 (파일:줄) | 빌드 | 로그 확인 | 비고 |
+|---|---|---|---|---|---|
+| | | | | | |
+
+## 관련 문서·도구
+
+- [TR_ByProject.md](TR_ByProject.md) — 프로젝트별 TR·원장·암호화 판정
+- [TR_Usage.md](TR_Usage.md) — TR 기준 전체 현황(맵+소스), 원장 서비스(svcd)
+- [PibopbxqServices.md](PibopbxqServices.md) — 원장조회 서비스 코드
+- [DataGuard_PlatformGuide.md](DataGuard_PlatformGuide.md) — 송신 메모리 변조 대응(암호화 직전 검사)
+- `tools/tr_usage/` — 생성 스크립트(`run.sh`), `data/` 중간 결과

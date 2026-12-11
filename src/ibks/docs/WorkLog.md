@@ -2,7 +2,7 @@
 project: ibks
 category: worklog
 status: 진행중
-updated: 2026-11-25
+updated: 2026-12-11
 ---
 
 # 작업 일지 (하루 성과 / 다음 계획)
@@ -11,6 +11,10 @@ updated: 2026-11-25
 
 - [사용법](#사용법)
 - [다음 할 일 (누적)](#다음-할-일-누적)
+- [2026-12-11 (금)](#2026-12-11-금)
+- [2026-12-10 (목)](#2026-12-10-목)
+- [2026-12-08 (화)](#2026-12-08-화)
+- [2026-12-07 (월)](#2026-12-07-월)
 - [2026-12-04 (금)](#2026-12-04-금)
 - [2026-12-03 (목)](#2026-12-03-목)
 - [2026-12-02 (수)](#2026-12-02-수)
@@ -42,6 +46,13 @@ updated: 2026-11-25
 
 ## 다음 할 일 (누적)
 
+### US_ENC 송신 암호화 전면 적용 — 네이티브 소스 ([US_ENC_Rollout.md](US_ENC_Rollout.md))
+
+- [ ] **(12-12~13 주말, 집)** 시작 시 사용자에게 범위(전체 TR vs 민감 TR 우선)·방식(호출부 개별 vs 래퍼 일괄)·P3 포함 여부·직접수정/코드제시 확인 → [US_ENC_Rollout.md §5](US_ENC_Rollout.md#5-시작-전에-정할-것--주의할-것)
+- [ ] P1 27개 (원장·비밀번호 TR 평문) — 첫 대상 IB202200 `sendTR`(MainWnd.cpp:1275 `US_PASS` 고정, PIBOSJG2/PIBOFJGO 비밀번호 평문) → IB100300(`pibopswd`·`pibopbxq`) → IB100600(주문 `stat = 0`)
+- [ ] 정보계 TR(`pooppoop` 등) `US_ENC` 서버 수용 테스트 3~5개 → 결과 보고 P2 65개 일괄
+- [ ] 매 프로젝트 `[SENDENC] req=1 enc=1` 로그 확인 + `tools/tr_usage/run.sh` 재실행 + Rollout §9 기록
+
 ### AxisAgent / HTS 감시 ([AxisAgent.md](AxisAgent.md))
 
 - [ ] 운영 소스 반영 전에 diff 확인 (오늘 이전부터 커밋 안 된 변경이 섞여 있음; `AxisAgent.rc`는 UTF-16)
@@ -63,6 +74,7 @@ updated: 2026-11-25
 - [ ] 배포: `newstab`과 `MapDlg`(VERSION 5) 반드시 동시 배포 (MapDlg만 먼저 나가면 v5 저장돼 브릿지 자동 체크 안 됨)
 - [ ] (선택) `MapDlg.cpp` 3963줄 주석의 원래 값 정정 (`11111101…` → 실제 `10111101…`)
 - [ ] 전체 맵화면 신규뉴스 관련 브릿지뉴스 조회 구분자 확인: `pibo7710`, `pibo7711`, `bo20010a`, `bomystns`
+- [x] (12-09) 브릿지 노드 클릭 시 "수신 데이터 오류" 수정: 언론사 TR key가 1부터 증가해 브릿지=15가 `type_content`(15)와 충돌 → `TRKEY_MEDIA_BASE 40`/`IS_MEDIA_KEY`(tr_data.h), ikey 시작값·수신큐 필터(914)·리스트 분기(1171) 반영, 개발기 확인 OK
 
 ### HTS 송신 보안 — 메모리 변조 대응 (클라이언트 한정)
 
@@ -71,12 +83,13 @@ updated: 2026-11-25
   - [ ] 서버팀 확인: 조회전용에 ENX를 내리는 게 의도된 정책인지, 조회전용 세션(termN 끝자리 1, menu HTS010)에서 AXISENCX 키 교환·암호 TR 처리 가능한지
   - [ ] 결정: A 서버가 조회전용 flag를 `0x21`(ENC+CAX)로 / B 클라이언트가 ENX 무시(904·960·1010·송신 조건, 테스트 서버 선검증 필수) / C 조회전용에서 OP_ENC 화면 송신 차단 또는 개인정보 화면을 조회전용 메뉴에서 제외
 - [ ] **DataGuard.dll 모듈화** (`ibks/DataGuard/DataGuard/`, MFC 일반 DLL·자동화 없음·MultiByte, 출력 `src/release/DataGuard.dll`) — 4-3·4-4·USERID·`SessionClearKind`까지 완료(2026-11-17), 현재 `DG_VERSION 2`. **2026-12-04 정부 요청으로 확대**(서비스 70~80개, 계좌·ID·주민번호·전화번호) → [2026-12-04](#2026-12-04-금) 참고
-  - [ ] **(다음) 12-04 변경분 테스트**: DataGuard.dll 빌드 → `[DG] rules=1 fields=1`·`GetApi request=1 dll=2 -> OK` / 고객 ID `login staff=0 -> check ON` + SACMT289 `own=1/0`·BLOCK 차단 / 사번 ID `staff=1 -> check OFF`(Check·Common 로그 없음) / 고객→직원 재로그인 전환 / 임시 규칙으로 `reason=no-session`·`reason=range` 확인 후 원복 / DLL 제거 시 `load FAILED -> fail-open`
+  - [ ] **(다음) HTS 실경로 테스트** (테스트 앱 `ibks/TEST_DLL`에서는 PASS/LOG·직원 자동/지정·fail-open 확인 완료, 12-07): Wizard(`CheckSend` 적용) 빌드 + v3 DLL을 axis.exe 폴더에 → 고객 ID 로그인 `login staffAuto=0 type=0 -> check ON` → SACMT289 화면(IB820850 또는 사용자 테스트 화면) `[DG][Check] off=390 own=1`·`off=414 own=1`, 다른 계좌 `own=0 mode=1`. DebugView 필터 `*[DG]*;*LEDGERCHK*`
+  - [ ] DLL `DG_TEST_LOG`(①~⑨: 테스트 빌드만 평문 `val=`, `[DG][Result] fields= mismatch=` 요약, Shape 위치 이동) 적용
   - [ ] **(다음) 소스 분석 확실히**: 기준값 입력 경로 전수 확인(Sign·AddRegistry·SetAccounts·RemoveRegistry·cbonly), 직원 판정(로그인 ID 전부 숫자, `'9'` 시작=객장 시세전용) 맞는지, 보호 서비스 offset 산정 방식
   - [ ] 전화번호 infox 필드 index 확인(**마스킹 필수**, LoginSequence.md에도 값 기록 금지) → Wizard Guard.cpp `m_dg.AddTab(DG_PHONE, …)` 주석 해제
   - [ ] 서비스 70~80개 목록 수령 → `DataGuard/Rules.h`에 행 추가 (서비스별 `svcd / kind / off = 384 + 앞 입력필드 LEN 합 / 선택입력(DGF_EMPTY_OK) / LOG·BLOCK`)
-  - [ ] 플랫폼 개발자 적용 안내서 작성: `h/DataGuardApi.h` + `h/DataGuardClient.h` + 호출 9곳(include·멤버·Load·Sign 3줄·계좌/초기화 5곳·Stream Check). 고객 반영은 플랫폼 개발자 소스
-  - [ ] 배포: `axWizard.ocx` + `DataGuard.dll` **반드시 동시** (새 ocx는 version 2 요청 → 옛 DLL이면 NULL → fail-open으로 검사 전부 꺼짐. 옛 ocx + 새 DLL은 정상)
+  - [ ] 플랫폼 개발자 안내서 [DataGuard_PlatformGuide.md](DataGuard_PlatformGuide.md) 전달 (12-07 작성·v3/`SetUserType`/`CheckSend` 반영, 줄번호 열 제거). 전달 전 HTS 실경로 테스트 결과 확인
+  - [ ] 배포: `axWizard.ocx` + `DataGuard.dll`(v3) 함께. 래퍼는 `getApi(1)` + `DG_HAS`라 옛 DLL이면 `ClearKind`/`SetUserType`만 무시되고 나머지 정상
   - [ ] BLOCK 전환 판단: 운영 LOG 기간 동안 `[DG][Common]`(ID 불일치) 0건 확인. 나오면 usid에 로그인 ID가 아닌 값을 넣는 화면 → 화면별 확인
   - [ ] 2차: CTRL/DLL/`ServiceEx` 송신 경로 적용(지금은 Stream.cpp `TH_LEDGER` 맵 송신만), 수신 검증(`DG_RECV`), DLL 무결성 확인(서명/해시), 해시 재생성 경로를 로그인으로 제한(`AddRegistry(datB,datL)` Dll.cpp:116·Event.cpp:372) (직원 예외는 12-04 DLL에 반영, 테스트 남음)
   - [ ] 세션 후보 추가 검토: `[AddRegistry] COMBO[n]` 목록 로그 확인, infox IP 필드 ↔ ledger `pcip`/`puip`(NAT 오탐 우려), `name`(본문에 이름 싣는 서비스 있을 때만). `termN`은 접속마다 바뀌어 제외
@@ -112,9 +125,9 @@ updated: 2026-11-25
 
 ### 티커 뉴스 — 브릿지경제 추가 (axiscm + sm)
 
-- [ ] `DLL/axiscm/AxCommon.cpp:709` `newsSource[]`의 `"뉴스웨이",` 뒤에 `"브릿지경제",` (반드시 맨 뒤 — 저장값=목록위치+1)
-- [ ] `DLL/sm/Pane.cpp:3468` 다음 줄 `case 16: index = 18; break;` (저장값 16 → GUBN 18, GUBN은 7710과 같은 가정)
-- [ ] 설정 화면(`axiscp` `SetTickInfo`) 목록 16개 표시 확인, `axiscm.dll`+`sm.dll` 동시 배포
+- [x] (12-09 사용자 적용, 설정화면 목록 표시 확인) `DLL/axiscm/AxCommon.cpp:709` `newsSource[]`의 `"뉴스웨이",` 뒤에 `"브릿지경제",` (반드시 맨 뒤 — 저장값=목록위치+1)
+- [x] (11-13 커밋에 이미 반영) `DLL/sm/Pane.cpp:3468` 다음 줄 `case 16: index = 18; break;` (저장값 16 → GUBN 18, GUBN은 7710과 같은 가정)
+- [ ] 서버 실시간 뉴스 필드41 브릿지 구분값=18 확인 후 티커 수신 테스트, `axiscm.dll`+`sm.dll` 동시 배포
 
 ### VBScript 지원 중단 대응 ([VBScriptDeprecation.md](VBScriptDeprecation.md))
 
@@ -170,7 +183,7 @@ updated: 2026-11-25
 - [ ] (참고) IB212800 `WebLink.strLog` 속성은 어느 소스에도 없음
 - [ ] **웹 담당 문의 (IB980002 8414 로그인 페이지)**: 12-02 운영 ID 로그인 + 새 DLL, 운영 전체 재설치(기존 DLL) 모두 `serviceWrapper → ISR00070 → regular.jsp` 동일 → **CX_WEBEDGE는 기획대로 동작, 원인은 웹 서버/화면 쪽**. 문의: ① LoadService/serviceWrapper가 auth를 성공 처리했는지 ② ISR00070이 regular.jsp로 보낸 이유(세션 없음/인증 수준) ③ HTS 연동으로 열리는 화면인지. 로그인만 필요한 다른 웹 화면으로도 비교. (운영 테스트는 기록이 남으니 개발기에서)
 - [ ] (보안·배포 근거) **기존 운영 DLL은 `[EDGE] FrameNavigationCompleted strUrl=[...]`에 auth 전체 평문 출력** → 고정키 XOR라 id/접속비번 복원 가능. 새 DLL(`LogUrl` 마스킹) 배포 필요
-- [ ] **(주중, 집) 운영 반영 테스트**: 맵 수정 없이 운영 `dev\CX_WEBEDGE.DLL`만 오늘 최종 빌드로 교체(원본 백업 `CX_WEBEDGE_.DLL` = 11-23본과 동일 확인). 8414(IB980002 `Navigate2 1`) → **IB980004 `Navigate2 3, u`(오늘 미테스트, IE 경로는 신규·https 보정 없음)** → IB212800(`Seturl2`·뒤로/앞으로) → `BrowserPopup` 맵(IB498973/IB610900). 문제 시 `CX_WEBEDGE_.DLL`로 원복
+- [ ] **(주중, 집) 운영 반영 테스트** (12-07: 집 노트북 개발 빌드 로그인 정상까지 확인, 운영 DLL 교체는 남음): 맵 수정 없이 운영 `dev\CX_WEBEDGE.DLL`만 오늘 최종 빌드로 교체(원본 백업 `CX_WEBEDGE_.DLL` = 11-23본과 동일 확인). 8414(IB980002 `Navigate2 1`) → **IB980004 `Navigate2 3, u`(오늘 미테스트, IE 경로는 신규·https 보정 없음)** → IB212800(`Seturl2`·뒤로/앞으로) → `BrowserPopup` 맵(IB498973/IB610900). 문제 시 `CX_WEBEDGE_.DLL`로 원복
 - [ ] [IEWnd.cpp:440](../../CONTROL/CX_WEBEDGE/IEWnd.cpp#L440) `MakeFinalUrl` 로그 `ILOG("url=[%s]", (LPCTSTR)LogUrl(url))`로 마스킹 반영 확인 (12-02 테스트 중 auth 평문 출력됨 — 해당 로그 줄 삭제)
 - [ ] CIEWnd 정리: `PopupUrl`의 미사용 `hRet`, 이제 아무도 안 쓰는 `EmbedGet(..., FALSE)` 경로
 - [ ] (선택) [EdgeWnd.cpp:823](../../CONTROL/CX_WEBEDGE/EdgeWnd.cpp#L823) 주석 `// CAxBrowser (IE) URL navigate, not CEdgeWnd::Navigate2(gubn)`
@@ -212,6 +225,8 @@ updated: 2026-11-25
 
 - [ ] (CX_WEBEDGE 끝난 뒤) axis-protocol-master 3장 AXIS HEADER(`h/axis.h` `_axisH`: msgK/stat/auxs/winK/unit ↔ MSGK/ACTF/CHKF/XWIN/YWIN)부터 한 장씩 대조. 1~2장(G/W HEADER = `_fmH`, `sock/Stream.cpp`)은 11-26 완료
 - [ ] 이후 fms-rts-format → oop-cases → ledger-plaintext-census 순
+- [ ] **(12-09 오전)** 업체 플랫폼 설치본 HSolution(`D:\util\HTS\HSolution`) 분석 이어서: `ibks/docs/` 문서화 또는 우리 맵/VBScript ↔ HSolution `.xms`/JavaScript 1:1 대응표 (어느 쪽부터 할지 사용자 선택)
+- [ ] (부차) [CertifyArchitecture.md §7](CertifyArchitecture.md) 에 신규 엔진(`DF_MD_CERTSIGN`, `m_pCSSign` 축약서명) 경로 반영 — 현재 벤더 OCX 기준만 있음
 
 ### 클라우드 로그인 유도 팝업 (IB820850 → IB9999AE → IB9999AF, 작업 폴더 `D:\src\IBKS\기획\클라우드유도`)
 
@@ -223,6 +238,90 @@ updated: 2026-11-25
 ### CX_Symbol — 실시간 VI 처리 (2016 화면)
 
 - [ ] 2016 화면에서 CX_Symbol 실시간 VI 발동/해제 처리 확인 (참고: 2026-08-27 `m_jinfo` 실시간 alert 미갱신 수정 건)
+
+### 공동인증서 고도화 — SignKorea 클라이언트 모듈 10.0.9.9 (`D:\src\IBKS\기획\공동인증서 고도화\6. HTS DLL 모듈`)
+
+- [ ] **(다음, 12-11) 공동인증 로그인 플로우부터 다시 이해**: 로그인 → `CGuard::Certify`/`OnCertify` → `CCertifyCtrl::CertifyFull`(`sk_if_CertSetSelectExt` → `SignDataWithR`) → `CertifyName`/`CertifyId` → `OnSign` → `AddRegistry` CA → `caOKx→caRUN` (참고 [CertLogin_3Ways.md](CertLogin_3Ways.md))
+- [ ] 남은 테스트 (새 OCX + 10.0.9.9): 클라우드 로그인, 이체 등 TR 서명(`Certify(TR-sign) local sign OK signedLen=`), 비번 오류횟수·취소
+- [ ] (확인용) 운영 OCX + 새 DLL에서 **클라우드 로그인** — `CloudConfig` 값전달 크기 불일치 위험이 가장 먼저 드러날 곳
+- [ ] 3072비트 테스트 인증서 사인코리아에 요청 → signedLen 실측(추정 2.2~2.4KB, HEX 4.5~4.8KB), Wizard caFULL `wb[8K]` 여유 확인
+- [ ] 서버 담당: 3072비트 서명 검증·서명 길이 필드 지원 여부
+- [ ] 플랫폼 개발자 전달: **axCertify 소스 수정 없음**, CaLib 헤더 2 + lib 2 교체 후 재빌드, OCX + SK DLL 10개 동시 배포
+- [ ] (12-11 결정) 재빌드 OCX + 10.0.9.9를 **개발기에 반영해 여러 사람이 쓰면서 추이 관찰** → ID/PC인증서/클라우드 로그인, 이체 서명, 인증서 관리 메뉴 이상 여부 수집. 원복 세트 = 이전 OCX + `CaLib/back_261210` DLL 전체
+- [ ] 개인 엔진 `ibks/certsign` 재사용 시 `include`/`lib`를 10.0.9.9로 교체 후 재빌드 (현재 실행폴더 certsign.dll 이름 변경해 둔 상태)
+- [ ] 업무 결정 대기: 14세 미만 클라우드 가입(`USE_MINOR`), 해외번호 인증(`AbroadPhone`, CertifyCtrl.cpp 1797 주석)
+- [ ] `클라이언트버전별_기능대조표--V10,0,9,9.hwp` 내용 정리(PDF/텍스트 변환 필요)
+
+### Open API (IBKSConnector.ocx) — 무결성 검사 (`OCX_INTEGRITY_ENFORCE`)
+
+- [ ] (다음 패치) `S_PIDOVERS` 해시 대상 경로를 `m_home\exe` → `GetRootPath()`(실제 로드된 OCX 폴더)로 변경. 수정: `filename.Format("%s\\IBKSCONNECTOR.OCX", (LPCSTR)GetRootPath());` + `integrity file=[..] home=[..]` 비교 로그. 먼저 `ENFORCE 0`으로 두 경로 동일 여부 확인 후 반영 (토러스 확인 끝난 상태라 이번 패치에선 제외)
+- [ ] 이번 패치(`ENFORCE 1`) 반영 전: DebugView로 `integrity result nrec` 실측(12-09 서버 미등록 상태에서 `nrec=[1] module=[IBKSCONNECTOR.OCX]` 확인 → 불일치 쪽 OK; 서버 등록 후 `nrec=0` 확인 남음), Themida 처리 후 최종 OCX 해시를 서버 등록, 토러스 OCX와 자사 배포 OCX가 같은 파일인지(서버가 해시 1개만 받는지) 확인
+- [ ] 이후 OCX 패치마다 서버 해시 동시 갱신을 운영 절차에 포함
+- [ ] 참고(미수정): `C_PIDOVERS` 서버오류(ecod) 미검사·응답 타임아웃 없음, `GetFileSHA256` 예외시 미초기화 반환
+
+---
+
+## 2026-12-11 (금)
+
+### 한 일
+
+- **TR(서비스) 사용 전수 조사** (12-10 시작): 맵 6,744개 + 소스 전체 → TR 760개. [TR_Usage.md](TR_Usage.md)/[TR_Usage.csv](TR_Usage.csv) (TR 기준), [TR_ByProject.md](TR_ByProject.md) (프로젝트 기준: TR·원장·암호화·사용 서비스)
+- **암호화 판정** 추가: 맵 `OP_ENC`/스크립트 mode, 소스 `US_ENC`(근처 4줄 + 송신 래퍼 `stat` 추적). 래퍼 누락으로 IB0000A1이 N으로 나오던 문제 수정, 요약 열을 Y/N/N?/? 로 분리
+- **원장 판정·서비스(svcd)** 추가: pibopbxq=조회공통, 그 외 TH_LEDGER 14개 TR. `ledger.svcd` 서비스 602개(맵 trxH + 스크립트 `LEDGER.Svcd` + 소스 문자열) → [TR_LedgerSvcd.csv](TR_LedgerSvcd.csv), TR_Usage §8
+- 발견: IB202200 `sendTR`이 전부 `US_PASS`(평문) — 직원 비밀번호 실리는 PIBOSJG2/PIBOFJGO도 평문 (CX_INTEREST는 `US_ENC|US_KEY`). IB100300 `pibopswd`, IB100600 주문 `stat = 0` 등
+- **주말 작업 문서화**: [US_ENC_Rollout.md](US_ENC_Rollout.md) (배경·수정 패턴·결정 사항·작업 순서·검증·프로젝트 99개 목록) + [US_ENC_Worklist.csv](US_ENC_Worklist.csv). 생성 스크립트를 `tools/tr_usage/`(run.sh + data/)로 저장소에 보관
+
+### 다음 할 일
+
+- 주말(집): US_ENC 적용 시작 — 누적 목록 "US_ENC 송신 암호화 전면 적용" 참고
+- 월요일: 공동인증서 고도화 남은 테스트(클라우드·TR 서명), CX_WEBEDGE 비교
+
+---
+
+## 2026-12-10 (목)
+
+### 한 일
+
+- **공동인증서 고도화 모듈 도착·분석** (SignKorea 10.0.9.9 + 샘플 BetaNetCloudHTS): RSA 3072 지원으로 구조체 증가(`ExtCertInfo` signature/publicKey 1600, `SD_API_CONTEXT` 키·인증서 3072 → `SD_API_CONTEXT_NEW`, `SIGNEDMSG_INFO_V2`, `CERTKEY_CONTEXT`), `CloudConfig`에 14세 미만 필드 4개, API는 추가만(삭제 없음). axCertify가 `m_contextNew` 멤버 보유 + `CloudConfig` 값전달 → **DLL만 교체 불가, 재빌드 필요**. axis.exe는 `sk_if_` 미사용
+- **사용자 작업**: `certify_cloude_log/CaLib` 헤더2·lib2 교체(이전본 `CaLib/back_261210`, 운영 DLL 10.0.6.6 세트 포함) → axCertify.ocx 빌드 OK(수입 DLL `SKComdIF.dll`, 사용 함수 28개 모두 10.0.9.9에 있음) → `D:\util\HTS\IBK_SMART\exe`에 OCX + SK 10개 적용(버전 전부 일치 확인)
+- **첫 시도 인증 오류 원인**: 실행폴더 axWizard(개인 빌드 `DF_MD_CERTSIGN`)가 `certsign.dll`(10-12 빌드, 2월 헤더) 경로를 탐 → `[CertSign] SelectInteractive rc=3`. certsign.dll 이름 변경 → axCertify 경로로 **PC 인증서 로그인 정상**(`sk_if_CertSetSelectExt success=1`, `signedLen=1929` = 기존 2048비트와 동일, `caRUN`까지)
+- **운영 axCertify.ocx(구 헤더 빌드) + 새 DLL도 로그인 됨**: 넘친 부분이 `m_ca`/`m_nBytes`/`m_pBytes` 앞부분이라 이후 재기록돼 우연히 무사 → 클라우드(`CloudConfig`)·3072 인증서·재선택 시 위험은 남음 → 정식 배포는 재빌드 OCX 필수
+- 백업 세트 확인: 2월 헤더·lib는 10.0.6.6 DLL보다 약간 새 버전(lib에만 있는 함수 5개, `AbroadPhone` 포함 → 그래서 1797행 주석으로 추정). 구조체 크기는 10.0.6.6과 일치
+- CX_WEBEDGE 사무실/집 차이: 잘 되는 사무실 PC 로그(다른 직원 계정, 메뉴 5960 → IOS00001 도달) 확인. 비교 대상이 달라(메뉴 8414 vs 5960, 계정 다름) 판단 보류. `signkorea library.html`/`127.0.0.1:14098`은 정상 로그에도 나옴 → 실패 신호는 `regular.jsp` 이동뿐
+
+### 다음 할 일
+
+- 12-11: 공동인증 로그인 플로우부터 소스로 다시 이해 → 남은 테스트(클라우드·TR 서명). 누적 목록 "공동인증서 고도화" 참고
+- CX_WEBEDGE: 잘 되는 PC에서 같은 계정으로 8414 / 내 인증서로 5960·8414 비교
+
+---
+
+## 2026-12-08 (화)
+
+### 한 일
+
+- **Sourcetree 스태시 사용법 안내**: untracked 포함 전체 스태시는 터미널 `git stash push -u`; 사용자가 스태시 → 적용으로 복원 확인
+- **주문 축약서명 위치 확인 (Wizard, 소스 수정 없음)**: [Stream.cpp:1481](../Wizard/Stream.cpp) `OP_CERTIFY` 맵이면 송신 직전 `m_guard->Certify(...)` → [Guard.cpp:4874](../Wizard/Guard.cpp) `CGuard::Certify(char*, int&, CString)`: 자동서명/필수재확인맵(`m_csEmaps`) 판단 → `m_pCSSign`(인증서 미포함 서명) → 원문 뒤에 붙임, 실패 시 벤더 OCX `DI_CA`. [CertifyArchitecture.md §7](CertifyArchitecture.md)은 신규 엔진 경로 미반영
+- **업체 플랫폼 설치본 HSolution 정적 분석** (`D:\util\HTS\HSolution`, 현대차증권, itgenv/itglib=아이티젠): 전부 x86, MFC VS2019(mfc140). 화면 `.xms` 3,555개 = ZIP(로컬헤더 시그니처 `PK\3\4`→`AF B4 FC FB`) 안의 UTF-8 XML(MAP_INFO/CONTROL_INFO 약 45종/TRIO_INFO TR 레이아웃/SCRIPT_INFO **JavaScript, V8**). 스크립트 API `TRANMANAGER.RequestData("TR")`(약 8천 회), `Form.*`. 복잡 화면은 `screen\scr*.dll` 102개. 보안: SignKorea(정적 링크)·Yettiesoft 클라우드·ASTx·Xecure 2.0. 지적점: 64bit 불가(3rd party 전부 32bit), 구버전 lib(nsldap 1.1, msvcr90), 리소스 `TODO: <회사 이름>` 35개. 추정(미확인): 2006년부터의 화면 다수가 `let` 사용 → 2025년 JS 일괄 변환 가능성
+
+### 다음 할 일
+
+- 12-09 오전: HSolution 분석 문서화 또는 맵/VBScript 대응표 (누적 목록 "2027 HTS 고도화" 참고). 풀어둔 XML은 스크래치 폴더라 사라졌을 수 있음 → 필요하면 다시 풀기
+
+---
+
+## 2026-12-07 (월)
+
+### 한 일
+
+- **CX_WEBEDGE 집 노트북 확인** (주말, 사용자 보고): 노트북에서 **개발 빌드**로 CX_WEBEDGE 빌드 → **공동인증서·ID 로그인 모두 정상**. 운영 `dev\CX_WEBEDGE.DLL` 교체 테스트(IB980004 `Navigate2 3` 포함)는 아직
+- **DataGuard 마무리 (사용자 수정, 코드는 Claude 제시)**
+  - 플랫폼 개발자 안내서 [DataGuard_PlatformGuide.md](DataGuard_PlatformGuide.md) 작성 (기준 `Wizard_test`=`Wizard_20240827`)
+  - 테스트 앱 `ibks/TEST_DLL/TEST_DLL` (MFC 대화상자, MultiByte): 로드/언로드, ADD/REMOVE/ClearKind/Clear, CHECK(서비스·계좌·아이디·주민 → 가짜 ledger), 직원/고객 콤보. 핸들러마다 Wizard 적용 예시 주석
+  - Rules.h: SACMT289에 계좌 `{414, 20, DG_ACCOUNT}` 추가 (390 = 384 + INA 5 + TrxTp 1, IB820850 IOORDER)
+  - **v3**: `SetUserType(DG_USER_AUTO/CUSTOMER/STAFF)` (지정값이 숫자ID 자동판정보다 우선, `Clear()`가 AUTO로 복귀), 래퍼 `CheckSend(data,len)`(ledger svcd@12 직접 읽음, `ledger.h` 불필요) — Wizard Stream.cpp도 `CheckSend` 적용
+  - **Common(usid) 검사는 Rules.h에 있는 서비스에만** (`FindRule`을 lock 앞으로, 규칙 없는 서비스는 검사 0)
+  - 테스트 앱 실측 OK: 본인 PASS / 계좌·아이디·주민 불일치 LOG / 규칙 없음·no-session·fail-open PASS / 직원 지정·고객 지정 전환
 
 ---
 
