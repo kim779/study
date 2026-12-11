@@ -17,6 +17,7 @@ updated: 2026-12-11
 - [6. 수정 불필요 (이미 암호화)](#6-수정-불필요-이미-암호화)
 - [7. 테스트 방법](#7-테스트-방법)
 - [8. 화면별 원장 서비스(svcd) 암호화 현황](#8-화면별-원장-서비스svcd-암호화-현황)
+- [9. 확정 대상 목록 (사용자 추림, 2026-12-11)](#9-확정-대상-목록-사용자-추림-2026-12-11)
 - [관련 문서](#관련-문서)
 
 ---
@@ -359,6 +360,37 @@ OpenAPI 제외. `Y` 원래 암호화 · `Y(수정)` 이번에 수정 완료 · *
 | IBK_DRFN/ProjSrc | SONAQ052 | 주식 잔고 | DrCommon/TreeListMng/AgentTreeList.cpp:3747 | **N** |
 | | SONBQ021 | PIBOFJGO | AgentTreeList.cpp:3687 | **N** |
 | | SONAQ200 · SONBQ101 · SONBT001 | – | WndAssistIndexManager.cpp 송신 줄 주석(4998/5003/5314), 응답 분기만 남음 | - |
+
+## 9. 확정 대상 목록 (사용자 추림, 2026-12-11)
+
+기준: **원장(pibopbxq 계열) 서비스만** 대상. 잔고조회 PIBOSJGO/PIBOSJG2(SONAQ052/SONAQ452), PIBOFJGO(SONBQ021)는 포함.
+비원장 TR(pibopswd, pihocust, pidoseta, bo221199, pidomemo, pidomyst, PIHOFCHG/PIBOFCHG 등)은 이번 범위에서 제외.
+"현재"는 수정 전 기준 값이며, 오늘 수정한 화면(IBXXXX01·IB202200·IB300200)도 N으로 적었다.
+
+| 프로젝트 | 서비스(svcd) | 현재 |
+|---|---|---|
+| APPL/IB0000A3 - 인쇄 | SDPAQ911 · SDPBQ005 · SONBQ750 · SDPBQ001 · SONAQ001 · SDPNQ002 · SDPBQ905 | N |
+| APPL/IB0000x2 - DDE엑셀시세연동 | SONAQ052 | N |
+| APPL/IB100300 - 주식클릭주문(운영) | SACMT238 · SONAQ200 · SONAQ222 | N |
+| APPL/IB110600 - 주식실시간매매현황 | SACMT238 | N |
+| APPL/IB202200[멀티쓰레딩] | SONAQ452 · SONBQ021 | N (오늘 수정) |
+| APPL/IB300200 - 선물옵션클릭주문(운영) | SACMT238 · SONBQ101 | N (SONBQ101 오늘 수정) |
+| APPL/IB300800+-+선물옵션스탑로스 | SACMT238 · SONBQ021 | N |
+| APPL/IB310600 - 선물실시간매매현황 | SACMT238 | N |
+| APPL/IB315400 - 상품선물옵션복수계좌설정 | SONBQ743 · SONBQ744 | N |
+| APPL/IB885200 - 주식클릭주문 | SONAQ200 | N |
+| APPL/IBXXXX00-선옵잔고(운영) | SONAQ052 · SONBQ021 | N |
+| APPL/IBXXXX01-운영 | SONAQ452 · SONBQ021 | N (오늘 수정) |
+| APPL/IBXXXX02 | SONAQ052 · SONBQ021 | N |
+| AXIS | SACMQ101 · SAMFQ014 | N |
+| CONTROL/CX_INTEREST(운영) | SONAQ452 · SONBQ021 | N |
+| CONTROL/Cx_NotifyEx | SONBQ021 | N |
+| CONTROL/ibk_chart_dll_20220831 | SONAQ052 · SONBQ021 | N |
+| IBK_DRFN/ProjSrc | SONAQ052 · SONAQ200 · SONBQ021 · SONBQ101 · SONBT001 | N |
+
+확인 메모
+- IBK_DRFN의 SONAQ200 · SONBQ101 · SONBT001은 송신 줄이 주석 처리되어 실제로 나가지 않는다(§8). 실제 수정 지점은 SONAQ052(3747)·SONBQ021(3687) 두 곳.
+- IB100300의 `pibopswd`(TN_CHECKPSWD, MapWnd.cpp:2837)는 비원장이라 빠졌지만 **비밀번호 자체를 보내는 TR**이다. 범위 밖이어도 같은 한 줄 수정이라 포함 여부 재검토 권장.
 
 ## 관련 문서
 
