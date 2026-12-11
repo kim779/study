@@ -416,6 +416,7 @@ puserTH->stat = iStat | US_ENC;
 
 ## 관련 문서·도구
 
+- [US_ENC_ChangeList.md](US_ENC_ChangeList.md) — **프로젝트별 실제 수정 내역** (before/after, 29개 프로젝트)
 - [TR_ByProject.md](TR_ByProject.md) — 프로젝트별 TR·원장·암호화 판정
 - [TR_Usage.md](TR_Usage.md) — TR 기준 전체 현황(맵+소스), 원장 서비스(svcd)
 - [PibopbxqServices.md](PibopbxqServices.md) — 원장조회 서비스 코드
