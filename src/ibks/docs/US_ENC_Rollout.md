@@ -327,6 +327,7 @@ puserTH->stat = iStat | US_ENC;
 | 날짜 | 프로젝트 | TR(서비스) | 변경 (파일:줄) | 빌드 | 로그 (req/enc/enx) | 화면 | 비고 |
 |---|---|---|---|---|---|---|---|
 | 12-11 | APPL/IBXXXX01-운영 | PIBOSJG2 (주식 잔고), PIBOFJGO (선옵 잔고), PIHOFCHG (선옵 미체결) | MapWnd.cpp:700 / 736 / 1053 — `sendTR(…, 0 → US_ENC, …)` | ✅ | PIBOSJG2 ✅ (AxisChaser: 본문 암호화 확인) / PIBOFJGO ☐ / PIHOFCHG ☐ | ☐ | 리뷰 OK, 활성 송신 3곳 전부 적용(프로젝트 완료). POOPPOOP(1981)는 `/* */` 주석 블록 안이라 송신 안 함 — 되살릴 경우 5번째 인자에 `US_OOP`를 넘기는 버그(4번째가 stat) 주의 |
+| 12-11 | APPL/IB190000 - 복수계좌그룹편집 | piboPBxQ (SDLDQ003 그룹/계좌 조회, SDLDT003 저장) | 수정 불필요 — MapWnd.cpp:128/228/1321/1602 모두 `SendTR("piboPBxQ", US_ENC, …)`, 래퍼 AxisExt.cpp:100 `udat->stat = type` | - | ✅ (사용자 확인) | | 원래 암호화. 다른 송신 없음 |
 
 ## 10. 서비스별 적용 현황
 
