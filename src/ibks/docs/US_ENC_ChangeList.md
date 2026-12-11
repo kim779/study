@@ -16,6 +16,7 @@ updated: 2026-12-11
 - [5. 수정 권장 (정보계 · 결정 필요)](#5-수정-권장-정보계--결정-필요)
 - [6. 수정 불필요 (이미 암호화)](#6-수정-불필요-이미-암호화)
 - [7. 테스트 방법](#7-테스트-방법)
+- [8. 화면별 원장 서비스(svcd) 암호화 현황](#8-화면별-원장-서비스svcd-암호화-현황)
 - [관련 문서](#관련-문서)
 
 ---
@@ -27,7 +28,7 @@ updated: 2026-12-11
 | 구분 | 프로젝트 수 | 수정 줄 수 |
 |---|---|---|
 | 수정 완료 (사용자 수정, 리뷰 완료) | 3 | 7 |
-| 수정 필요 — 계좌·비밀번호·원장·주문·잔고 | 15 | 약 40 |
+| 수정 필요 — 계좌·비밀번호·원장·주문·잔고 | 18 | 약 40 |
 | 수정 불필요 — 이미 `US_ENC` 또는 시세 TR만 사용 | 11 | 0 |
 
 | # | 프로젝트 | 상태 | 수정 위치 |
@@ -300,6 +301,58 @@ AXIS의 PIBOSISE/PIBOTICK(시세·티커), pihoerpt(오류 리포트), GOOPPOOP(
 5. 시세 TR(`pooppoop` 등)은 체이서에 평문으로 보여야 정상.
 6. 정보계 TR 첫 적용 시(bo221199, pidomyst 등)·`US_OOP|US_ENC` 조합(CX_INTEREST) 첫 적용 시 서버 응답 정상 여부를 먼저 1건 확인.
 7. 결과는 [US_ENC_Rollout.md §9 진행 기록](US_ENC_Rollout.md#9-진행-기록)에 기록.
+
+## 8. 화면별 원장 서비스(svcd) 암호화 현황
+
+OpenAPI 제외. `Y` 원래 암호화 · `Y(수정)` 이번에 수정 완료 · **`N`** 평문(§4 수정 필요) · `-` 소스에 있으나 송신 안 함(주석/미사용).
+
+| 프로젝트 | 서비스(svcd) | 송신 TR | 송신 위치 | 암호화 |
+|---|---|---|---|---|
+| APPL/IB0000A3 - 인쇄 | (호출 측이 넘김) | PIBOPBXQ | MainDlg.cpp:557 → 87 `US_PASS` | **N** |
+| APPL/IB0000x2 - DDE엑셀시세연동 | SONAQ052 | PIBOSJGO | MapWnd.cpp:2898 | **N** |
+| APPL/IB100300 - 주식클릭주문(운영) | SACMT238 | pibopbxq | MapWnd.cpp:3296 | **N** |
+| | SONAQ200 | pibopbxq | MapWnd.cpp:2391, 2519, 2922 | **N** |
+| | SONAQ222 | pibopbxq | MapWnd.cpp:2468 | **N** |
+| APPL/IB110600 - 주식실시간매매현황 | SACMT238 | piboPBxQ | MapWnd.cpp:735 | **N** |
+| APPL/IB202200[멀티쓰레딩] | SONAQ452 | PIBOSJG2, piboPBxQ | treewnd.cpp → MainWnd.cpp:1277 | Y(수정) |
+| | SONBQ021 | PIBOFJGO, piboPBxQ | treewnd.cpp → MainWnd.cpp:1277 | Y(수정) |
+| APPL/IB300200 - 선물옵션클릭주문(운영) | SACMT207 | piboPBxQ | MapWnd.cpp:2449 (`USE_SACMT207` 미정의) | - |
+| | SACMT238 | piboPBxQ | MapWnd.cpp:2405, 2482 | Y |
+| | SOFSQ220 | pibopbxq | MapWnd.cpp:1836~1850 (주석 블록) | - |
+| | SONBQ101 | PIBOPBXQ | MapWnd.cpp:1824, 1828 | Y(수정) |
+| APPL/IB300800+-+선물옵션스탑로스 | SACMT238 | piboPBxQ | MainWnd.cpp:4951 | **N** |
+| | SONAQ052 | – | `SJGOSERVICE` 정의만 있고 미사용 | - |
+| | SONBQ021 | PIBOFJGO | MainWnd.cpp:2549 | Y |
+| APPL/IB310600 - 선물실시간매매현황 | SACMT238 | piboPBxQ | MapWnd.cpp:676 | **N** |
+| APPL/IB315400 - 상품선물옵션복수계좌설정 | SONBQ743 | PIBOPBXQ | MapWnd.cpp:909 | **N** |
+| | SONBQ744 | PIBOPBXQ | MapWnd.cpp:1081 | **N** |
+| APPL/IB871000 - 복수계좌체결내역 | (원장 svcd 없음) | pidoseta | MapWnd.cpp:387 | **N** |
+| APPL/IB885200 - 주식클릭주문 | SONAQ200 | pibopbxq | MapWnd.cpp:1607, 2010 | **N** |
+| APPL/IBXXXX00-선옵잔고(운영) | SONAQ052 | PIBOSJGO | MapWnd.cpp:621 | **N** |
+| | SONAQ056 | – | `sv_LAW` 정의만 있고 미사용 | - |
+| | SONBQ021 | PIBOFJGO | MapWnd.cpp:593 | **N** |
+| APPL/IBXXXX01-운영 | SONAQ056 | – | `sv_LAW` 미사용 | - |
+| | SONAQ452 | PIBOSJG2 | MapWnd.cpp:736 | Y(수정) |
+| | SONBQ021 | PIBOFJGO | MapWnd.cpp:700 | Y(수정) |
+| APPL/IBXXXX02 | SONAQ052 | PIBOSJGO | MapWnd.cpp:537 | **N** |
+| | SONAQ056 | – | `sv_LAW` 미사용 | - |
+| | SONBQ021 | PIBOFJGO | MapWnd.cpp:520 | **N** |
+| AXIS | SACMQ101 | pibopbxq | MainFrm.cpp:17519 | **N** |
+| | SACMT279 | pibopbxq | MainFrm.cpp:17603 | Y |
+| | SAMFQ014 | pibopbxq | MainFrm.cpp:17538 | **N** |
+| | SBPGT104 | pibopbxq | EmpPassChangeDlg.cpp:162 | Y |
+| | SBPGT336 | pibopbxq | MainFrm.cpp:17562 | Y |
+| CONTROL/CX_INTEREST(운영) | SONAQ452 | PIBOSJG2 | treewnd.cpp:3223 → MainWnd.cpp:1375 | Y |
+| | SONAQ452 | piboPBxQ | treewnd.cpp:3268 → MainWnd.cpp:1401 `US_OOP\|US_KEY` | **N** |
+| | SONBQ021 | PIBOFJGO | treewnd.cpp:3163 → MainWnd.cpp:1375 | Y |
+| | SONBQ021 | piboPBxQ | treewnd.cpp:3110 → MainWnd.cpp:1401 | **N** |
+| CONTROL/Cx_NotifyEx | SONBQ021 | PIBOFJGO | controlWnd.cpp:375 | **N** |
+| CONTROL/IMaxContainer | SACMT518 | pibopbxq | ControlWnd.cpp:994 | Y |
+| CONTROL/ibk_chart_dll_20220831 | SONAQ052 | PIBOSJGO | AxMCtrl/ConfigBar_Pru.cpp:470, 1581 | **N** |
+| | SONBQ021 | PIBOFJGO | AxMCtrl/ConfigBar_Pru.cpp:470, 1581 | **N** |
+| IBK_DRFN/ProjSrc | SONAQ052 | 주식 잔고 | DrCommon/TreeListMng/AgentTreeList.cpp:3747 | **N** |
+| | SONBQ021 | PIBOFJGO | AgentTreeList.cpp:3687 | **N** |
+| | SONAQ200 · SONBQ101 · SONBT001 | – | WndAssistIndexManager.cpp 송신 줄 주석(4998/5003/5314), 응답 분기만 남음 | - |
 
 ## 관련 문서
 
