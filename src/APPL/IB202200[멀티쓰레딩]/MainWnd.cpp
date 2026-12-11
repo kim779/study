@@ -1274,6 +1274,9 @@ void CMainWnd::sendTR(CString trCode, char *datB, int datL, int key)
 	uTH->key = key;
 	uTH->stat = US_PASS;
 
+	if (trCode.CompareNoCase("pooppoop") != 0)	// quote query stays plain
+		uTH->stat |= US_ENC;
+
 	CopyMemory(&sendB[L_userTH], datB, datL);
 	m_pWnd->SendMessage(WM_USER, MAKEWPARAM(invokeTRx, datL), (LPARAM)sendB.c_str());
 	sendB.clear();

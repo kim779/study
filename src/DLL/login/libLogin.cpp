@@ -1,4 +1,6 @@
 #include "stdafx.h"
+#define AXLOG_MODULE_TAG "LOGINX"
+#include "../../ibks/h/axlog.h"
 #include "liblogin.h"
 #include "axislogin.h"
 #include "ledgerx.h"
@@ -31,6 +33,9 @@ __declspec(dllexport) void APIENTRY axLoginLedger(void* ledger)
 	CopyMemory(ledgerH->brno, app->m_brno, min(app->m_brno.GetLength(), sizeof(ledgerH->brno)));
 	CopyMemory(ledgerH->cogb, app->m_cogb, min(app->m_cogb.GetLength(), sizeof(ledgerH->cogb)));
 	CopyMemory(ledgerH->rcnt, "0000", sizeof(ledgerH->rcnt));
+	StampSessionTerm(ledgerH);
+	axlog(LOG_DATA, "[LEDGER-DLL] ledger=%p usid=%.16s brno=%.3s strm=[%.12s]",
+		ledger, ledgerH->usid, ledgerH->brno, ledgerH->strm);
 }
 
 __declspec(dllexport) void* APIENTRY axLedger(void* data)

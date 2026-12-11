@@ -206,6 +206,8 @@ bool CScreen::Attach(CString mapN)
 	{
 		m_ledger  = m_guard->GetLedger((void *)m_mapH);
 		m_ledgerL = atoi(m_guard->GetLedger(m_ledger, getSIZE));
+
+		axlog(LOG_DATA, "[LEDGER-BIND] map=%.8s ledger=%p size=%d", m_mapH->mapN, m_ledger, m_ledgerL);
 	}
 
 	return true;
@@ -2156,6 +2158,9 @@ void CScreen::SetLedger(int pos, int length, CString item)
 {
 	if (m_ledger)
 		m_guard->SetLedger(m_ledger, pos, length, (char *)item.operator LPCTSTR());
+
+	axlog(LOG_SCRIPT, "[LEDGER-SCRIPT] map=%s ledger=%p pos=%d len=%d",
+		(LPCTSTR)m_client->m_mapN, m_ledger, pos, length);
 }
 
 CString CScreen::GetLedger(int pos, int length)

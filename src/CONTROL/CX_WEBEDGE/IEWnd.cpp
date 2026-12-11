@@ -110,6 +110,7 @@ BEGIN_DISPATCH_MAP(CIEWnd, CWnd)
 	DISP_FUNCTION_ID(CIEWnd, "BrowserPopup", dispidBrowserPopup, BrowserPopup, VT_EMPTY, VTS_BSTR)
 	DISP_FUNCTION_ID(CIEWnd, "Seturl2", dispidSeturl2, Seturl2, VT_EMPTY, VTS_BSTR)
 	DISP_FUNCTION_ID(CIEWnd, "Navigate2", dispidNavigate2, Navigate2, VT_EMPTY, VTS_I2 VTS_BSTR)
+	DISP_FUNCTION_ID(CIEWnd, "NavigateAuth", dispidNavigateAuth, NavigateAuth, VT_EMPTY, VTS_BSTR)
 END_DISPATCH_MAP()
 
 // Note: we add support for IID_IIEWnd to support typesafe binding
@@ -193,6 +194,41 @@ void CIEWnd::Navigate(BSTR sUrl)
 		url.Format("%s", sUrl);
 		url.TrimRight();
 		url.TrimLeft();
+		m_pHtml->Navigate2(url);
+	}
+}
+
+// Same as CEdgeWnd::NavigateAuth: FnGuide auth url, then embed or popup.
+void CIEWnd::NavigateAuth(BSTR sUrl)
+{
+	AFX_MANAGE_STATE(AfxGetStaticModuleState());
+	AXLOG_SCOPE(m_log);
+	AXLOG_BEGIN(m_log);
+
+	CString raw;
+	raw.Format("%s", sUrl);
+	raw.Trim();
+	if (raw.IsEmpty())
+		return;
+
+	int authState = -1;
+	const CString url = CEdgeWnd::FnBuildAuthUrl(m_sRoot, raw, &authState);
+	ILOG("in=[%s] fnTarget=%d auth=%d popup=%d urlLen=%d",
+		(LPCTSTR)raw, authState >= 0, authState, m_bForcePopup, url.GetLength());
+
+	if (m_bForcePopup)
+	{
+		// auth contains a timestamp -> final url always differs, so guard on raw url
+		if (raw == m_strLastAuthRaw)
+			return;
+		m_strLastAuthRaw = raw;		// set before ShellExecute (re-entry)
+		PopupUrl(url);
+		return;
+	}
+
+	if (m_pHtml)
+	{
+		m_pHtml->SetSilent(TRUE);
 		m_pHtml->Navigate2(url);
 	}
 }

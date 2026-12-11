@@ -60,6 +60,7 @@ public:
 	// ---- session data: values owned by the logged-in user ----
 	void Clear() { if (m_api) m_api->SessionClear(); }
 	void ClearKind(int kind) { if (DG_HAS(SessionClearKind)) m_api->SessionClearKind(kind); }
+	void SetUserType(int type) { if (DG_HAS(SetUserType)) m_api->SetUserType(type); }
 
 	void Add(int kind, LPCTSTR value)
 	{
@@ -95,6 +96,15 @@ public:
 		return m_api ? m_api->Check(svc, data, len, dir) : DG_PASS;
 	}
 
+#define DG_SVCD_OFF	12		// ledger svcd offset (ledger.h not needed)
+	// send data (ledger 384B + input data) before encryption.
+	// svcd is read from the ledger header; checked fields are decided by DLL rules.
+	int CheckSend(const char* data, int len)
+	{
+		if (!data || len < DG_SVCD_OFF + 8)
+			return DG_PASS;
+		return Check(data + DG_SVCD_OFF, data, len, DG_SEND);
+	}
 private:
 	static CString Field(const char* p, int n)
 	{

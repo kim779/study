@@ -1821,11 +1821,11 @@ void CMapWnd::SendMaxJmcn(CString jmdg)
 	CopyMemory(&mid.zFnoOrdprcPtnCode, _T("00"), sizeof(mid.zFnoOrdprcPtnCode));
 
 	CString strData = strLedger + CString((char*)&mid, L_max_mid);
-	SendTR(_T("PIBOPBXQ"), US_XRTM, strData, KEY_CANALLS);
+	SendTR(_T("PIBOPBXQ"), US_XRTM | US_ENC, strData, KEY_CANALLS);
 
 	mid.zBnsTp[0] = _T('2');
 	strData = strLedger + CString((char*)&mid, L_max_mid);
-	SendTR(_T("PIBOPBXQ"), US_XRTM, strData, KEY_CANALLB);
+	SendTR(_T("PIBOPBXQ"), US_XRTM | US_ENC, strData, KEY_CANALLB);
 
 /*
 //	CString strData;

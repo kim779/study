@@ -911,7 +911,7 @@ void CMapDlg::GetObject(WPARAM wParam, LPARAM lParam )
 
 	if( job.msg == DLL_OUB || job.msg ==DLL_OUBx)
 	{
-		if( job.key >= type_gongsi && job.key <= type_news_count_month )
+		if ((job.key >= type_gongsi && job.key <= type_news_count_month) || IS_MEDIA_KEY(job.key))
 			bAdd = TRUE;
 
 		if(job.key >= TRKEY_MEMO_POPUPOOP && job.key <= TRKEY_MEMO_CHECK) 
@@ -1168,7 +1168,7 @@ void CMapDlg::DoObject(_jobObj* p )
 			{
 				parsingContent((char*)(LPCTSTR)p->msgBuf, p->len);								
 			}
-			else if ((p->key >= type_gongsi && p->key <= type_total) || p->key == type_category || p->key == type_subtotal || p->key == type_foreigner || p->key == type_PBOpinion)	//2011.12.30 KSJ 외국인/기관 동향 추가함  
+			else if ((p->key >= type_gongsi && p->key <= type_total) || IS_MEDIA_KEY(p->key) || p->key == type_category || p->key == type_subtotal || p->key == type_foreigner || p->key == type_PBOpinion)
 			{
 				parsingTitleList(p->key ,(char*)(LPCTSTR)p->msgBuf, p->len);
 									
@@ -3631,7 +3631,7 @@ void CMapDlg::InitTree()
 	
 	CString sGubn, sTitle, sRead, sKey,sType;
 	CString sList[2], sList1[MAXCNT], sList2[MAXCNT];
-	int icnt =0, idx = 0, ikey=1;
+	int icnt = 0, idx = 0, ikey = TRKEY_MEDIA_BASE;
 	HTREEITEM tmpItem{};
 	CString tmp;
 

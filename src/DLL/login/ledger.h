@@ -37,7 +37,9 @@ struct	_ledgerH {
 	char	evid[4];	// 174	Reserved for  I/F			X	
 	char	svrm[12];	// 178	서버IP				S		서버IP (168.126.63.1의 경우 "168126063001" 형태)
 	char	skip[1];	// 190	Flag for I/F
-	char	fil2[49];	// 191	Filler					X	
+	char	fil2[37];	// 191	Filler
+	char	strm[8];	// 228	Session terminal (login termN), ASCII, space padded
+	char	fil3[4];	// 236	Reserved, spaces
 	char	eact[1];	// 240	에러구분					에러구분(0:상태바 1:메세지박스)
 	char	emsg[99];	// 241	오류메세지					코드(4)+메시지(94)(9999 오류입니다 !)
 	char	epwd[44];	// 340	sha256암호화 된 계좌비밀번호

@@ -697,7 +697,7 @@ void CMapWnd::sendRemainTR(CString sAccn, CString sPswd, bool bFuture, bool bCre
 // 		CopyMemory(&mid.pswd, "HEAD", 4);			//2014.10.20 KSJ 일방향암호화
 		CopyMemory(&mid.date, "", sizeof(mid.date));
 		sData += CString((char*)&mid, L_fmid);	
-		sendTR("PIBOFJGO", sData, skey, 0, sAccn);
+		sendTR("PIBOFJGO", sData, skey, US_ENC, sAccn);
 
 		CRemainFuture *pRemain = NULL;
 		pRemain = new CRemainFuture(this);
@@ -733,7 +733,7 @@ void CMapWnd::sendRemainTR(CString sAccn, CString sPswd, bool bFuture, bool bCre
 
 		sData += CString((char*)&mid, L_smid);
 
-		sendTR("PIBOSJG2", sData, skey, 0, sAccn);
+		sendTR("PIBOSJG2", sData, skey, US_ENC, sAccn);
 
 		CRemain *pRemain = NULL;
 		pRemain = new CRemain(this);
@@ -1050,7 +1050,7 @@ void CMapWnd::sendNContTR(CString sLedger)
 	CopyMemory(&cmid.gubn, "2", sizeof(cmid.gubn));
 	CopyMemory(&cmid.sort, "1", sizeof(cmid.sort));
 	sData += CString((char*)&cmid, L_fcmid);
-	sendTR("PIHOFCHG", sData, KEY_NCONT, 0,cmid.accn);	
+	sendTR("PIHOFCHG", sData, KEY_NCONT, US_ENC,cmid.accn);
 }
 
 void CMapWnd::parsingNContData(char *pData)

@@ -39,6 +39,7 @@ public:
 	int	m_scrGap;
 	bool	m_bForcePopup{};		// BROWSERPOPUP.TXT mode
 	CString	m_strLastPopup;			// last url opened in popup mode (duplicate guard)
+	CString	m_strLastAuthRaw;
 	void	PopupUrl(const CString& url);
 	axLogCtx	m_log;			// correlation log state <#seq.step> (axlog.h)
 	CString	m_menu;				// Navigate2 screen no (PMHOWURL key)
@@ -93,6 +94,7 @@ protected:
 	DECLARE_INTERFACE_MAP()
 	void Navigate(BSTR sUrl);
 	void Navigate2(SHORT igubn, BSTR sUrl);
+	void NavigateAuth(BSTR sUrl);
 	void GoBack();
 	void GoForward();
 	void BrowserPopup(BSTR sUrl);
@@ -101,6 +103,7 @@ protected:
 	{
 		dispidSeturl2 = 7L,			// same ids as CEdgeWnd
 		dispidBrowserPopup = 6L,
+		dispidNavigateAuth = 5L,
 		dispidNavigate2 = 4L,
 		dispidGoForward = 3L,
 		dispidGoBack = 2L,

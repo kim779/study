@@ -91,7 +91,7 @@ protected:
 	DECLARE_DISPATCH_MAP()
 	DECLARE_INTERFACE_MAP()
 };
-
+void StampSessionTerm(struct _ledgerH* ledgerH);
 /////////////////////////////////////////////////////////////////////////////
 
 //{{AFX_INSERT_LOCATION}}

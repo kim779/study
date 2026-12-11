@@ -362,6 +362,35 @@ static BOOL FnMakeAuth(const CString& root, CString& outAuth)
 	return !outAuth.IsEmpty();
 }
 
+// [FnGuide Auth] same transform as CEdgeWnd::NavigateCore (used by CIEWnd::NavigateAuth)
+CString CEdgeWnd::FnBuildAuthUrl(const CString& root, const CString& rawUrl, int* pAuth)
+{
+	CString url(rawUrl);
+	url.Trim();
+	if (pAuth)
+		*pAuth = -1;
+
+	if (!IsFnAuthUrl(url) || FnIniInt(root, "Enable", 1) != 1)
+		return url;
+
+	ForceHttps(url);
+	FnApplyTestHost(root, url);
+
+	const CString cn = FnIniStr(root, "Cn", "ibk");
+	if (!FnHasParam(url, "cn"))
+		url = FnAppendQuery(url, "cn", cn);
+
+	g_fnAuthParam = FnIniStr(root, "AuthParam", "auth");
+
+	CString auth;
+	const BOOL bAuth = FnMakeAuth(root, auth);
+	if (bAuth)
+		url = FnAppendQuery(url, g_fnAuthParam, auth);
+	if (pAuth)
+		*pAuth = bAuth ? 1 : 0;
+	return url;
+}
+
 CEdgeWnd::CEdgeWnd()
 {
 	EnableAutomation();

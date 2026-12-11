@@ -1223,8 +1223,8 @@ BOOL CIBKSConnectorCtrl::S_PIDOVERS()
 	CopyMemory(mid.grid2[0].mnam, "IBKSCONNECTOR.OCX", 17);
 	CopyMemory(mid.grid2[0].skey, str, min(strlen(str), sizeof(mid.grid2[0].skey)));
 
-	m_slog.Format("[openapi] IBKSCONNECTOR sha256 =[%s]", str);
-	WriteLog(m_slog);
+	//m_slog.Format("[openapi] IBKSCONNECTOR sha256 =[%s]", str);
+	//WriteLog(m_slog);
 
 	return SendTR("pihoitgy", 1, 0, (LPCSTR)&mid, L_pihoitgy_mid, &CIBKSConnectorCtrl::C_PIDOVERS);
 }
@@ -1285,8 +1285,8 @@ void CIBKSConnectorCtrl::C_PIDOUINI(WPARAM wParam, LPARAM lParam)
 				ed = acno.Find("\n", pos);
 				CString acc = acno.Mid(pos, ed - pos);
 
-				m_slog.Format("[openapi][%s]<%d> 전체계좌 acc =[%s %s %s]", __FUNCTION__, __LINE__, acc.Left(3), acc.Mid(3, 2), acc.Mid(5, 6));
-				WriteLog(m_slog);
+				//m_slog.Format("[openapi][%s]<%d> 전체계좌 acc =[%s %s %s]", __FUNCTION__, __LINE__, acc.Left(3), acc.Mid(3, 2), acc.Mid(5, 6));
+				//WriteLog(m_slog);
 
 				const CString sAcc = acc.Mid(0, 11);
 				m_acno.push_back(sAcc);
@@ -1399,8 +1399,8 @@ void CIBKSConnectorCtrl::RequestNextContract()
 			{
 				if (m_acno[n] == *it)
 				{
-					m_slog.Format("[openapi][%s]<%d> sacaq504 remove acc =[%s]", __FUNCTION__, __LINE__, (LPCSTR)*it);
-					WriteLog(m_slog);
+					//m_slog.Format("[openapi][%s]<%d> sacaq504 remove acc =[%s]", __FUNCTION__, __LINE__, (LPCSTR)*it);
+					//WriteLog(m_slog);
 					m_acno.erase(m_acno.begin() + n);
 					m_acnm.erase(m_acnm.begin() + n);
 					break;
@@ -2327,8 +2327,8 @@ BOOL CIBKSConnectorCtrl::S_SONBQ504(int key, LPCSTR acno, LPCSTR pswd, int zBalE
 
 BOOL CIBKSConnectorCtrl::S_PIBOSCHG(int key, LPCSTR acno, LPCSTR pswd, LPCSTR code, int dsgb, int sygb, int dlgb, int sort, LPCSTR nkey)
 {
-	m_slog.Format("[openapi][%s]<%d> key =[%d] acno =[%s] code =[%s]", __FUNCTION__, __LINE__, key, acno, code);
-	WriteLog(m_slog);
+	//m_slog.Format("[openapi][%s]<%d> key =[%d] acno =[%s] code =[%s]", __FUNCTION__, __LINE__, key, acno, code);
+	//WriteLog(m_slog);
 
 	if (!IsValidState())		return FALSE;
 	if (!IsValidAccount(acno))	return FALSE;
@@ -2817,15 +2817,15 @@ BSTR CIBKSConnectorCtrl::GetAccounts()
 	CString sRet = "";
 	for(size_t n=0; n<m_acno.size(); ++n)
 	{
-		m_slog.Format("[openapi][%s]<%d> acc =[%s]", __FUNCTION__, __LINE__, m_acno[n]);
-		WriteLog(m_slog);
+		//m_slog.Format("[openapi][%s]<%d> acc =[%s]", __FUNCTION__, __LINE__, m_acno[n]);
+		//WriteLog(m_slog);
 
 		if (m_acno[n].GetLength()!=11) continue;
 		if (m_acno[n].Mid(3,2)=="00") continue;
 		sRet += m_acno[n] + "\t" + m_acnm[n] + "\n";
 
-		m_slog.Format("[openapi][%s]<%d> added acc =[%s]", __FUNCTION__, __LINE__, m_acno[n]);
-		WriteLog(m_slog);
+		//m_slog.Format("[openapi][%s]<%d> added acc =[%s]", __FUNCTION__, __LINE__, m_acno[n]);
+		//WriteLog(m_slog);
 	}
 
 	
@@ -3594,15 +3594,15 @@ void CIBKSConnectorCtrl::C_SACAQ504( WPARAM wParam, LPARAM lParam )
 	rAcc.Trim();
 	if (rAcc != acc)
 	{
-		m_slog.Format("[openapi][%s]<%d> sacaq504 acc mismatch req=[%s] res=[%s]", __FUNCTION__, __LINE__, (LPCSTR)acc, (LPCSTR)rAcc);
-		WriteLog(m_slog);
+		//m_slog.Format("[openapi][%s]<%d> sacaq504 acc mismatch req=[%s] res=[%s]", __FUNCTION__, __LINE__, (LPCSTR)acc, (LPCSTR)rAcc);
+		//WriteLog(m_slog);
 		return;
 	}
 
 	if (ledger->ecod[0] == '0' && ledger->next[0] == 'Y')
 	{
-m_slog.Format("[openapi][%s]<%d>연속조회  sacaq504 next page acc =[%s]", __FUNCTION__, __LINE__, (LPCSTR)acc);
-WriteLog(m_slog);
+//m_slog.Format("[openapi][%s]<%d>연속조회  sacaq504 next page acc =[%s]", __FUNCTION__, __LINE__, (LPCSTR)acc);
+//WriteLog(m_slog);
 		memcpy(ledger->fkey, "7   ", 4);
 		if (SendTR("piboPBxQ", (int)m_chkIdx, US_ENC, (LPCSTR)lParam, L_ledger + L_sacaq504_mid, &CIBKSConnectorCtrl::C_SACAQ504))
 			return;
@@ -3615,9 +3615,9 @@ WriteLog(m_slog);
 		const bool registered = (ledger->ecod[0] == '0' && cnt > 0 && mod->grid[cnt - 1].RegTp[0] == '1');
 		if (!registered)
 		{
-			m_slog.Format("[openapi][%s]<%d> sacaq504 not contracted acc = [%s] ecod=[%c] cnt=[%d]", __FUNCTION__, __LINE__,
-				(LPCSTR)acc, ledger->ecod[0], cnt);
-			WriteLog(m_slog);
+			//m_slog.Format("[openapi][%s]<%d> sacaq504 not contracted acc = [%s] ecod=[%c] cnt=[%d]", __FUNCTION__, __LINE__,
+				//(LPCSTR)acc, ledger->ecod[0], cnt);
+			//WriteLog(m_slog);
 			m_delAcno.insert(acc);
 		}
 		

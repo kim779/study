@@ -37,7 +37,7 @@ using namespace std;
 #define PUT		3
 #define THETA_VAL	0.002739726
 
-#define OCX_INTEGRITY_ENFORCE	0
+#define OCX_INTEGRITY_ENFORCE	1
 
 #define GAMMA		0.2316419
 #define CNORMAL_1	0.31938153

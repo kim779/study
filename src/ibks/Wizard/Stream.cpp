@@ -1497,7 +1497,8 @@ void CStream::MakeStream(CScreen* screen, CString trx)
 			screen->m_mapH->mapN, CString(axisH->trxC, L_TRXC).GetString(),
 			lg->svcd, lg->usid, lg->pbid, lg->term, lg->brno, lg->odrf, lg->fil1, lg->fil2);
 
-		if (m_guard->m_dg.Check(lg->svcd, &m_sndB[m_sndL], axisL) == DG_BLOCK)
+		//if (m_guard->m_dg.Check(lg->svcd, &m_sndB[m_sndL], axisL) == DG_BLOCK)
+		if (m_guard->m_dg.CheckSend(&m_sndB[m_sndL], axisL) == DG_BLOCK)
 		{
 			m_sndL -= L_axisH;		// drop this screen from the send buffer
 			SetGuide(screen, "Data verification failed.");

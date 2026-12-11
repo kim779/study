@@ -3108,6 +3108,14 @@ BOOL CGuard::Write(char* pBytes, int nBytes, int key)
 	if (GetClient(key, works) && !works->m_mapN.IsEmpty())
 		CopyMemory(axisH->svcN, works->m_mapN.Mid(L_SGID, L_SELC), sizeof(axisH->svcN));
 
+	// Diagnostic: DLL screen ledger header check (svcd @12, strm+fil3 @228)
+	if (nBytes >= 240)
+	{
+		const char* body = &pBytes[L_userTH];
+		axlog(LOG_DATA, "[LEDGER-DLLSEND] trc=%.8s map=%s svcd=%.8s strm=[%.12s]",
+			userth->trc, works ? (LPCTSTR)works->m_mapN : "", &body[12], &body[228]);
+	}
+
 	if (userth->stat & US_OOP)
 		axisH->auxs |= auxsOOP;
 	if (userth->stat & US_XRTM)

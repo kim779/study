@@ -122,6 +122,9 @@ enum sendtr_type{
 	type_Edge_Env
 };
 
+#define TRKEY_MEDIA_BASE	40
+#define IS_MEDIA_KEY(k)		((k) >= TRKEY_MEDIA_BASE && (k) < 100)
+
 //한경 추가 수정 부분
 struct mid_title{
 	char    cod2[6];	/* 종목코드			*/

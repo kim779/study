@@ -1713,6 +1713,35 @@ void CPane::JudgeAppendedNews()
 			}
 		}
 	}
+
+	if (profile.GetInt(section, "INDEXK", TKIND_INDEX) == TKIND_NEWS &&
+		profile.GetInt(section, "NEWS_V3", 0) == 0)
+	{
+		int maxKey{}, lastIdx{ -1 };
+		bool hasBridge = false;
+		CString sKey;
+
+		for (int kk = 0; ; kk++)
+		{
+			sKey.Format("%02d", kk);
+			const int dw = profile.GetInt(section, sKey);
+			if (dw <= 0)
+				break;
+			if (dw > maxKey)
+				maxKey = dw;
+			if (dw == 16)
+				hasBridge = true;
+			lastIdx = kk;
+		}
+
+		// same rule as NewsWay: only users who picked sources beyond market/disclosure (1,2)
+		if (maxKey > 2 && !hasBridge)
+		{
+			sKey.Format("%02d", lastIdx + 1);
+			profile.Write(section, sKey, "16");
+		}
+		profile.Write(section, "NEWS_V3", "1");
+	}
 }
 
 int CPane::FindLastNewsKey(CString section)

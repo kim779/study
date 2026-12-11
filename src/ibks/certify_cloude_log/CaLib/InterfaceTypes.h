@@ -39,7 +39,9 @@ typedef struct _ExtCertInfo {
 	char szSubjectPublicKeyAlgId[30] ;
 	char szFrom[30] ;
 	char szTo[30] ;
-	char signature[1024] ;	   /* support 8 KBytes */
+	//char signature[1024] ;	   /* support 8 KBytes */
+	//[2026/05/18] 3072 키길이 대응 서명값 늘리기
+	char signature[1600] ;	   /* support 8 KBytes */
 	char subjectAltName[300] ;
 	char keyUsage[300] ;
 	char extKeyUsage[300] ;
@@ -55,7 +57,11 @@ typedef struct _ExtCertInfo {
 /* 단 아래의 경우는 인증서가 확장 Serial을 가진 경우에 한하며 (행자부 인증서),
    이 필드의 변경으로 인해 현재의 프로그램에는 어떤 영향도 주지 않음 */
 /* 일반 응용프로그램의 경우 publicKey의 크기를 기존 1024로 처리해도 전혀 관계없음 */
-	char publicKey[680] ;
+	//char publicKey[680] ;
+	//char szExtOCSPserver[300] ;
+	//char szExtSerial[44] ;
+	//[2026/05/18] 3072 키길이 대응 공개키 키길이 늘리기
+	char publicKey[1600] ;
 	char szExtOCSPserver[300] ;
 	char szExtSerial[44] ;
 } ExtCertInfo ;
@@ -101,6 +107,12 @@ typedef struct _CString2048 {
 	int	length;
 	unsigned char value[2048];
 } CString2048;
+
+//[2026/05/18] 3072 키길이 대응 CString3072 정의
+typedef struct _CString3072 {
+	int	length;
+	unsigned char value[3072];
+} CString3072;
 
 typedef struct _CString4096 {
 	int	length;
@@ -256,9 +268,16 @@ typedef struct _SD_API_CONTEXT {
 	char szUserId[E_BUFLEN+1] ;			/* user id --> cn=real_name(userid).... */
 
 /* must be cleaed or matched value by given dn, certsetname */
-	unsigned char EncPrivateKey[2048] ;	/* encrypted privatekey */
+	//unsigned char EncPrivateKey[2048] ;	/* encrypted privatekey */
+	//int	 nEncPrivateKeyLen ;			/* length */
+	//unsigned char DerCertificate[2048] ;/* der certificate */
+	//int	 nDerCertificateLen ;			/* length */
+
+	//[2026/05/18] 3072 키길이 대응 개인키, 인증서 사이즈 업
+	/* must be cleaed or matched value by given dn, certsetname */
+	unsigned char EncPrivateKey[3072] ;	/* encrypted privatekey */
 	int	 nEncPrivateKeyLen ;			/* length */
-	unsigned char DerCertificate[2048] ;/* der certificate */
+	unsigned char DerCertificate[3072] ;/* der certificate */
 	int	 nDerCertificateLen ;			/* length */
 
 } SD_API_CONTEXT ;
@@ -459,9 +478,21 @@ typedef struct _PKEY_CONTEXT {
 							/* it may occur fatal error, because cert exceed 1024 */
 } PKEY_CONTEXT ;
 
-
+/*
 typedef struct _CERTKEY_CONTEXT {
 	unsigned char value[2048] ;
+	int		 length ;
+
+	/* CERTKEY_CERT == 0x00, CERTKEY_PKEY == 0x01 */
+	/*int		 req_type;
+#define CERTKEY_CERT			0x00
+#define CERTKEY_PKEY			0x01
+} CERTKEY_CONTEXT ;
+*/
+
+//[2026/05/18] 3072 키길이 대응 사이즈 업
+typedef struct _CERTKEY_CONTEXT {
+	unsigned char value[3072] ;
 	int		 length ;
 
 	/* CERTKEY_CERT == 0x00, CERTKEY_PKEY == 0x01 */
@@ -469,6 +500,7 @@ typedef struct _CERTKEY_CONTEXT {
 #define CERTKEY_CERT			0x00
 #define CERTKEY_PKEY			0x01
 } CERTKEY_CONTEXT ;
+
 
 typedef struct _SMARTCARD_PARAMS {
 	const char *pszPin ;
@@ -496,10 +528,17 @@ typedef struct _SIGNEDMSG_INFO {
 	ExtCertInfo	CertInfo ;
 } SIGNEDMSG_INFO ;
 
+//typedef struct _SIGNEDMSG_INFO_V2 {
+//	CString256	SignInfo ;		/* 2048 RSA Supported */
+//	CString2048	Certificate ;
+//} SIGNEDMSG_INFO_V2 ;
+
+//[2026/05/18] 3072 키길이 대응 사이즈 업
 typedef struct _SIGNEDMSG_INFO_V2 {
-	CString256	SignInfo ;		/* 2048 RSA Supported */
-	CString2048	Certificate ;
+	CString512	SignInfo ;		/* 3072 RSA Supported */
+	CString3072	Certificate ;
 } SIGNEDMSG_INFO_V2 ;
+//
 
 /*---------------- Path Validation Flag Value Start ----------------------*/
 #define	 FLAG_READ_FROM_REGISTRY	0xffffffff
@@ -596,6 +635,7 @@ typedef struct _ResultDataBox {
 
 //cloud config 값 넘겨주는 구조체 추가
 //[10.0.2.4] [2022/11/23] #289 클라우드 config 구조체 수정
+//[10.0.9.3] [2025/12/16] #394 14세 미만 클라우드 가입 할 수 있게 약관 등 부모인증 추가 > 클라우드 config 구조체 수정
 typedef struct _CloudConfig {	
 	char * SITE_CODE[10];
 	char * CUSTOMER_ID;
@@ -604,6 +644,11 @@ typedef struct _CloudConfig {
 	char * VERSION;
 	int SERVER_PORT;
 	unsigned int TIMEOUT_MSEC; /* ms */
+
+	int USE_MINOR;
+	int USE_MINOR_GLOBAL;
+	char * GUARDIAN_AGREEMENT_URL;
+	char * MINOR_GUIDE_URL;
 }CloudConfig;
 
 #pragma pack(pop)

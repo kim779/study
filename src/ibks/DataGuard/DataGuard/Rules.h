@@ -25,10 +25,10 @@ struct Rule { const char* svc; int mode; std::vector<Field> f; };
 
 static const Rule g_rules[] = {
 	// svc          mode      { {off, len, kind [, mode, opt]}, ... }
-	{ "SACMT289",   DG_LOG,   { {390, 24, DG_JUNO} } },
+	{ "SACMT289",   DG_LOG,   { {390, 24, DG_JUNO}, {414, 20, DG_ACCOUNT} } },
 };
 
-// applied to every ledger send regardless of svc (blank svcd excluded)
+// applied to every service listed in g_rules (services not in g_rules are not checked at all)
 static const Field g_common[] = {
 	{ 23, 16, DG_USERID },		// ledger usid = login sign id
 };

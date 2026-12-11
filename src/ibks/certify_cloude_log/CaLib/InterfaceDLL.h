@@ -345,8 +345,12 @@ extern "C" {
 	__declspec(dllimport) int  sk_if_SetCertNewUrlInfo(LPCTSTR url) ;
 	__declspec(dllimport) int  sk_if_SetExipreCheckSkip(int boolFlag) ;
 
-	__declspec(dllimport) BOOL sk_if_CMP_SetCmpConfig(const char *ip, int port) ;	
-	
+	__declspec(dllimport) BOOL sk_if_CMP_SetCmpConfig(const char *ip, int port) ;
+
+	//
+	__declspec(dllexport) BOOL sk_if_CMP_SetCmpConfigNflag(const char *ip, int port, int isTestCA);
+	//
+
 	//-----------------------------------------------------------------------------------------
 	//	- 인증서 선택시 저장매체별 수동선택 
 	//	: sk_if_SetScanByDialogChoiceMode(int mode )

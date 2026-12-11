@@ -143,6 +143,7 @@ private:
 
 public:  //weblink 방식 추가
 	static BOOL CheckCloude();
+	static CString FnBuildAuthUrl(const CString& root, const CString& rawUrl, int* pAuth = nullptr);
 	CWnd* m_pMainFrame{};
 
 	int	m_width, m_height;					// web page's size information

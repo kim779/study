@@ -2,6 +2,8 @@
 //
 
 #include "stdafx.h"
+#define AXLOG_MODULE_TAG "LOGINX"
+#include "../../ibks/h/axlog.h"
 #include "axislogin.h"
 #include "ledgerx.h"
 #include "../../h/mapform.h"
@@ -123,6 +125,7 @@ void CLedger::_setSvcd(LPCTSTR lpszNewValue)
 	struct	_ledgerH* ledgerH;
 
 	ledgerH = (struct _ledgerH *)m_ledger;
+	axlog(LOG_DATA, "[LEDGER-PROP] ledger=%p svcd [%.*s] -> [%s]", this, (int)sizeof(ledgerH->svcd), ledgerH->svcd, lpszNewValue);
 	CopyMemory(ledgerH->svcd, lpszNewValue, min(sizeof(ledgerH->svcd), strlen(lpszNewValue)));
 }
 
@@ -201,6 +204,7 @@ void CLedger::_setBrno(LPCTSTR lpszNewValue)
 	struct	_ledgerH* ledgerH;
 
 	ledgerH = (struct _ledgerH *)m_ledger;
+	axlog(LOG_DATA, "[LEDGER-PROP] ledger=%p brno [%.*s] -> [%s]", this, (int)sizeof(ledgerH->brno), ledgerH->brno, lpszNewValue);
 	CopyMemory(ledgerH->brno, lpszNewValue, min(sizeof(ledgerH->brno), strlen(lpszNewValue)));
 }
 
@@ -269,6 +273,7 @@ void CLedger::_setFkey(LPCTSTR lpszNewValue)
 	struct	_ledgerH* ledgerH;
 
 	ledgerH = (struct _ledgerH *)m_ledger;
+	axlog(LOG_DATA, "[LEDGER-PROP] ledger=%p fkey [%.*s] -> [%s]", this, (int)sizeof(ledgerH->fkey), ledgerH->fkey, lpszNewValue);
 	CopyMemory(ledgerH->fkey, lpszNewValue, min(sizeof(ledgerH->fkey), strlen(lpszNewValue)));
 }
 
@@ -287,6 +292,7 @@ void CLedger::_setRcnt(LPCTSTR lpszNewValue)
 	struct	_ledgerH* ledgerH;
 
 	ledgerH = (struct _ledgerH *)m_ledger;
+	axlog(LOG_DATA, "[LEDGER-PROP] ledger=%p rcnt [%.*s] -> [%s]", this, (int)sizeof(ledgerH->rcnt), ledgerH->rcnt, lpszNewValue);
 	CopyMemory(ledgerH->rcnt, lpszNewValue, min(sizeof(ledgerH->rcnt), strlen(lpszNewValue)));
 }
 
@@ -305,6 +311,7 @@ void CLedger::_setNext(LPCTSTR lpszNewValue)
 	struct	_ledgerH* ledgerH;
 
 	ledgerH = (struct _ledgerH *)m_ledger;
+	axlog(LOG_DATA, "[LEDGER-PROP] ledger=%p next [%.*s] -> [%s]", this, (int)sizeof(ledgerH->next), ledgerH->next, lpszNewValue);
 	CopyMemory(ledgerH->next, lpszNewValue, min(sizeof(ledgerH->next), strlen(lpszNewValue)));
 }
 
@@ -323,6 +330,7 @@ void CLedger::_setNkey(LPCTSTR lpszNewValue)
 	struct	_ledgerH* ledgerH;
 
 	ledgerH = (struct _ledgerH *)m_ledger;
+	axlog(LOG_DATA, "[LEDGER-PROP] ledger=%p nkey [%.*s] -> [%s]", this, (int)sizeof(ledgerH->nkey), ledgerH->nkey, lpszNewValue);
 	CopyMemory(ledgerH->nkey, lpszNewValue, min(sizeof(ledgerH->nkey), strlen(lpszNewValue)));
 }
 
@@ -341,6 +349,7 @@ void CLedger::_setOdrf(LPCTSTR lpszNewValue)
 	struct	_ledgerH* ledgerH;
 
 	ledgerH = (struct _ledgerH *)m_ledger;
+	axlog(LOG_DATA, "[LEDGER-PROP] ledger=%p odrf [%.*s] -> [%s]", this, (int)sizeof(ledgerH->odrf), ledgerH->odrf, lpszNewValue);
 	CopyMemory(ledgerH->odrf, lpszNewValue, min(sizeof(ledgerH->odrf), strlen(lpszNewValue)));
 }
 
@@ -359,6 +368,7 @@ void CLedger::_setHsiz(LPCTSTR lpszNewValue)
 	struct	_ledgerH* ledgerH;
 
 	ledgerH = (struct _ledgerH *)m_ledger;
+	axlog(LOG_DATA, "[LEDGER-PROP] ledger=%p hsiz [%.*s] -> [%s]", this, (int)sizeof(ledgerH->hsiz), ledgerH->hsiz, lpszNewValue);
 	CopyMemory(ledgerH->hsiz, lpszNewValue, min(sizeof(ledgerH->hsiz), strlen(lpszNewValue)));
 }
 
@@ -377,6 +387,7 @@ void CLedger::_setMkty(LPCTSTR lpszNewValue)
 	struct	_ledgerH* ledgerH;
 
 	ledgerH = (struct _ledgerH *)m_ledger;
+	axlog(LOG_DATA, "[LEDGER-PROP] ledger=%p mkty [%.*s] -> [%s]", this, (int)sizeof(ledgerH->mkty), ledgerH->mkty, lpszNewValue);
 	CopyMemory(ledgerH->mkty, lpszNewValue, min(sizeof(ledgerH->mkty), strlen(lpszNewValue)));
 }
 
@@ -425,6 +436,7 @@ void CLedger::_setSkip(LPCTSTR lpszNewValue)
 	struct	_ledgerH* ledgerH;
 
 	ledgerH = (struct _ledgerH *)m_ledger;
+	axlog(LOG_DATA, "[LEDGER-PROP] ledger=%p skip [%.*s] -> [%s]", this, (int)sizeof(ledgerH->skip), ledgerH->skip, lpszNewValue);
 	CopyMemory(ledgerH->skip, lpszNewValue, min(sizeof(ledgerH->skip), strlen(lpszNewValue)));
 }
 
@@ -443,6 +455,7 @@ void CLedger::_setEpwd(LPCTSTR lpszNewValue)
 	struct	_ledgerH* ledgerH;
 
 	ledgerH = (struct _ledgerH *)m_ledger;
+	axlog(LOG_DATA, "[LEDGER-PROP] ledger=%p epwd set (len=%d)", this, (int)strlen(lpszNewValue));
 	CopyMemory(ledgerH->epwd, lpszNewValue, min(sizeof(ledgerH->epwd), strlen(lpszNewValue)));
 }
 
@@ -460,6 +473,9 @@ CString CLedger::GetLedger(int pos, int length)
 	{
 		pos    = 0;
 		length = L_ledgerH;
+		StampSessionTerm(ledgerH);
+		axlog(LOG_DATA, "[LEDGER-GET] ledger=%p svcd=%.8s brno=%.3s fil1=[%.6s] fil2tail=[%.12s]",
+			this, ledgerH->svcd, ledgerH->brno, ledgerH->fil1, &ledgerH->strm);
 	}
 
 	m_text.Empty();
@@ -503,22 +519,45 @@ CString CLedger::GetLedgerEx(int id, void* data)
 
 void CLedger::SetLedger(int pos, int length, void* data)
 {
-	CString slog;
-	slog.Format("[LEDGER] SetLedger  length =[%d]  data =[%.30s]", length, data);
-	OutputDebugString(slog);
-
-	if (length <= 0)
+	BOOL full = (length <= 0);
+	if (full)
 	{
-		//test
-		//return;
-		pos    = 0;
+		pos = 0;
 		length = L_ledgerH;
-	
-		
 	}
 
-	if (pos >= 0 && length >= 0 && pos+length <= L_ledgerH)
+	if (pos >= 0 && length >= 0 && pos + length <= L_ledgerH)
+	{
+		if (full)	// response header or script full overwrite
+		{
+			struct _ledgerH* in = (struct _ledgerH*)data;
+			axlog(LOG_DATA, "[LEDGER-SET] ledger=%p FULL svcd=%.8s next=%.1s nkey=%.18s fil1=[%.6s] fil2tail=[%.12s]",
+				this, in->svcd, in->next, in->nkey, in->fil1, &in->strm);
+		}
+		else
+		{
+			// never dump epwd area (offset 340~)
+			BOOL secret = (pos + length > 340);
+			axlog(LOG_DATA, "[LEDGER-SET] ledger=%p pos=%d len=%d data=[%.*s]",
+				this, pos, length, secret ? 0 : length, secret ? "" : (char*)data);
+		}
 		CopyMemory(&m_ledger[pos], data, length);
+	}
+	else
+		axlog(LOG_DATA, "[LEDGER-SET] ledger=%p REJECT pos=%d len=%d", this, pos, length);
+
+	//if (length <= 0)
+	//{
+	//	//test
+	//	//return;
+	//	pos    = 0;
+	//	length = L_ledgerH;
+	//
+	//	
+	//}
+
+	//if (pos >= 0 && length >= 0 && pos+length <= L_ledgerH)
+	//	CopyMemory(&m_ledger[pos], data, length);
 }
 
 void CLedger::parseParam(void* param)
@@ -538,4 +577,16 @@ void CLedger::parseParam(void* param)
 	ledgerH->fkey[0] = mapH->trxH[2];
 	ledgerH->mkty[0] = mapH->trxH[0];
 	ledgerH->odrf[0] = mapH->trxH[1];
+
+	axlog(LOG_DATA, "[LEDGER-NEW] ledger=%p svcd=%.8s mkty=%.1s odrf=%.1s fkey=%.1s brno=%.3s",
+		this, ledgerH->svcd, ledgerH->mkty, ledgerH->odrf, ledgerH->fkey, ledgerH->brno);
+}
+
+void StampSessionTerm(struct _ledgerH* ledgerH)
+{
+	CAxisloginApp* app = (CAxisloginApp*)AfxGetApp();
+	FillMemory(ledgerH->strm, sizeof(ledgerH->strm), ' ');
+	FillMemory(ledgerH->fil3, sizeof(ledgerH->fil3), ' ');
+	CopyMemory(ledgerH->strm, (LPCTSTR)app->m_term,
+		min(app->m_term.GetLength(), (int)sizeof(ledgerH->strm)));
 }

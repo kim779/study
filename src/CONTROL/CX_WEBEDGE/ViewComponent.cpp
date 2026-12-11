@@ -78,7 +78,7 @@ bool ViewComponent::HandleWindowMessage(HWND hWnd, UINT message, WPARAM wParam, 
 //! [ToggleIsVisible]
 void ViewComponent::ToggleVisibility()
 {
-    BOOL visible;
+    BOOL visible{};
     m_controller->get_IsVisible(&visible);
     m_isVisible = !visible;
     m_controller->put_IsVisible(m_isVisible);
@@ -222,6 +222,8 @@ bool ViewComponent::OnMouseMessage(UINT message, WPARAM wParam, LPARAM lParam)
                 break;
             case WM_MOUSELEAVE:
                 m_isTrackingMouse = false;
+                break;
+            default:
                 break;
             }
 

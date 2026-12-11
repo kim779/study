@@ -2,6 +2,8 @@
 //
 
 #include "stdafx.h"
+#define AXLOG_MODULE_TAG "LOGINX"
+#include "../../ibks/h/axlog.h"
 #include "axislogin.h"
 #include "login.h"
 #include "../../h/axis.h"
@@ -175,6 +177,11 @@ CString CLogin::SetLogin(char* data)
 	}
 	app->m_cogb = m_cogb;
 	app->m_brno = m_brno;
+
+	axlog(LOG_LOGIN, "[LEDGER-LOGIN] user=%s term=[%s] brno=%s cogb=%s host=%s",
+		(LPCTSTR)app->m_user, (LPCTSTR)app->m_term, (LPCTSTR)app->m_brno,
+		(LPCTSTR)app->m_cogb, (LPCTSTR)app->m_host);
+
 	if (m_user.IsEmpty() || m_name.IsEmpty())
 		setDefault(data);
 	return m_returns;

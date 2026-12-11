@@ -3,7 +3,12 @@
 // DG_API is append-only: never insert or reorder members.
 #pragma once
 
-#define DG_VERSION	2
+#define DG_VERSION	3
+
+// SetUserType() type
+#define DG_USER_AUTO		0	// decide from login id (all digits = staff)
+#define DG_USER_CUSTOMER	1	// force customer: checks on
+#define DG_USER_STAFF		2	// force staff: checks off
 
 // session data kinds (append-only)
 #define DG_ACCOUNT	1
@@ -31,6 +36,7 @@ struct DG_API {
 	int	(*Check)(const char* svc, const char* data, int len, int dir);
 	// append new functions here only
 	void	(*SessionClearKind)(int kind);
+	void	(*SetUserType)(int type);		// v3
 };
 
 typedef const DG_API* (*DG_GETAPI)(int version);

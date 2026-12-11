@@ -58,7 +58,15 @@ namespace {
 	std::vector<Entry> g_session;
 	BYTE g_salt[16];
 	bool g_saltOK = false;
-	bool g_staff = false;
+	bool g_staffAuto = false;		// from login id (all digits)
+	int  g_userType = DG_USER_AUTO;	// set by caller, overrides g_staffAuto
+
+	bool StaffNow()
+	{
+		if (!g_staffExempt)
+			return false;
+		return (g_userType == DG_USER_AUTO) ? g_staffAuto : (g_userType == DG_USER_STAFF);
+	}
 
 	std::string Normalize(const char* v, int len)
 	{
@@ -182,7 +190,8 @@ namespace {
 	{
 		std::lock_guard<std::mutex> lk(g_lock);
 		g_session.clear();
-		g_staff = false;
+		g_staffAuto = false;
+		g_userType = DG_USER_AUTO;
 		axlog(LOG_LOGIN, "[DG] session clear");
 	}
 
@@ -195,8 +204,8 @@ namespace {
 
 		if (kind == DG_USERID)
 		{
-			g_staff = g_staffExempt && IsStaffId(value);
-			axlog(LOG_LOGIN, "[DG] login staff=%d -> check %s", g_staff, g_staff ? "OFF" : "ON");
+			g_staffAuto = IsStaffId(value);
+			axlog(LOG_LOGIN, "[DG] login staffAuto=%d type=%d -> check %s", g_staffAuto, g_userType, StaffNow() ? "OFF" : "ON");
 		}
 
 		std::string h = Hash(Normalize(value, (int)strlen(value)));
@@ -235,7 +244,7 @@ namespace {
 		axlog(LOG_LOGIN, "[DG] session clear kind=%d count=%d", kind, (int)g_session.size());
 
 		if (kind == DG_USERID)
-			g_staff = false;
+			g_staffAuto = false;
 	}
 #define DG_SHAPE_LOG1
 #ifdef DG_SHAPE_LOG		// test PC only: layout without values
@@ -254,36 +263,42 @@ namespace {
 	}
 #endif
 
+	void SetUserType(int type)
+	{
+		std::lock_guard<std::mutex> lk(g_lock);
+		if (type < DG_USER_AUTO || type > DG_USER_STAFF)
+			type = DG_USER_AUTO;
+		g_userType = type;
+		axlog(LOG_LOGIN, "[DG] user type=%d staffAuto=%d -> check %s", type, g_staffAuto, StaffNow() ? "OFF" : "ON");
+	}
+
 	int Check(const char* svc, const char* data, int len, int dir)
 	{
 		if (!svc || !data)
 			return DG_PASS;
 
+		const Rule* r = FindRule(svc);
+		if (!r)
+			return DG_PASS;		// service not in Rules.h -> nothing is checked (common included)
+
 		std::lock_guard<std::mutex> lk(g_lock);
-		if (g_staff)
+		if (StaffNow())
 			return DG_PASS;
 		int result = DG_PASS;
 
-		// common fields: every send, log only on mismatch
-		if (svc[0] != ' ' && svc[0] != '\0')	// blank svcd = info TR, ledger not filled
+		// common fields: every ruled service, log only on mismatch
+		for (const Field& f : g_common)
 		{
-			for (const Field& f : g_common)
-			{
-				if (!HasKind(f.kind) || f.off + f.len > len)
-					continue;		// kind not registered (before login) -> skip
-				std::string v = Normalize(data + f.off, f.len);
-				if (!v.empty() && Has(f.kind, Hash(v)))
-					continue;
-				axlog(LOG_DATA, "[DG][Common] TR=%.8s dir=%d off=%d kind=%d vlen=%d own=0 mode=%d",
-					svc, dir, f.off, f.kind, (int)v.size(), g_commonMode);
-				if (g_commonMode > result)
-					result = g_commonMode;
-			}
+			if (!HasKind(f.kind) || f.off + f.len > len)
+				continue;		// kind not registered (before login) -> skip
+			std::string v = Normalize(data + f.off, f.len);
+			if (!v.empty() && Has(f.kind, Hash(v)))
+				continue;
+			axlog(LOG_DATA, "[DG][Common] TR=%.8s dir=%d off=%d kind=%d vlen=%d own=0 mode=%d",
+				svc, dir, f.off, f.kind, (int)v.size(), g_commonMode);
+			if (g_commonMode > result)
+				result = g_commonMode;
 		}
-
-		const Rule* r = FindRule(svc);
-		if (!r)
-			return result;
 
 #ifdef DG_SHAPE_LOG
 		axlog(LOG_DATA, "[DG] check svc=%.8s dir=%d len=%d", svc, dir, len);
@@ -320,6 +335,7 @@ namespace {
 			sizeof(DG_API), DG_VERSION,
 			SessionClear, SessionAdd, SessionRemove, Check,
 			SessionClearKind,
+			SetUserType,
 	};
 }  //namespace
 
