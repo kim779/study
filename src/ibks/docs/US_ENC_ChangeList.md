@@ -100,7 +100,7 @@ if (trCode.CompareNoCase("pooppoop") != 0)	// quote query stays plain
 계좌번호·비밀번호·원장·주문·잔고가 평문으로 나가는 곳.
 
 ### APPL/IB0000A3 - 인쇄 — MainDlg.cpp:87
-`sendTR`이 stat을 `US_PASS`로 고정(4번째 인자는 stat이 아니라 key). 송신 TR은 PIBOPBXQ 하나이고, 서비스는 인쇄 양식 파일 `tab\\WXREPORT_01~07`의 `[INPUT] SVCNAME`으로 정해진다(MainDlg.cpp:303): SDPAQ911, SDPBQ005, SONBQ750, SDPBQ001, SONAQ001, SDPNQ002, SDPBQ905. 입력에 계좌(20)·비밀번호(8)가 들어간다.
+`sendTR`이 stat을 `US_PASS`로 고정(4번째 인자는 stat이 아니라 key). 송신 TR은 PIBOPBXQ 하나이고, 서비스는 인쇄 양식 파일 `tab\WXREPORT_01~07`의 `[INPUT] SVCNAME`으로 정해진다(MainDlg.cpp:303): SDPAQ911, SDPBQ005, SONBQ750, SDPBQ001, SONAQ001, SDPNQ002, SDPBQ905. 입력에 계좌(20)·비밀번호(8)가 들어간다.
 ```cpp
 // before
 uTH->stat = US_PASS;
@@ -308,13 +308,13 @@ OpenAPI 제외. `Y` 원래 암호화 · `Y(수정)` 이번에 수정 완료 · *
 
 | 프로젝트 | 서비스(svcd) | 송신 TR | 송신 위치 | 암호화 |
 |---|---|---|---|---|
-| APPL/IB0000A3 - 인쇄 | SDPAQ911 | PIBOPBXQ | `tab\\WXREPORT_01` (종합잔고내역) → MainDlg.cpp:557 → 87 `US_PASS` | **N** |
-| | SDPBQ005 | PIBOPBXQ | `tab\\WXREPORT_02` (거래원장내역) → MainDlg.cpp:557 → 87 `US_PASS` | **N** |
-| | SONBQ750 | PIBOPBXQ | `tab\\WXREPORT_03` (선물옵션 주문체결내역) → MainDlg.cpp:557 → 87 `US_PASS` | **N** |
-| | SDPBQ001 | PIBOPBXQ | `tab\\WXREPORT_04` (선물옵션 거래내역) → MainDlg.cpp:557 → 87 `US_PASS` | **N** |
-| | SONAQ001 | PIBOPBXQ | `tab\\WXREPORT_05` (주식단가별체결내역) → MainDlg.cpp:557 → 87 `US_PASS` | **N** |
-| | SDPNQ002 | PIBOPBXQ | `tab\\WXREPORT_06` (계좌별 은행이체 내역) → MainDlg.cpp:557 → 87 `US_PASS` | **N** |
-| | SDPBQ905 | PIBOPBXQ | `tab\\WXREPORT_07` (대체 내역 조회) → MainDlg.cpp:557 → 87 `US_PASS` | **N** |
+| APPL/IB0000A3 - 인쇄 | SDPAQ911 | PIBOPBXQ | `tab\WXREPORT_01` (종합잔고내역) → MainDlg.cpp:557 → 87 `US_PASS` | **N** |
+| | SDPBQ005 | PIBOPBXQ | `tab\WXREPORT_02` (거래원장내역) → MainDlg.cpp:557 → 87 `US_PASS` | **N** |
+| | SONBQ750 | PIBOPBXQ | `tab\WXREPORT_03` (선물옵션 주문체결내역) → MainDlg.cpp:557 → 87 `US_PASS` | **N** |
+| | SDPBQ001 | PIBOPBXQ | `tab\WXREPORT_04` (선물옵션 거래내역) → MainDlg.cpp:557 → 87 `US_PASS` | **N** |
+| | SONAQ001 | PIBOPBXQ | `tab\WXREPORT_05` (주식단가별체결내역) → MainDlg.cpp:557 → 87 `US_PASS` | **N** |
+| | SDPNQ002 | PIBOPBXQ | `tab\WXREPORT_06` (계좌별 은행이체 내역) → MainDlg.cpp:557 → 87 `US_PASS` | **N** |
+| | SDPBQ905 | PIBOPBXQ | `tab\WXREPORT_07` (대체 내역 조회) → MainDlg.cpp:557 → 87 `US_PASS` | **N** |
 | APPL/IB0000x2 - DDE엑셀시세연동 | SONAQ052 | PIBOSJGO | MapWnd.cpp:2898 | **N** |
 | APPL/IB100300 - 주식클릭주문(운영) | SACMT238 | pibopbxq | MapWnd.cpp:3296 | **N** |
 | | SONAQ200 | pibopbxq | MapWnd.cpp:2391, 2519, 2922 | **N** |
