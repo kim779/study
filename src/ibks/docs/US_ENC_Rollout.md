@@ -19,6 +19,7 @@ updated: 2026-12-11
 - [7. 검증 방법](#7-검증-방법)
 - [8. 프로젝트별 작업 목록](#8-프로젝트별-작업-목록)
 - [9. 진행 기록](#9-진행-기록)
+- [10. 서비스별 적용 현황](#10-서비스별-적용-현황)
 - [관련 문서·도구](#관련-문서도구)
 
 ---
@@ -138,14 +139,41 @@ puserTH->stat = iStat | US_ENC;
 
 ## 7. 검증 방법
 
-- 빌드: 해당 프로젝트 Release|Win32 (경고/오류 없음).
-- 실행 로그(LOG_DATA): 바꾼 TR마다
-  ```
-  [SENDENC][DLL-send] map=... tr=PIBOSJG2 ... req(US_ENC)=1 enc(statENC)=1 enx=0
-  ```
-  `req=1 enc=0`이면 `flagENX`/`NOENC.TXT`/보안 세션 문제. `enx=1`이면 서버가 그 사용자에 대해 암호화 금지.
-- 화면 동작: 조회 결과 정상, 대기 커서 동작이 이전과 같음(`US_PASS` 유지 확인), 오류 안내(`AE_CSECURE`) 없음.
-- 정적 재확인: `run.sh` 후 [TR_ByProject.md](TR_ByProject.md)에서 그 프로젝트 TR이 `Y`로 바뀌었는지.
+### 7.1 준비
+- 수정한 DLL을 개발 빌드(Release|Win32)로 만들어 HTS 실행 폴더의 `dev\` 같은 위치에 교체한다. 교체 전 원본 DLL은 백업.
+- 실행 폴더에 `NOENC.TXT`가 **없는지** 확인 (있으면 Wizard가 암호화를 건너뛴다).
+- **DebugView**(관리자 권한, Capture Win32 + Global) 실행 → Filter Include에 `SENDENC;LEDGER-DLLSEND` 입력. Wizard의 `axlog`는 DebugView로 나간다([LogConvention.md](LogConvention.md)).
+
+### 7.2 수정 전 기준 로그 (가능하면)
+- 원본 DLL로 같은 동작을 한 번 해서 `req(US_ENC)=0 enc(statENC)=0`가 찍히는 것을 캡처해 둔다 → 수정 후와 비교.
+
+### 7.3 수정 후 확인 (TR마다)
+1. 그 TR을 보내는 화면 동작을 한다 (예: 잔고 화면에서 계좌 선택 → 조회).
+2. DebugView에서 해당 TR 줄을 찾는다.
+   ```
+   [LEDGER-DLLSEND] trc=PIBOSJG2 map=IBXXXX01 svcd=........ strm=[...]
+   [SENDENC][DLL-send] map=IBXXXX01 tr=PIBOSJG2 winK=.. unit=.. req(US_ENC)=1 enc(statENC)=1 enx=0
+   ```
+3. 판정:
+
+| 로그 | 뜻 | 조치 |
+|---|---|---|
+| `req=1 enc=1 enx=0` | **성공** — 요청했고 실제 암호화됨 | 화면 결과 확인으로 |
+| `req=0` | 수정이 반영 안 됨 | DLL 교체 위치/빌드 확인, 다른 송신 경로(다른 sendTR 호출) 확인 |
+| `req=1 enc=0 enx=1` | 서버가 이 사용자에 암호화 금지(`flagENX`) | 정상 동작. 다른 계정으로 재확인 |
+| `req=1 enc=0 enx=0` | `NOENC.TXT` 있음 또는 `DF_NOENC` 빌드 | 개발 설정 확인 |
+| 로그 없음 + `AE_CSECURE` 안내 | 암호화 실패로 **송신 중단** | 보안 세션 상태 확인, 즉시 원복 |
+| CX 컨트롤이면 `[SENDENC][CTRL-send]` | 경로만 다름, 판정 동일 | |
+
+4. **화면 결과**: 조회 값이 수정 전과 같은지(잔고 수량·금액, 연속조회), 오류 메시지 없는지.
+5. **대기 표시**: 원래 `US_PASS`였던 TR은 `US_ENC|US_PASS`로 바꿨는지 — 대기 커서/패널이 새로 뜨면 `US_PASS` 누락.
+6. **비밀번호 오류 경로**: 일부러 틀린 비밀번호로 한 번 조회해 서버 오류 메시지가 정상으로 오는지 (복호화 실패와 구분).
+7. **직원/고객 각각**: 직원은 비밀번호 입력, 고객은 `9999` 등 경로가 다를 수 있어 둘 다 확인.
+
+### 7.4 기록
+- §9 진행 기록에 한 줄: 날짜, 프로젝트, TR(서비스), 파일:줄, 빌드, 로그 결과(`req/enc/enx`), 화면 확인.
+- §10 서비스별 적용 현황에서 해당 칸을 `✅`로.
+- `sh tools/tr_usage/run.sh` 재실행 → [TR_ByProject.md](TR_ByProject.md)에서 그 TR이 `Y`로 바뀌는지.
 
 ## 8. 프로젝트별 작업 목록
 
@@ -259,9 +287,45 @@ puserTH->stat = iStat | US_ENC;
 
 ## 9. 진행 기록
 
-| 날짜 | 프로젝트 | 변경 (파일:줄) | 빌드 | 로그 확인 | 비고 |
-|---|---|---|---|---|---|
-| | | | | | |
+| 날짜 | 프로젝트 | TR(서비스) | 변경 (파일:줄) | 빌드 | 로그 (req/enc/enx) | 화면 | 비고 |
+|---|---|---|---|---|---|---|---|
+| 12-11 | APPL/IBXXXX01-운영 | PIBOSJG2 (주식 잔고) | MapWnd.cpp:737 `sendTR("PIBOSJG2", …, 0 → US_ENC, …)` | ☐ | ☐ | ☐ | 리뷰 OK. 같은 함수 선물 분기 PIBOFJGO(700)는 아직 0 |
+
+## 10. 서비스별 적용 현황
+
+같은 TR(서비스)을 여러 프로젝트가 쓰므로 TR 기준으로도 추적한다. `✅` 적용+테스트 완료, `🔧` 수정함(테스트 전), `☐` 미적용, `Y` 원래 암호화, `?` 확인 필요. 위치는 2026-12-11 정적 분석 기준.
+
+### PIBOSJG2 — 주식 잔고 (계좌 비밀번호 포함)
+
+| 프로젝트 | 위치 | 상태 |
+|---|---|---|
+| APPL/IBXXXX01-운영 | MapWnd.cpp:737 | 🔧 |
+| APPL/IB202200[멀티쓰레딩] | treewnd.cpp:4287 (`sendTR` 래퍼가 `US_PASS` 고정, MainWnd.cpp:1275) | ☐ |
+| APPL/IB202700[서버최적화] | treewnd.cpp:4323 | ☐ |
+| CONTROL/CX_INTEREST(운영) | MainWnd.cpp:1373 | Y |
+| CONTROL/CX_INTEREST(운영) | treewnd.cpp:3223 | ? |
+| HTS_OpenAPI(운영)/IBKSConnector_test | IBKSConnectorCtl.cpp:2481 | Y |
+
+### PIBOFJGO — 선물옵션 잔고 (계좌 비밀번호 포함)
+
+| 프로젝트 | 위치 | 상태 |
+|---|---|---|
+| APPL/IBXXXX01-운영 | MapWnd.cpp:700 (PIBOSJG2와 같은 함수 `sendRemainTR`) | ☐ |
+| APPL/IBXXXX00-선옵잔고(운영) | MapWnd.cpp:593 | ☐ |
+| APPL/IBXXXX02 | MapWnd.cpp:520 | ☐ |
+| APPL/IB202200[멀티쓰레딩] | treewnd.cpp:4245 | ☐ |
+| APPL/IB202700[서버최적화] | treewnd.cpp:4281 | ☐ |
+| APPL/IB200300 - 손익평가 | JangoDlg.cpp:199 | ☐ |
+| CONTROL/Cx_NotifyEx | controlWnd.cpp:375 | ☐ |
+| APPL/IB191000 | treewnd.cpp:3318 | ? |
+| APPL/IB300600(운영) | OrderWnd.cpp:492 | ? |
+| CONTROL/CX_INTEREST(운영) | treewnd.cpp:3163 | ? |
+| CONTROL/CX_INTEREST(운영) | MainWnd.cpp:1373 | Y |
+| APPL/IB300800+-+선물옵션스탑로스 | MainWnd.cpp:2549 | Y |
+| HTS_OpenAPI(운영)/IBKSConnector(_test) | IBKSConnectorCtl.cpp:1751 / 2173 | Y |
+| CONTROL/ibk_chart_dll_20220831, IBK_DRFN | 매크로 `ACC_FJANGO` / `TRNO_FO_ACCOUNTINFO` | ? (P3) |
+
+(다른 서비스는 작업하면서 같은 형식으로 추가)
 
 ## 관련 문서·도구
 
