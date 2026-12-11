@@ -12,6 +12,8 @@ updated: 2026-12-11
 - [0. 집에서 시작하는 법 (Claude 세션 인계)](#0-집에서-시작하는-법-claude-세션-인계)
 - [1. 목표와 범위](#1-목표와-범위)
 - [2. 암호화가 실제로 일어나는 곳 (Wizard)](#2-암호화가-실제로-일어나는-곳-wizard)
+  - [2.1 stat 플래그별 의미](#21-stat-플래그별-의미-2026-12-11-소스-확인)
+  - [2.2 encPASSx — 비밀번호 필드 암호화](#22-encpassx--비밀번호-필드-암호화-us_enc와-별개)
 - [3. 현재 현황](#3-현재-현황)
 - [4. 수정 패턴](#4-수정-패턴)
 - [5. 시작 전에 정할 것 / 주의할 것](#5-시작-전에-정할-것--주의할-것)
@@ -68,6 +70,36 @@ struct _userTH { char trc[8]; char key; char stat; };
 - `flagENX`(0x10, `ibks/h/axis.h:228`)는 로그인 응답 `signR->flag`로 서버가 내려줌 → 1이면 요청해도 평문.
 - `NOENC.TXT`가 실행 폴더에 있으면 개발용으로 암호화 생략(`IsNoEncMode`). `DF_NOENC` 정의 시 컴파일 단계에서 생략(현재 `DF_NOENC1`이라 꺼져 있음).
 - **`US_PASS`는 "평문"이 아니라 "대기 표시 안 함"이다.** 기존 `stat = US_PASS`를 `US_ENC`로 바꾸면 대기 커서가 생기는 부작용 → **`US_ENC | US_PASS`**로 OR 해야 동작이 그대로다. `US_OOP`, `US_KEY`, `US_CA`도 마찬가지로 유지하고 `US_ENC`만 OR.
+
+### 2.1 stat 플래그별 의미 (2026-12-11 소스 확인)
+
+| 플래그 | 역할 | DLL 화면 (`invokeTRx` → `Write`) | CX 컨트롤 (`Invoke`) |
+|---|---|---|---|
+| `US_ENC` | 본문 전체 암호화 요청 | 사용 | 사용 |
+| `US_PASS` | 대기 알림(`waitPAN` true) 안 보냄. **평문이란 뜻 아님**, 응답은 정상 도착 | 사용 | 사용 |
+| `US_KEY` | 컨트롤 이름 첫 바이트를 컨트롤 내부 응답 키로 사용 | **무시됨** | 그 컨트롤이 쓰면 필요 |
+| `US_OOP` / `US_CA` / `US_XRTM` | OOP / 서명(주문) / 실시간 제외 | 사용 | 사용 |
+
+- **응답 라우팅은 플래그가 아니라 key로 한다**: 송신 때 `axisH->winK`=화면 키, `axisH->unit`=`_userTH.key`(sendTR의 key 인자). 송신 성공 시 `OnUnit(key)`로 `m_keys`에 등록([Dll.cpp:68](../Wizard/Dll.cpp)), 응답 시 `m_keys.RemoveKey(axisH->unit)` 후 화면에 전달([Dll.cpp:557](../Wizard/Dll.cpp)), 남은 키가 없으면 `waitPAN` false. `US_PASS`여도 이 흐름은 같다.
+- `US_KEY`는 Invoke 경로([Guard.cpp:3598](../Wizard/Guard.cpp))에서만 해석: 이름 첫 글자를 떼어 `GetKey(userth->key, pos, index)`로 컨트롤별 키를 만든다. CX_INTEREST가 `US_ENC|US_KEY`인 이유. APPL DLL에 새로 넣을 필요 없음.
+- 결론: **기존 stat에 `US_ENC`만 OR**. `US_PASS`/`US_KEY`/`US_OOP` 등 기존 비트는 그대로 둔다.
+
+### 2.2 encPASSx — 비밀번호 필드 암호화 (US_ENC와 별개)
+
+```cpp
+passX.Format("%s\t%s", sPswd, sAccn.Left(8));   // "password<TAB>account8"
+passX = (char*)m_pParent->SendMessage(WM_USER, MAKEWPARAM(encPASSx, modeACN), (LPARAM)(LPCTSTR)passX);
+```
+- `encPASSx`(0x31, `h/axisfire.h`) → [Dll.cpp:291](../Wizard/Dll.cpp)이 탭 앞=원문, 뒤=키로 나눠 `CGuard::Secure(src, key, mode)` → `tab\axis.ini` `[SECURE] file=`의 DLL(운영: `dev/dt_crypt.dll`)의 `axEncrypt(src, key, mode)`. 결과는 원래 길이까지 공백 채움.
+- `modeACN`(0) = 계좌번호 키, `modeUID`(1) = 사용자 ID 키.
+- 설정이 없거나 DLL 로드 실패면 **원문 그대로 반환**(오류 없음).
+
+| | encPASSx | US_ENC |
+|---|---|---|
+| 대상 | 비밀번호 한 칸 | 송신 본문 전체 (계좌·수량 등) |
+| 주체 | 화면이 TR 만들기 전에 요청 | Wizard가 송신 직전 자동 |
+| 방식 | `dt_crypt.dll` `axEncrypt`, 키=계좌 | `Xecure(DI_ENC)` 보안 세션, `statENC` |
+| 목적 | 서버 비밀번호 검증 형식 | 전송 구간 보호 |
 
 ## 3. 현재 현황
 
@@ -205,7 +237,7 @@ puserTH->stat = iStat | US_ENC;
 | P1 | ☐ | APPL/IB410100 - 전략분석 | 5 |  | PIBOTUXQ[N?] | BO410101[N?], BO410102[N?], PIBO4101[N?], POOPPOOP[N?] | (래퍼 인자/직접 SendTR — 소스 확인) |
 | P1 | ☐ | APPL/IB885200 - 주식클릭주문 | 6 | 2 | pibopbxq[N?] | PIBO1003[N?], pibopswd[N?], POOPPOOP[N?] | (래퍼 인자/직접 SendTR — 소스 확인) |
 | P1 | ☐ | APPL/IBXXXX00-선옵잔고(운영) | 4 |  | PIBOFJGO[N], PIHOFCHG[N] | PIBOSJGO[N], POOPPOOP[N] | (래퍼 인자/직접 SendTR — 소스 확인) |
-| P1 | ☐ | APPL/IBXXXX01-운영 | 4 |  | PIBOFJGO[N], PIHOFCHG[N] | PIBOSJG2[N], POOPPOOP[N] | (래퍼 인자/직접 SendTR — 소스 확인) |
+| P1 | 🔧 | APPL/IBXXXX01-운영 | 4 |  | PIBOFJGO[N], PIHOFCHG[N] | PIBOSJG2[N], POOPPOOP[N] | (래퍼 인자/직접 SendTR — 소스 확인) |
 | P1 | ☐ | APPL/IBXXXX02 | 4 |  | PIBOFJGO[N], PIHOFCHG[N] | PIBOSJGO[N], POOPPOOP[N] | (래퍼 인자/직접 SendTR — 소스 확인) |
 | P1 | ☐ | AXIS | 18 | 2 | pibopbxq[?] | GOOPPOOP[?], pibfenca[?], pibfjinf[?], pibfstup[?], pibo2018[?], PIBOSISE[?], pibostaf[?], PIBOTICK[?], pibotran[?], pidomemo[?], PIDOMYST[?], pidouini[?], pihoerpt[?], pihoitgy[?], PMHOUPLD[?] | Infofile.cpp:303 `userTH->stat = US_PASS`; Infofile.cpp:340 `userTH->stat = US_PASS`; Infofile.cpp:819 `userTH->stat = US_PASS` 외 6 |
 | P1 | ☐ | CONTROL/CX_INTEREST(운영) | 16 |  | PIBOFJGO[?], piboPBxQ[?], PIBOTUXQ[?] | bo221199[?], pibf2101[?], PIBO2022[?], PIBO2805[?], PIBOSJG2[?], pidomemo[?], pidomyst[?], PIDOSETA[?], pihomyst[?], pihorsdt[?], piioaccn[?], PIIOSETA[?], pooppoop[?] | (래퍼 인자/직접 SendTR — 소스 확인) |
@@ -289,7 +321,7 @@ puserTH->stat = iStat | US_ENC;
 
 | 날짜 | 프로젝트 | TR(서비스) | 변경 (파일:줄) | 빌드 | 로그 (req/enc/enx) | 화면 | 비고 |
 |---|---|---|---|---|---|---|---|
-| 12-11 | APPL/IBXXXX01-운영 | PIBOSJG2 (주식 잔고) | MapWnd.cpp:737 `sendTR("PIBOSJG2", …, 0 → US_ENC, …)` | ☐ | ☐ | ☐ | 리뷰 OK. 같은 함수 선물 분기 PIBOFJGO(700)는 아직 0 |
+| 12-11 | APPL/IBXXXX01-운영 | PIBOSJG2 (주식 잔고), PIBOFJGO (선옵 잔고), PIHOFCHG (선옵 미체결) | MapWnd.cpp:700 / 736 / 1053 — `sendTR(…, 0 → US_ENC, …)` | ☐ | ☐ | ☐ | 리뷰 OK, 활성 송신 3곳 전부 적용(프로젝트 완료). POOPPOOP(1981)는 `/* */` 주석 블록 안이라 송신 안 함 — 되살릴 경우 5번째 인자에 `US_OOP`를 넘기는 버그(4번째가 stat) 주의 |
 
 ## 10. 서비스별 적용 현황
 
@@ -299,7 +331,7 @@ puserTH->stat = iStat | US_ENC;
 
 | 프로젝트 | 위치 | 상태 |
 |---|---|---|
-| APPL/IBXXXX01-운영 | MapWnd.cpp:737 | 🔧 |
+| APPL/IBXXXX01-운영 | MapWnd.cpp:736 | 🔧 |
 | APPL/IB202200[멀티쓰레딩] | treewnd.cpp:4287 (`sendTR` 래퍼가 `US_PASS` 고정, MainWnd.cpp:1275) | ☐ |
 | APPL/IB202700[서버최적화] | treewnd.cpp:4323 | ☐ |
 | CONTROL/CX_INTEREST(운영) | MainWnd.cpp:1373 | Y |
@@ -310,7 +342,7 @@ puserTH->stat = iStat | US_ENC;
 
 | 프로젝트 | 위치 | 상태 |
 |---|---|---|
-| APPL/IBXXXX01-운영 | MapWnd.cpp:700 (PIBOSJG2와 같은 함수 `sendRemainTR`) | ☐ |
+| APPL/IBXXXX01-운영 | MapWnd.cpp:700 (PIBOSJG2와 같은 함수 `sendRemainTR`) | 🔧 |
 | APPL/IBXXXX00-선옵잔고(운영) | MapWnd.cpp:593 | ☐ |
 | APPL/IBXXXX02 | MapWnd.cpp:520 | ☐ |
 | APPL/IB202200[멀티쓰레딩] | treewnd.cpp:4245 | ☐ |
@@ -324,6 +356,16 @@ puserTH->stat = iStat | US_ENC;
 | APPL/IB300800+-+선물옵션스탑로스 | MainWnd.cpp:2549 | Y |
 | HTS_OpenAPI(운영)/IBKSConnector(_test) | IBKSConnectorCtl.cpp:1751 / 2173 | Y |
 | CONTROL/ibk_chart_dll_20220831, IBK_DRFN | 매크로 `ACC_FJANGO` / `TRNO_FO_ACCOUNTINFO` | ? (P3) |
+
+### PIHOFCHG — 선물옵션 미체결 (원장 헤더)
+
+| 프로젝트 | 위치 | 상태 |
+|---|---|---|
+| APPL/IBXXXX01-운영 | MapWnd.cpp:1053 (`sendNContTR`) | 🔧 |
+| APPL/IBXXXX00-선옵잔고(운영) | MapWnd.cpp:922 | ☐ |
+| APPL/IBXXXX02 | MapWnd.cpp:827 | ☐ |
+| HTS_OpenAPI(운영)/IBKSConnector(_test) | IBKSConnectorCtl.cpp:1709 / 2132 | Y |
+| python | trading_bot.py:111 | ☐ (P3) |
 
 (다른 서비스는 작업하면서 같은 형식으로 추가)
 
