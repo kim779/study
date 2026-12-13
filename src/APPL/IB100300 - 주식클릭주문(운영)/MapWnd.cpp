@@ -2388,7 +2388,7 @@ void CMapWnd::SendMaxJmcn(CString strJmdg, int iMmgb)
 			return;
 		}
 		SetGuide("");
-		m_pTool->SendTR(TN_MAXJMCT, strData, nTrKey);
+		m_pTool->SendTR(TN_MAXJMCT, strData, nTrKey, US_ENC);
 	}
 	else if(igubn == 1)    //신용
 	{
@@ -2465,7 +2465,7 @@ void CMapWnd::SendMaxJmcn(CString strJmdg, int iMmgb)
 
 	
 		SetGuide("");
-		m_pTool->SendTR(TN_MAXJMCT, strData, nTrKey);
+		m_pTool->SendTR(TN_MAXJMCT, strData, nTrKey, US_ENC);
 	}
 	else if(igubn == 2)
 	{
@@ -2552,7 +2552,7 @@ void CMapWnd::SendFee()
 	
 	strData += CString((char *)&mid, L_pihocfee_mid);
 			
-	m_pTool->SendTR(TN_FEE, strData, TK_FEE);
+	m_pTool->SendTR(TN_FEE, strData, TK_FEE, US_ENC);
 }
 
 CString CMapWnd::GetPswd()
@@ -2834,7 +2834,7 @@ void CMapWnd::CheckPswd(CString strAccount, CString strPassword)
 	
 	m_bChecking = TRUE;
 	SetTimer(TT_CHECKPSWD, 1000, NULL);
-	m_pTool->SendTR(TN_CHECKPSWD, (char*)&mid, L_pmid, TK_CHECKPSWD);
+	m_pTool->SendTR(TN_CHECKPSWD, (char*)&mid, L_pmid, TK_CHECKPSWD, US_ENC);
 }
 
 void CMapWnd::ParsingCheckPswd(CString strData, int nLen)
@@ -2919,7 +2919,7 @@ void CMapWnd::ParsingCheckPswd(CString strData, int nLen)
 				return;
 			}
 			
-			m_pTool->SendTR(TN_MAXJMCT, strData, nTrKey);
+			m_pTool->SendTR(TN_MAXJMCT, strData, nTrKey, US_ENC);
 		}
 		break;
 
@@ -3293,7 +3293,7 @@ void CMapWnd::SendPSWD(CString accn, CString pswd)
 	m_bCheckPass = false;
 	nTrKey = TK_CHECK207;
 	DeleteAllJangoRow();   //계좌비번 체크시
-	m_pTool->SendTR(TN_MAXJMCT, strData, nTrKey);
+	m_pTool->SendTR(TN_MAXJMCT, strData, nTrKey, US_ENC);
 }
 
 const char* head[] = { "종목명", "구분", "가능수량", "평균단가", "평가금액", "평가손익", "수익률", "신용구분", "대출일" , "종목코드", "구분R", "신용구분R" };

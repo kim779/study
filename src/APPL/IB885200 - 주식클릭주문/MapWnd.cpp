@@ -1604,7 +1604,7 @@ void CMapWnd::SendMaxJmcn(CString strJmdg, int iMmgb)
 		return;
 	}
 	
-	m_pTool->SendTR(TN_MAXJMCT, strData, nTrKey);
+	m_pTool->SendTR(TN_MAXJMCT, strData, nTrKey, US_ENC);
 
 
 /*
@@ -1924,7 +1924,7 @@ void CMapWnd::CheckPswd(CString strAccount, CString strPassword)
 	
 	m_bChecking = TRUE;
 	SetTimer(TT_CHECKPSWD, 1000, NULL);
-	m_pTool->SendTR(TN_CHECKPSWD, (char*)&mid, L_pmid, TK_CHECKPSWD);
+	m_pTool->SendTR(TN_CHECKPSWD, (char*)&mid, L_pmid, TK_CHECKPSWD,US_ENC);
 }
 
 void CMapWnd::ParsingCheckPswd(CString strData, int nLen)
@@ -2007,7 +2007,7 @@ void CMapWnd::ParsingCheckPswd(CString strData, int nLen)
 				return;
 			}
 			
-			m_pTool->SendTR(TN_MAXJMCT, strData, nTrKey);
+			m_pTool->SendTR(TN_MAXJMCT, strData, nTrKey,US_ENC);
 		}
 		break;
 

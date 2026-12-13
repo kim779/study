@@ -2895,7 +2895,7 @@ void CMapWnd::OnRemain()
 	
 	strSendData += CString((char*)&mid, L_smid);
 
-	SendTR("PIBOSJGO", strSendData, KEY_REMAIN, 0);
+	SendTR("PIBOSJGO", strSendData, KEY_REMAIN, US_ENC);
 }
 
 BOOL CMapWnd::SendTR(CString strTR, CString strData, int nKey, int nStat)

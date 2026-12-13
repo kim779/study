@@ -372,7 +372,7 @@ void CControlWnd::queryJango(CString accnS /*=""*/, CString passS /*=""*/)
 	CopyMemory(&mid.pswd, passS, passS.GetLength());
 	//CopyMemory(&mid.date, "", sizeof(mid.date));
 	sData += CString((char*)&mid, L_fmid);	
-	sendTR("PIBOFJGO", sData, KEY_FREMAIN, 0);
+	sendTR("PIBOFJGO", sData, KEY_FREMAIN, US_ENC);
 }
 
 void CControlWnd::queryCont(CString ledgerS /*=""*/)
@@ -407,7 +407,7 @@ void CControlWnd::queryCont(CString ledgerS /*=""*/)
 	CopyMemory(&cmid.gubn, "2", sizeof(cmid.gubn));
 	CopyMemory(&cmid.sort, "1", sizeof(cmid.sort));
 	sData += CString((char*)&cmid, L_fcmid);
-	sendTR("PIBOFCHG", sData, KEY_CONT, 0);
+	sendTR("PIBOFCHG", sData, KEY_CONT, US_ENC);
 }
 
 void CControlWnd::queryMingam()

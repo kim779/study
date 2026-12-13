@@ -2,7 +2,7 @@
 project: ibks
 category: worklog
 status: 진행중
-updated: 2026-12-11
+updated: 2026-12-13
 ---
 
 # 작업 일지 (하루 성과 / 다음 계획)
@@ -11,6 +11,7 @@ updated: 2026-12-11
 
 - [사용법](#사용법)
 - [다음 할 일 (누적)](#다음-할-일-누적)
+- [2026-12-13 (일)](#2026-12-13-일)
 - [2026-12-11 (금)](#2026-12-11-금)
 - [2026-12-10 (목)](#2026-12-10-목)
 - [2026-12-08 (화)](#2026-12-08-화)
@@ -48,12 +49,15 @@ updated: 2026-12-11
 
 ### US_ENC 송신 암호화 전면 적용 — 네이티브 소스 ([US_ENC_Rollout.md](US_ENC_Rollout.md))
 
-- [ ] **(12-12~13 주말, 집)** 기준표 = [US_ENC_ChangeList.md §9](US_ENC_ChangeList.md#9-확정-대상-목록-사용자-추림-2026-12-11) (사용자 확정 18개; 원장 pibopbxq + 잔고 SJGO/SJG2/FJGO + IB100300 pibopswd). 시작 전 [US_ENC_Rollout.md §0](US_ENC_Rollout.md#0-집에서-시작하는-법-claude-세션-인계) 읽기
-- [ ] 남은 수정 15개, 순서대로: IB0000A3 → IB0000x2 → IB100300 → IB110600 → IB300800 → IB310600 → IB315400 → IB885200 → IBXXXX00 → IBXXXX02 → AXIS → CX_INTEREST(US_OOP+US_ENC 1건 먼저 테스트) → Cx_NotifyEx → ibk_chart → IBK_DRFN
-- [ ] 테스트만 남음: IBXXXX01(PIBOFJGO), IB202200(PIBOSJG2 외), IB300200(SONBQ101) — 체이서로 본문 암호화 확인
-- [ ] 결정 대기: IB885200 `pibopswd`(1927), IB300800 주문 `pibofodr`(3616) 포함 여부 → ChangeList §9.1
+- [ ] **(12-14 사무실) 수정분 빌드·테스트**: 테스트 매뉴얼 = [US_ENC_ChangeList.md §7.1](US_ENC_ChangeList.md#71-프로젝트별-테스트-매뉴얼-12-13-주말-수정분--사무실-테스트) (공통 준비 → 프로젝트별 조작/확인 TR). 대상: IB0000A3, IB0000x2, IB100300, IB110600, IB300800, IB310600, IB315400, IB885200, IBXXXX00, IBXXXX02, CX_INTEREST, Cx_NotifyEx, ibk_chart + 12-11분 IBXXXX01(PIBOFJGO·PIHOFCHG), IB202200(PIBOSJG2 외), IB300200(SONBQ101)
+- [ ] **`US_OOP|US_ENC` 서버 수용 먼저 1건**: CX_INTEREST piboPBxQ 또는 IB300800 pidologm — 실패하면 두 곳 되돌리고 결정
+- [ ] **AXIS**: 개발 트리가 운영과 달라 집에서는 수정 안 함 → 사무실에서 **운영 소스**에 `SendSACMQ101`·`SendSAMFQ014`(개발 트리 17519·17538) `US_KEY` → `US_KEY | US_ENC`만 적용, push 주의. 개인정보 후보(pibfenca·pibfjinf·pidomemo·pidouini 등)는 ChangeList AXIS 절 표 → 다음 단계
+- [ ] **Cx_NotifyEx 사용 여부 확인** (OPEN API용 추정, axis.sln·OPEN API·python·map_src 모두 참조 없음): 운영 `dev\` 배포, `tab\infoRSC`, OPEN API 배포 폴더 → 없으면 미사용으로 정리
+- [ ] 테스트 결과를 Rollout §9 빌드/로그/화면 칸과 ChangeList §7.1 결과 칸에 기록, `tools/tr_usage/run.sh` 재실행
+- [ ] 별도 과제 후보: 비밀번호 필드 원문 송신(③ 방식: IB110600·IB310600 SACMT238, IB100300 SONAQ200·222·PIHOFEE, ibk_chart) → 서버 epwd 지원 여부 확인 후 SHA256 방식 전환 검토 (ChangeList §2)
 - [ ] 정보계 TR(`pooppoop` 등) `US_ENC` 서버 수용 테스트 3~5개 → 결과 보고 P2 65개 일괄
-- [ ] 매 프로젝트 `[SENDENC] req=1 enc=1` 로그 확인 + `tools/tr_usage/run.sh` 재실행 + Rollout §9 기록
+- [ ] (보류) IB300800 pibofodr 서명(`US_CA`) 적용 여부, CX_INTEREST pidomemo(메모) 암호화 여부
+- 제외: IBK_DRFN(타사 소스 — 조사 결과만 ChangeList에 업체 전달용으로)
 
 ### AxisAgent / HTS 감시 ([AxisAgent.md](AxisAgent.md))
 
@@ -260,6 +264,23 @@ updated: 2026-12-11
 - [ ] 이번 패치(`ENFORCE 1`) 반영 전: DebugView로 `integrity result nrec` 실측(12-09 서버 미등록 상태에서 `nrec=[1] module=[IBKSCONNECTOR.OCX]` 확인 → 불일치 쪽 OK; 서버 등록 후 `nrec=0` 확인 남음), Themida 처리 후 최종 OCX 해시를 서버 등록, 토러스 OCX와 자사 배포 OCX가 같은 파일인지(서버가 해시 1개만 받는지) 확인
 - [ ] 이후 OCX 패치마다 서버 해시 동시 갱신을 운영 절차에 포함
 - [ ] 참고(미수정): `C_PIDOVERS` 서버오류(ecod) 미검사·응답 타임아웃 없음, `GetFileSHA256` 예외시 미초기화 반환
+
+---
+
+## 2026-12-13 (일)
+
+### 한 일
+
+- **US_ENC 주말 작업(집)**: 사용자가 소스 수정, Claude가 diff 리뷰·문서화. 확정 목록(ChangeList §9) 기준 수정 완료 — IB0000A3(87), IB0000x2(2898), IB100300(2391·2468·2555·2837·2922·3296), IB110600(735), IB300800(3616·4521·4533·4951), IB310600(676), IB315400(909·1081), IB885200(1607·1927·2010), IBXXXX00(593·621·922), IBXXXX02(520·537·827), CX_INTEREST(1401, pooppoop 제외), Cx_NotifyEx(375·410), ibk_chart(ConfigBar_Pru 470·1581). 빌드·테스트는 12-14 사무실
+- **범위 확장 원칙**(사용자): 원장이 아니어도 계좌·비밀번호·개인정보가 실리면 암호화 → PIHOFEE(IB100300, TR 조사 누락분), PIHOFCHG/PIBOFCHG(미체결), pidologm(IB300800 로그, 계좌번호 포함) 추가
+- **발견**: IB300800 주문 래퍼가 호출부의 `US_ENC|US_CA`를 무시하고 stat=0(평문·무서명) → A안 `US_ENC` 고정. IB100300·IB885200 pibopswd 및 그 응답 처리(2922/2010)는 호출부가 주석이라 실행 안 되는 코드. IB100300 2519·IB885200 1651은 주석 블록
+- **비밀번호 필드 방식 3가지 정리**(ChangeList §2): ① SHA256 원장 epwd + 본문 "HEAD"(맵 `System.EncryptSHA`) ② encPASSx ③ 원문 — ③인 화면이 있음
+- AXIS 송신 전수 분류(개인정보 후보 표), Cx_NotifyEx 사용처 없음 확인(map_src 포함), IBK_DRFN은 원래 수정안이 효과 없음(실제 stat은 ViewWrap.cpp:404) — 타사 소스라 제외
+- 테스트 매뉴얼 [ChangeList §7.1](US_ENC_ChangeList.md#71-프로젝트별-테스트-매뉴얼-12-13-주말-수정분--사무실-테스트) 작성
+
+### 다음 할 일
+
+- 12-14 사무실: `git pull` → 빌드 → §7.1 순서로 테스트(`US_OOP|US_ENC` 1건 먼저), AXIS는 운영 소스에 확정 2줄, Cx_NotifyEx 사용 여부 확인
 
 ---
 

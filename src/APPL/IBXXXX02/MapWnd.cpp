@@ -517,7 +517,7 @@ void CMapWnd::sendRemainTR(CString sAccn, CString sPswd, bool bFuture, bool bCre
 		CopyMemory(&mid.pswd, sPswd, sPswd.GetLength());
 		CopyMemory(&mid.date, "", sizeof(mid.date));
 		sData += CString((char*)&mid, L_fmid);	
-		sendTR("PIBOFJGO", sData, skey, 0, sAccn);
+		sendTR("PIBOFJGO", sData, skey, US_ENC, sAccn);
 
 	}
 	else
@@ -534,7 +534,7 @@ void CMapWnd::sendRemainTR(CString sAccn, CString sPswd, bool bFuture, bool bCre
 			mid.allf[0] = '0';
 
 		sData += CString((char*)&mid, L_smid);
-		sendTR("PIBOSJGO", sData, skey, 0, sAccn);
+		sendTR("PIBOSJGO", sData, skey, US_ENC, sAccn);
 #ifdef	_FILE_DEBUG
 	dFile	<< "ÀÜ°íÁ¶È¸ =>" << sAccn << endl;
 #endif
@@ -824,7 +824,7 @@ void CMapWnd::sendNContTR(CString sLedger)
 	CopyMemory(&cmid.gubn, "2", sizeof(cmid.gubn));
 	CopyMemory(&cmid.sort, "1", sizeof(cmid.sort));
 	sData += CString((char*)&cmid, L_fcmid);
-	sendTR("PIHOFCHG", sData, KEY_NCONT, 0,cmid.accn);	
+	sendTR("PIHOFCHG", sData, KEY_NCONT, US_ENC,cmid.accn);	
 }
 
 void CMapWnd::parsingNContData(char *pData)

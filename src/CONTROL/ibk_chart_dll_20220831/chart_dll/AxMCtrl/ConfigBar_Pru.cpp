@@ -467,7 +467,7 @@ void CConfigBarPru::RequestHaveItem(HTREEITEM hItem)
 	m_trSender = this;
 	m_requestKey = RKEY_HAVEITEM;
 	trInfo.sender = this;
-	trInfo.stat = 0;
+	trInfo.stat = US_ENC;
 
 	m_parent->SendMessage(WM_VIEW_SENDTR, 0, (LPARAM)&trInfo);
 
@@ -1578,7 +1578,7 @@ void CAxTargetGroupPru::SetListHoldItem()
 	}
 
 	m_lastTRCode = ACC_TRCODE;
-	m_bar->SendRequestFromGroup(trCode, (LPSTR)sData.operator LPCTSTR(), sData.GetLength(), 0);
+	m_bar->SendRequestFromGroup(trCode, (LPSTR)sData.operator LPCTSTR(), sData.GetLength(), US_ENC);
 }
 
 bool CAxTargetGroupPru::IsFutureAccount(CString sAccount)

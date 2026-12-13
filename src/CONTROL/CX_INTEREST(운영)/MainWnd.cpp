@@ -1398,7 +1398,10 @@ void CMainWnd::SendOper(class CSendData* sdata)
 		}
 		else
 		{
-			sendTR(sdata->GetTRCODE(), CString(sdata->GetData(), sdata->GetDataLen()), US_OOP | US_KEY, m_param.key, m_param.name, sdata->GetDataKey());
+			char stat = US_OOP | US_KEY;
+			if (sdata->GetTRCODE().CompareNoCase("pooppoop") != 0)	// quote query stays plain
+				stat |= US_ENC;
+			sendTR(sdata->GetTRCODE(), CString(sdata->GetData(), sdata->GetDataLen()), stat, m_param.key, m_param.name, sdata->GetDataKey());
 		}
 	}
 }

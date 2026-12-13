@@ -3613,7 +3613,7 @@ BOOL CMainWnd::SendTR(LPCSTR name, char type, LPCSTR data, int dlen, char key)
 	struct _userTH *udat = (struct _userTH*)buff;
 	CopyMemory(udat->trc, name, 8);
 	udat->key  = key;
-	udat->stat = 0;
+	udat->stat = US_ENC;
 	
 	// Data setting
 	CopyMemory(&buff[L_userTH], data, dlen);
@@ -4518,7 +4518,7 @@ void CMainWnd::SendLog(CString sData)
 	CString strSend;
 	strSend.Format("I%s1%s",  MAPNAME,sData);
 	
-	SendTransaction(LOGQUERY, strSend, US_OOP, LOGKEY);
+	SendTransaction(LOGQUERY, strSend, US_OOP|US_ENC, LOGKEY);
 }
 
 void CMainWnd::SendLargeLog(int count,CString sData)
@@ -4530,7 +4530,7 @@ void CMainWnd::SendLargeLog(int count,CString sData)
 // 	s.Format("3008 SEND LARGE LOG [%s]\n",strSend);
 // 	OutputDebugString(s);
 	
-	SendTransaction(LOGQUERY, strSend, US_OOP, LOGKEY);
+	SendTransaction(LOGQUERY, strSend, US_OOP|US_ENC, LOGKEY);
 }
 
 void CMainWnd::UploadLogData()
@@ -4948,7 +4948,7 @@ void CMainWnd::CheckPassWord(CString sAcc, CString sPass)
 	CString sTmp;
 	sTmp.Format("[%d]%s",  strSendData.GetLength(), strSendData);
 
-	SendTransaction(_T("piboPBxQ"), strSendData, 0, PASSKEY);
+	SendTransaction(_T("piboPBxQ"), strSendData, US_ENC, PASSKEY);
 //	SendTR(_T("piboPBxQ"), strSendData, KEY_CHKPASSWORD, 0);
 }
 

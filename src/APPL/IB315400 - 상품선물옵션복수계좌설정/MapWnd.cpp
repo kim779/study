@@ -906,7 +906,7 @@ void CMapWnd::QueryGroupList()
 
 
 	strSendData += CString((char*)&mid, L_fofqry_mid);
-	SendTR("PIBOPBXQ", strSendData, KEY_GROUPLIST, 0);
+	SendTR("PIBOPBXQ", strSendData, KEY_GROUPLIST, US_ENC);
 }
 
 void CMapWnd::ParsingGroupList(CString strData, int nLen, CString strMsg)
@@ -1078,7 +1078,7 @@ void CMapWnd::QueryGroupAccount()
 
 	strSendData += CString((char*)&mid, L_fofaqry_mid);
 	
-	SendTR("PIBOPBXQ", strSendData, KEY_GROUPACCOUNT, 0);
+	SendTR("PIBOPBXQ", strSendData, KEY_GROUPACCOUNT, US_ENC);
 }
 
 void CMapWnd::ParsingGroupAccount(CString strData, int nLen, CString strMsg)

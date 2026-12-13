@@ -732,7 +732,7 @@ BOOL CMapWnd::CheckPassWord(CString sAcc, CString sPass)
 	CString sTmp;
 	sTmp.Format("[%d]%s",  strSendData.GetLength(), strSendData);
 
-	SendTR(_T("piboPBxQ"), strSendData, KEY_CHKPASS, 0);
+	SendTR(_T("piboPBxQ"), strSendData, KEY_CHKPASS, US_ENC);
 	return TRUE;
 }
 

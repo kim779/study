@@ -2,7 +2,7 @@
 project: ibks
 category: plan
 status: 진행중
-updated: 2026-12-11
+updated: 2026-12-13
 ---
 
 # US_ENC 송신 암호화 전면 적용 — 네이티브 소스 작업 계획
@@ -186,35 +186,35 @@ puserTH->stat = iStat | US_ENC;
 
 | # | 프로젝트 | 상태 |
 |---|---|---|
-| 1 | APPL/IB0000A3 - 인쇄 | ☐ (다음 차례) |
-| 2 | APPL/IB0000x2 - DDE엑셀시세연동 | ☐ |
-| 3 | APPL/IB100300 - 주식클릭주문(운영) | ☐ |
-| 4 | APPL/IB110600 - 주식실시간매매현황 | ☐ |
+| 1 | APPL/IB0000A3 - 인쇄 | 🔧 (12-13 수정, 테스트 전) |
+| 2 | APPL/IB0000x2 - DDE엑셀시세연동 | 🔧 (12-13 수정, 테스트 전) |
+| 3 | APPL/IB100300 - 주식클릭주문(운영) | 🔧 (12-13 수정, 테스트 전) |
+| 4 | APPL/IB110600 - 주식실시간매매현황 | 🔧 (12-13 수정, 테스트 전) |
 | 5 | APPL/IB202200[멀티쓰레딩] | 🔧 (12-11 수정, 테스트 전) |
 | 6 | APPL/IB300200 - 선물옵션클릭주문(운영) | 🔧 (12-11 수정, 테스트 전) |
 | 7 | APPL/IB300600(운영) | ☐ |
 | 8 | APPL/IB300700 - 선물옵션복수계좌클릭주문(운영) | ☐ |
-| 9 | APPL/IB300800+-+선물옵션스탑로스 | ☐ |
+| 9 | APPL/IB300800+-+선물옵션스탑로스 | 🔧 (12-13 수정, 테스트 전) |
 | 10 | APPL/IB300900-(상품선물클릭주문)(운영) | ☐ |
 | 11 | APPL/IB301000 - 주식선물클릭주문(운영) | ☐ |
-| 12 | APPL/IB310600 - 선물실시간매매현황 | ☐ |
-| 13 | APPL/IB315400 - 상품선물옵션복수계좌설정 | ☐ |
+| 12 | APPL/IB310600 - 선물실시간매매현황 | 🔧 (12-13 수정, 테스트 전) |
+| 13 | APPL/IB315400 - 상품선물옵션복수계좌설정 | 🔧 (12-13 수정, 테스트 전) |
 | 14 | APPL/IB650001 - 복수계좌그룹편집 | ☐ |
 | 15 | APPL/IB871000 - 복수계좌체결내역 | ☐ |
-| 16 | APPL/IB885200 - 주식클릭주문 | ☐ |
-| 17 | APPL/IBXXXX00-선옵잔고(운영) | ☐ |
+| 16 | APPL/IB885200 - 주식클릭주문 | 🔧 (12-13 수정, 테스트 전) |
+| 17 | APPL/IBXXXX00-선옵잔고(운영) | 🔧 (12-13 수정, 테스트 전) |
 | 18 | APPL/IBXXXX01-운영 | 🔧 (PIBOSJG2 ✅) |
-| 19 | APPL/IBXXXX02 | ☐ |
-| 20 | AXIS | ☐ |
+| 19 | APPL/IBXXXX02 | 🔧 (12-13 수정, 테스트 전) |
+| 20 | AXIS | ⏸ (사무실에서 운영 소스에 17519·17538만) |
 | 21 | CONTROL/CX_Account(운영) | ☐ |
-| 22 | CONTROL/CX_INTEREST(운영) | ☐ |
+| 22 | CONTROL/CX_INTEREST(운영) | 🔧 (12-13 수정, 테스트 전) |
 | 23 | CONTROL/CX_OrderCfg | ☐ |
-| 24 | CONTROL/Cx_NotifyEx | ☐ |
+| 24 | CONTROL/Cx_NotifyEx | 🔧 (12-13 수정, 테스트 전) · 사용 여부 미확인 |
 | 25 | CONTROL/IMaxContainer | ☐ |
-| 26 | CONTROL/ibk_chart_dll_20220831 | ☐ |
+| 26 | CONTROL/ibk_chart_dll_20220831 | 🔧 (12-13 수정, 테스트 전) |
 | 27 | HTS_OpenAPI(운영)/IBKSConnector | ☐ |
 | 28 | HTS_OpenAPI(운영)/IBKSConnector_test | ☐ |
-| 29 | IBK_DRFN/ProjSrc | ☐ |
+| 29 | IBK_DRFN/ProjSrc | ✖ 제외 (타사 소스) |
 
 ## 7. 검증 방법
 
@@ -376,6 +376,21 @@ puserTH->stat = iStat | US_ENC;
 | 12-11 | APPL/IBXXXX01-운영 | PIBOSJG2 (주식 잔고), PIBOFJGO (선옵 잔고), PIHOFCHG (선옵 미체결) | MapWnd.cpp:700 / 736 / 1053 — `sendTR(…, 0 → US_ENC, …)` | ✅ | PIBOSJG2 ✅ (AxisChaser: 본문 암호화 확인) / PIBOFJGO ☐ / PIHOFCHG ☐ | ☐ | 리뷰 OK, 활성 송신 3곳 전부 적용(프로젝트 완료). POOPPOOP(1981)는 `/* */` 주석 블록 안이라 송신 안 함 — 되살릴 경우 5번째 인자에 `US_OOP`를 넘기는 버그(4번째가 stat) 주의 |
 | 12-11 | APPL/IB190000 - 복수계좌그룹편집 | piboPBxQ (SDLDQ003 그룹/계좌 조회, SDLDT003 저장) | 수정 불필요 — MapWnd.cpp:128/228/1321/1602 모두 `SendTR("piboPBxQ", US_ENC, …)`, 래퍼 AxisExt.cpp:100 `udat->stat = type` | - | ✅ (사용자 확인) | | 원래 암호화. 다른 송신 없음 |
 | 12-11 | APPL/IB202200[멀티쓰레딩] | pooppoop 외 13개 (PIBOSJG2, PIBOFJGO, piboPBxQ, PIBOTUXQ, PIDOSETA, PIBO2805, pihorsdt, pidomyst, pihomyst, pidomemo, PIBO2022, pibf2101, bo221199) | MainWnd.cpp:1277 `CMainWnd::sendTR`(모든 송신이 모이는 곳)에 `if (trCode.CompareNoCase("pooppoop") != 0) uTH->stat \|= US_ENC;` — `US_PASS` 유지 | ✅ | PIBOSJG2 ✅ (AxisChaser 15:36 본문 암호화) / 나머지 ☐ | ☐ | 리뷰 OK. GridWnd.cpp:8986 빈 TR 송신에도 US_ENC가 붙음(기존 문제, 영향 없음 예상). 같은 구조 IB202700[서버최적화]도 필요 여부 확인 |
+| 12-13 | APPL/IB0000A3 - 인쇄 | PIBOPBXQ / SDPAQ911·SDPBQ005·SONBQ750·SDPBQ001·SONAQ001·SDPNQ002·SDPBQ905 | MainDlg.cpp:87 `US_PASS` → `US_ENC \| US_PASS` | ☐ | ☐ | ☐ | 리뷰 OK. 송신 함수·호출 1곳뿐. 테스트는 ChangeList §7.1 |
+| 12-13 | APPL/IB0000x2 - DDE엑셀시세연동 | PIBOSJGO / SONAQ052 (주식 잔고, 비밀번호 포함) | MapWnd.cpp:2898 `SendTR(…, 0)` → `US_ENC` | ☐ | ☐ | ☐ | 리뷰 OK. pidomyst(InterMon.cpp:53)·ho270102(3038)는 범위 밖 평문 유지 |
+| 12-13 | APPL/IB100300 - 주식클릭주문(운영) | pibopbxq(SONAQ200·SONAQ222·SACMT238), pibopswd(호출 안 됨), PIHOFEE | MapWnd.cpp:2391, 2468, 2555, 2837, 2922, 3296 — `CTool::SendTR` 마지막 인자 `US_ENC` | ☐ | ☐ | ☐ | 리뷰 OK. 2519는 주석 블록(목록 오류 정정). PIHOFEE는 조사 누락 TR, 개인정보라 추가 |
+| 12-13 | APPL/IB110600 - 주식실시간매매현황 | piboPBxQ / SACMT238 (계좌 비밀번호 확인) | MapWnd.cpp:735 `SendTR(…, 0)` → `US_ENC` | ☐ | ☐ | ☐ | 리뷰 OK. 송신 1곳뿐. 비밀번호가 encPASSx 없이 원문 → 별도 과제 후보 |
+| 12-13 | APPL/IB300800+-+선물옵션스탑로스 | piboPBxQ/SACMT238, pibofodr(주문), pidologm(로그, 계좌 포함) | MainWnd.cpp:4951 `0`→`US_ENC`, 3616 래퍼 `stat=0`→`US_ENC`(A안), 4521·4533 `US_OOP`→`US_OOP\|US_ENC` | ☐ | ☐ | ☐ | 리뷰 OK. 래퍼가 호출부 `US_ENC\|US_CA`를 무시하던 버그. 서명은 별도 결정. pidologm = `US_OOP\|US_ENC` 첫 사례 |
+| 12-13 | APPL/IB310600 - 선물실시간매매현황 | piboPBxQ / SACMT238 (계좌 비밀번호 확인) | MapWnd.cpp:676 `SendTR(…, 0)` → `US_ENC` | ☐ | ☐ | ☐ | 리뷰 OK. IB110600과 같은 구조, 비밀번호 원문 |
+| 12-13 | APPL/IB315400 - 상품선물옵션복수계좌설정 | PIBOPBXQ / SONBQ743 · SONBQ744 (ID + passCCx 원문) | MapWnd.cpp:909, 1081 `0` → `US_ENC` | ☐ | ☐ | ☐ | 리뷰 OK. 송신 2곳뿐 |
+| 12-13 | APPL/IB885200 - 주식클릭주문 | pibopbxq / SONAQ200, pibopswd(실행 안 됨) | MapWnd.cpp:1607, 1927, 2010 — `CTool::SendTR` 마지막 인자 `US_ENC` | ☐ | ☐ | ☐ | 리뷰 OK. 실제 송신은 1607뿐. 1651은 주석. IB100300 2922도 같은 이유로 실행 안 됨(정정) |
+| 12-13 | APPL/IBXXXX00-선옵잔고(운영) | PIBOFJGO/SONBQ021, PIBOSJGO/SONAQ052, PIHOFCHG | MapWnd.cpp:593, 621, 922 `sendTR(…, 0, …)` → `US_ENC` | ☐ | ☐ | ☐ | 리뷰 OK. IBXXXX01과 같은 구조 |
+| 12-13 | APPL/IBXXXX02 | PIBOFJGO/SONBQ021, PIBOSJGO/SONAQ052, PIHOFCHG | MapWnd.cpp:520, 537, 827 `0` → `US_ENC` | ☐ | ☐ | ☐ | 리뷰 OK. IBXXXX00과 같은 구조 |
+| 12-13 | AXIS | pibopbxq / SACMQ101 · SAMFQ014 | 수정 안 함 (계획만) | - | - | - | 개발 트리가 운영과 달라 push 주의 → 사무실에서 운영 소스에 확정 2줄만. 송신 전수 분류·개인정보 후보는 ChangeList AXIS 절 |
+| 12-13 | CONTROL/CX_INTEREST(운영) | piboPBxQ 외 그 밖의 TR 전체 (pooppoop 제외) | MainWnd.cpp:1401 `SendOper` else 분기 `US_OOP\|US_KEY` → pooppoop 아니면 `\|US_ENC` | ☐ | ☐ | ☐ | 리뷰 OK. US_OOP+US_ENC 조합 — 서버 수용 1건 먼저. pidomemo(1390)는 사용자 결정으로 제외 |
+| 12-13 | CONTROL/Cx_NotifyEx | PIBOFJGO/SONBQ021, PIBOFCHG | controlWnd.cpp:375, 410 `0` → `US_ENC` | ☐ | ☐ | ☐ | 리뷰 OK. **OPEN API용으로 만든 것으로 추정, 실제 사용 여부 미확인** — axis.sln·OPEN API·python 소스에 참조 없음. 사무실에서 배포/맵 참조 확인 |
+| 12-13 | CONTROL/ibk_chart_dll_20220831 | PIBOSJGO/SONAQ052, PIBOFJGO/SONBQ021 (보유종목) | AxMCtrl/ConfigBar_Pru.cpp:470 `trInfo.stat=0`→`US_ENC`, 1581 `SendRequestFromGroup(…,0)`→`US_ENC` | ☐ | ☐ | ☐ | 리뷰 OK. 비밀번호 원문. map_src 검색 결과 Cx_NotifyEx는 참조 없음(미사용 가능성↑) |
+| 12-13 | IBK_DRFN/ProjSrc | PIBOSJGO/PIBOFJGO, SONAQ052 | 수정 안 함 | - | - | - | 타사 소스라 범위 제외. 원래 수정안(cStat)은 효과 없음 — 실제 stat은 WrapDll/SI050000/ViewWrap.cpp:404, ConditionSearch/FnSetScreenWnd.cpp:1589 (ChangeList 업체 전달용 메모) |
 | 12-11 | APPL/IB300200 - 선물옵션클릭주문(운영) | PIBOPBXQ / SONBQ101 (주문가능수량 매도·매수, 비밀번호 포함) | MapWnd.cpp:1824/1828 `US_XRTM` → `US_XRTM \| US_ENC` | ☐ | ☐ | ☐ | 리뷰 OK. 이미 Y: PIBOFODR(1735), PIBOFCHG(1973), piboPBxQ/SACMT238(2405, 2482). PIBO3002(507) 시세라 평문 유지. 1850~1906은 주석, 2449는 `USE_SACMT207` 미정의 |
 
 ## 10. 서비스별 적용 현황
@@ -398,12 +413,12 @@ puserTH->stat = iStat | US_ENC;
 | 프로젝트 | 위치 | 상태 |
 |---|---|---|
 | APPL/IBXXXX01-운영 | MapWnd.cpp:700 (PIBOSJG2와 같은 함수 `sendRemainTR`) | 🔧 |
-| APPL/IBXXXX00-선옵잔고(운영) | MapWnd.cpp:593 | ☐ |
-| APPL/IBXXXX02 | MapWnd.cpp:520 | ☐ |
+| APPL/IBXXXX00-선옵잔고(운영) | MapWnd.cpp:593 | 🔧 |
+| APPL/IBXXXX02 | MapWnd.cpp:520 | 🔧 |
 | APPL/IB202200[멀티쓰레딩] | treewnd.cpp:4245 → MainWnd.cpp:1267 `sendTR` | 🔧 |
 | APPL/IB202700[서버최적화] | treewnd.cpp:4281 | ☐ |
 | APPL/IB200300 - 손익평가 | JangoDlg.cpp:199 | ☐ |
-| CONTROL/Cx_NotifyEx | controlWnd.cpp:375 | ☐ |
+| CONTROL/Cx_NotifyEx | controlWnd.cpp:375 | 🔧 (사용 여부 미확인) |
 | APPL/IB191000 | treewnd.cpp:3318 | ? |
 | APPL/IB300600(운영) | OrderWnd.cpp:492 | ? |
 | CONTROL/CX_INTEREST(운영) | treewnd.cpp:3163 | ? |
@@ -417,8 +432,8 @@ puserTH->stat = iStat | US_ENC;
 | 프로젝트 | 위치 | 상태 |
 |---|---|---|
 | APPL/IBXXXX01-운영 | MapWnd.cpp:1053 (`sendNContTR`) | 🔧 |
-| APPL/IBXXXX00-선옵잔고(운영) | MapWnd.cpp:922 | ☐ |
-| APPL/IBXXXX02 | MapWnd.cpp:827 | ☐ |
+| APPL/IBXXXX00-선옵잔고(운영) | MapWnd.cpp:922 | 🔧 |
+| APPL/IBXXXX02 | MapWnd.cpp:827 | 🔧 |
 | HTS_OpenAPI(운영)/IBKSConnector(_test) | IBKSConnectorCtl.cpp:1709 / 2132 | Y |
 | python | trading_bot.py:111 | ☐ (P3) |
 

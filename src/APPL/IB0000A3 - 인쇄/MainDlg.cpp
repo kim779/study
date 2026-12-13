@@ -84,7 +84,7 @@ void CMainDlg::sendTR(CString trCode, char* datB, int datL, char key)
 
 	strcpy(uTH->trc, trCode);
 	uTH->key = key;
-	uTH->stat = US_PASS;
+	uTH->stat = US_ENC | US_PASS;
 
 	CopyMemory(&sendB.get()[L_userTH], datB, datL);
 	SendAxisMessage( MAKEWPARAM(invokeTRx, datL), (LPARAM) sendB.get());
