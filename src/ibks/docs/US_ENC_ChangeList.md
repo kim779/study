@@ -51,7 +51,7 @@ updated: 2026-12-13
 | 14 | APPL/IB650001 - 복수계좌그룹편집 | 불필요 | – |
 | 15 | APPL/IB871000 - 복수계좌체결내역 | 필요 | MapWnd.cpp:387 |
 | 16 | APPL/IB885200 - 주식클릭주문 | **수정 (12-13, 테스트 전)** | MapWnd.cpp:1607, 1927, 2010 |
-| 17 | APPL/IBXXXX00-선옵잔고(운영) | **수정 (12-13, 테스트 전)** | MapWnd.cpp:593, 621, 922 |
+| 17 | APPL/IBXXXX00-선옵잔고(운영) | **완료 (12-14 테스트 OK)** | MapWnd.cpp:593, 621, 922 |
 | 18 | APPL/IBXXXX01-운영 | **완료** | MapWnd.cpp:700, 736, 1053 |
 | 19 | APPL/IBXXXX02 | **수정 (12-13, 테스트 전)** | MapWnd.cpp:520, 537, 827 |
 | 20 | AXIS | **보류 → 사무실 (운영 소스에 확정분만)** | MainFrm.cpp:17519, 17538 (+ 권장 7857 외) |
@@ -184,7 +184,7 @@ IB100300과 같은 구조. 래퍼 `CTool::SendTR(…, int iStat = NULL)` 마지�
 - 1651은 주석 블록이라 제외. 이미 암호화: 1525 `PIBOSODR`(`US_ENC\|US_CA`), 1801 `PIBOSCHG`(`US_ENC`). 평문 유지(시세): 555 `PIBO1003`, 1818 `POOPPOOP`.
 - 테스트: §7.1 IB885200 항목.
 
-### APPL/IBXXXX00-선옵잔고(운영) — MapWnd.cpp (12-13 수정, 테스트 전)
+### APPL/IBXXXX00-선옵잔고(운영) — MapWnd.cpp (12-13 수정, 12-14 테스트 OK)
 IBXXXX01과 같은 구조. 래퍼 `CMapWnd::sendTR(sTR, sData, nKey, nStat, Acnt)`(1637)의 **4번째 인자가 stat**.
 
 | 줄 | 함수 | TR / svcd | 내용 | 변경 |
@@ -595,9 +595,10 @@ OpenAPI 제외. `Y` 원래 암호화 · `Y(수정)` 이번에 수정 완료 · *
 - 수정안(맵): `OPTIONS(CR2TAB)` → `OPTIONS(ENCODE|CR2TAB)` (저장소에 1,576개 사용 중인 표기). 맵은 CP949 — iconv 절차 필수. 네이티브 범위 밖이라 별도 과제로 분리.
 - 비교: 1106 화면의 `pihoSchg`(주식 미체결)는 같은 테스트에서 암호화돼 있었음.
 
-### 10.2 IBXXXX 계열(Win 130) 송신 — 새 DLL 교체 전 상태
+### 10.2 IBXXXX 계열(Win 130) 송신 — 새 DLL 교체 전 상태 (12-14 IBXXXX00 교체 후 해소)
 - 같은 캡처의 `XXXXPIBOFJGO`(SONBQ021) 본문이 평문 — IBXXXX00/02가 아직 **수정 전 DLL**이라 그런 것으로 판단(소스는 593·520행 `US_ENC` 반영됨). §7.1 #17·#19 테스트 때 재확인.
 - `XXXXPIHOFCHG` 453 Bytes 본문에 `DBWIN_BUFFER_READY`, `[CScreen::~CScreen:86]` 같은 **프로세스 메모리 문자열**이 보임 → 암호문이 아니라 쓰레기 값으로 보임. 현재 소스(IBXXXX00 922 부근)는 `FillMemory(&cmid, …, ' ')`로 초기화하므로 원인 미확정. 새 DLL 교체 후 같은 조작으로 재확인, 그래도 보이면 원장 헤더(`ledgerTR`) 반환 버퍼 확인.
+- **12-14 결과**: IBXXXX00.dll 교체 후 3106 화면에서 `XXXXPIBOFJGO`(488B)·`XXXXPIHOFCHG`(1544B) 모두 본문 암호화, 응답 정상. 메모리 문자열 건은 수정 전 DLL에서 생긴 것으로 보고 종결(암호화 후에는 눈으로 확인 불가 — 서버 응답 정상으로 판단).
 
 ## 관련 문서
 

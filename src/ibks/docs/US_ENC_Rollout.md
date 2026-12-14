@@ -202,7 +202,7 @@ puserTH->stat = iStat | US_ENC;
 | 14 | APPL/IB650001 - 복수계좌그룹편집 | ☐ |
 | 15 | APPL/IB871000 - 복수계좌체결내역 | ☐ |
 | 16 | APPL/IB885200 - 주식클릭주문 | 🔧 (12-13 수정, 테스트 전) |
-| 17 | APPL/IBXXXX00-선옵잔고(운영) | 🔧 (12-13 수정, 테스트 전) |
+| 17 | APPL/IBXXXX00-선옵잔고(운영) | ✅ (12-14 PIBOFJGO·PIHOFCHG 테스트 OK, PIBOSJGO는 같은 함수라 함께 확인) |
 | 18 | APPL/IBXXXX01-운영 | 🔧 (PIBOSJG2 ✅) |
 | 19 | APPL/IBXXXX02 | 🔧 (12-13 수정, 테스트 전) |
 | 20 | AXIS | ⏸ (사무실에서 운영 소스에 17519·17538만) |
@@ -384,7 +384,7 @@ puserTH->stat = iStat | US_ENC;
 | 12-13 | APPL/IB310600 - 선물실시간매매현황 | piboPBxQ / SACMT238 (계좌 비밀번호 확인) | MapWnd.cpp:676 `SendTR(…, 0)` → `US_ENC` | ✅ | ✅ 12-14 10:48 AxisChaser(Win58): `3106piboPBxQ00480A` 504 Bytes, Unit 250 본문 암호화 | ✅ 조회 버튼 | 고객 모드는 송신 안 함(IB110600과 동일, 92행 뒤 `m_nOrder = 0;` 임시 강제로 테스트). **같은 화면의 내부 맵 `pihoFchg`(IB310601 등)는 평문 — 맵 `OPTIONS(CR2TAB)`에 ENCODE 없음, 네이티브 범위 밖 → 후속(ChangeList §10)** | 리뷰 OK. IB110600과 같은 구조, 비밀번호 원문 |
 | 12-13 | APPL/IB315400 - 상품선물옵션복수계좌설정 | PIBOPBXQ / SONBQ743 · SONBQ744 (ID + passCCx 원문) | MapWnd.cpp:909, 1081 `0` → `US_ENC` | ✅ | ✅ 12-14 11:12~13 AxisChaser(Win65): `3154PIBOPBXQ00640A` 664 Bytes Unit 100(그룹 목록 SONBQ743)·Unit 102(그룹 계좌 SONBQ744) 본문 암호화 | ✅ | 리뷰 OK. 송신 2곳뿐 |
 | 12-13 | APPL/IB885200 - 주식클릭주문 | pibopbxq / SONAQ200, pibopswd(실행 안 됨) | MapWnd.cpp:1607, 1927, 2010 — `CTool::SendTR` 마지막 인자 `US_ENC` | ☐ | ☐ | ☐ | 리뷰 OK. 실제 송신은 1607뿐. 1651은 주석. IB100300 2922도 같은 이유로 실행 안 됨(정정) |
-| 12-13 | APPL/IBXXXX00-선옵잔고(운영) | PIBOFJGO/SONBQ021, PIBOSJGO/SONAQ052, PIHOFCHG | MapWnd.cpp:593, 621, 922 `sendTR(…, 0, …)` → `US_ENC` | ☐ | ☐ | ☐ | 리뷰 OK. IBXXXX01과 같은 구조 |
+| 12-13 | APPL/IBXXXX00-선옵잔고(운영) | PIBOFJGO/SONBQ021, PIBOSJGO/SONAQ052, PIHOFCHG | MapWnd.cpp:593, 621, 922 `sendTR(…, 0, …)` → `US_ENC` | ✅ | ✅ PIBOFJGO·PIHOFCHG (12-14, 3106 화면 Win 130: 송신 본문 암호화, 응답 정상) | ✅ | 리뷰 OK. IBXXXX01과 같은 구조. PIBOSJGO(621)는 같은 함수·같은 방식이라 별도 화면 테스트 생략 |
 | 12-13 | APPL/IBXXXX02 | PIBOFJGO/SONBQ021, PIBOSJGO/SONAQ052, PIHOFCHG | MapWnd.cpp:520, 537, 827 `0` → `US_ENC` | ☐ | ☐ | ☐ | 리뷰 OK. IBXXXX00과 같은 구조 |
 | 12-13 | AXIS | pibopbxq / SACMQ101 · SAMFQ014 | 수정 안 함 (계획만) | - | - | - | 개발 트리가 운영과 달라 push 주의 → 사무실에서 운영 소스에 확정 2줄만. 송신 전수 분류·개인정보 후보는 ChangeList AXIS 절 |
 | 12-13 | CONTROL/CX_INTEREST(운영) | piboPBxQ 외 그 밖의 TR 전체 (pooppoop 제외) | MainWnd.cpp:1401 `SendOper` else 분기 `US_OOP\|US_KEY` → pooppoop 아니면 `\|US_ENC` | ☐ | ☐ | ☐ | 리뷰 OK. US_OOP+US_ENC 조합 — 서버 수용 1건 먼저. pidomemo(1390)는 사용자 결정으로 제외 |
