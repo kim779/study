@@ -198,7 +198,7 @@ puserTH->stat = iStat | US_ENC;
 | 10 | APPL/IB300900-(상품선물클릭주문)(운영) | ☐ |
 | 11 | APPL/IB301000 - 주식선물클릭주문(운영) | ☐ |
 | 12 | APPL/IB310600 - 선물실시간매매현황 | ✅ (12-14 직원 모드로 확인) |
-| 13 | APPL/IB315400 - 상품선물옵션복수계좌설정 | 🔧 (12-13 수정, 테스트 전) |
+| 13 | APPL/IB315400 - 상품선물옵션복수계좌설정 | ✅ (12-14 체이서 확인) |
 | 14 | APPL/IB650001 - 복수계좌그룹편집 | ☐ |
 | 15 | APPL/IB871000 - 복수계좌체결내역 | ☐ |
 | 16 | APPL/IB885200 - 주식클릭주문 | 🔧 (12-13 수정, 테스트 전) |
@@ -382,7 +382,7 @@ puserTH->stat = iStat | US_ENC;
 | 12-13 | APPL/IB110600 - 주식실시간매매현황 | piboPBxQ / SACMT238 (계좌 비밀번호 확인) | MapWnd.cpp:735 `SendTR(…, 0)` → `US_ENC` | ✅ | ✅ 12-14 10:32 AxisChaser(Win53): `1106piboPBxQ00480A` 504 Bytes, Unit 250(=KEY_CHKPASS) 본문 암호화 | ✅ 조회 버튼 | **고객 모드(`m_nOrder`=1)는 비밀번호 칸 비활성·piboPBxQ 송신 안 함 → 직원 모드에서만 해당.** 테스트는 94행 뒤 `m_nOrder = 0;` 임시 강제(커밋 금지) | 리뷰 OK. 송신 1곳뿐. 비밀번호가 encPASSx 없이 원문 → 별도 과제 후보 |
 | 12-13 | APPL/IB300800+-+선물옵션스탑로스 | piboPBxQ/SACMT238, pibofodr(주문), pidologm(로그, 계좌 포함) | MainWnd.cpp:4951 `0`→`US_ENC`, 3616 래퍼 `stat=0`→`US_ENC`(A안), 4521·4533 `US_OOP`→`US_OOP\|US_ENC` | ✅ | 12-14 AxisChaser(Win63): piboPBxQ Unit 7 암호화 ✅ / **pidologm(`US_OOP\|US_ENC` 첫 사례) 168 Bytes Unit 6 암호화 ✅, 오류 응답 없음** (전체설정 [확인]으로 송신) / PIBOFJGO 원래 Y / pibofodr ☐ (테스트 계좌 파생 잔고 없음) | 🔧 | 리뷰 OK. 래퍼가 호출부 `US_ENC\|US_CA`를 무시하던 버그. 서명은 별도 결정. pidologm = `US_OOP\|US_ENC` 첫 사례 |
 | 12-13 | APPL/IB310600 - 선물실시간매매현황 | piboPBxQ / SACMT238 (계좌 비밀번호 확인) | MapWnd.cpp:676 `SendTR(…, 0)` → `US_ENC` | ✅ | ✅ 12-14 10:48 AxisChaser(Win58): `3106piboPBxQ00480A` 504 Bytes, Unit 250 본문 암호화 | ✅ 조회 버튼 | 고객 모드는 송신 안 함(IB110600과 동일, 92행 뒤 `m_nOrder = 0;` 임시 강제로 테스트). **같은 화면의 내부 맵 `pihoFchg`(IB310601 등)는 평문 — 맵 `OPTIONS(CR2TAB)`에 ENCODE 없음, 네이티브 범위 밖 → 후속(ChangeList §10)** | 리뷰 OK. IB110600과 같은 구조, 비밀번호 원문 |
-| 12-13 | APPL/IB315400 - 상품선물옵션복수계좌설정 | PIBOPBXQ / SONBQ743 · SONBQ744 (ID + passCCx 원문) | MapWnd.cpp:909, 1081 `0` → `US_ENC` | ☐ | ☐ | ☐ | 리뷰 OK. 송신 2곳뿐 |
+| 12-13 | APPL/IB315400 - 상품선물옵션복수계좌설정 | PIBOPBXQ / SONBQ743 · SONBQ744 (ID + passCCx 원문) | MapWnd.cpp:909, 1081 `0` → `US_ENC` | ✅ | ✅ 12-14 11:12~13 AxisChaser(Win65): `3154PIBOPBXQ00640A` 664 Bytes Unit 100(그룹 목록 SONBQ743)·Unit 102(그룹 계좌 SONBQ744) 본문 암호화 | ✅ | 리뷰 OK. 송신 2곳뿐 |
 | 12-13 | APPL/IB885200 - 주식클릭주문 | pibopbxq / SONAQ200, pibopswd(실행 안 됨) | MapWnd.cpp:1607, 1927, 2010 — `CTool::SendTR` 마지막 인자 `US_ENC` | ☐ | ☐ | ☐ | 리뷰 OK. 실제 송신은 1607뿐. 1651은 주석. IB100300 2922도 같은 이유로 실행 안 됨(정정) |
 | 12-13 | APPL/IBXXXX00-선옵잔고(운영) | PIBOFJGO/SONBQ021, PIBOSJGO/SONAQ052, PIHOFCHG | MapWnd.cpp:593, 621, 922 `sendTR(…, 0, …)` → `US_ENC` | ☐ | ☐ | ☐ | 리뷰 OK. IBXXXX01과 같은 구조 |
 | 12-13 | APPL/IBXXXX02 | PIBOFJGO/SONBQ021, PIBOSJGO/SONAQ052, PIHOFCHG | MapWnd.cpp:520, 537, 827 `0` → `US_ENC` | ☐ | ☐ | ☐ | 리뷰 OK. IBXXXX00과 같은 구조 |
