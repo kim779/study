@@ -91,7 +91,7 @@ uTH->stat = US_PASS;
 if (trCode.CompareNoCase("pooppoop") != 0)	// quote query stays plain
 	uTH->stat |= US_ENC;
 ```
-대상 13개 TR: PIBOSJG2, PIBOFJGO, piboPBxQ, PIBOTUXQ, PIDOSETA, PIBO2805, pihorsdt, pidomyst, pihomyst, pidomemo, PIBO2022, pibf2101, bo221199. 테스트: PIBOSJG2 암호화 확인(12-11).
+대상 13개 TR: PIBOSJG2, PIBOFJGO, piboPBxQ, PIBOTUXQ, PIDOSETA, PIBO2805, pihorsdt, pidomyst, pihomyst, pidomemo, PIBO2022, pibf2101, bo221199. 테스트: PIBOSJG2 암호화 확인(12-11). 12-14 bo221199·pidomyst(그룹 목록·저장, 재오픈 유지) 암호화 OK, pooppoop 평문 유지.
 
 ### APPL/IB300200 - 선물옵션클릭주문(운영) — MapWnd.cpp
 | 줄 | TR / svcd | 내용 | 변경 |

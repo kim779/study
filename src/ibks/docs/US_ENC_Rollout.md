@@ -190,7 +190,7 @@ puserTH->stat = iStat | US_ENC;
 | 2 | APPL/IB0000x2 - DDE엑셀시세연동 | ✅ (12-14 체이서 확인) |
 | 3 | APPL/IB100300 - 주식클릭주문(운영) | 🔧 (12-14 pibopbxq ✅, PIHOFEE 확인 전) |
 | 4 | APPL/IB110600 - 주식실시간매매현황 | ✅ (12-14 직원 모드로 확인) |
-| 5 | APPL/IB202200[멀티쓰레딩] | 🔧 (12-11 수정, 테스트 전) |
+| 5 | APPL/IB202200[멀티쓰레딩] | 🔧 (12-14 그룹 조회·저장·장운영시간 OK, 뉴스·메모 남음) |
 | 6 | APPL/IB300200 - 선물옵션클릭주문(운영) | 🔧 (12-11 수정, 테스트 전) |
 | 7 | APPL/IB300600(운영) | ☐ |
 | 8 | APPL/IB300700 - 선물옵션복수계좌클릭주문(운영) | ☐ |
@@ -375,7 +375,7 @@ puserTH->stat = iStat | US_ENC;
 |---|---|---|---|---|---|---|---|
 | 12-11 | APPL/IBXXXX01-운영 | PIBOSJG2 (주식 잔고), PIBOFJGO (선옵 잔고), PIHOFCHG (선옵 미체결) | MapWnd.cpp:700 / 736 / 1053 — `sendTR(…, 0 → US_ENC, …)` | ✅ | PIBOSJG2 ✅ (AxisChaser: 본문 암호화 확인) / PIBOFJGO ☐ / PIHOFCHG ☐ | ☐ | 리뷰 OK, 활성 송신 3곳 전부 적용(프로젝트 완료). POOPPOOP(1981)는 `/* */` 주석 블록 안이라 송신 안 함 — 되살릴 경우 5번째 인자에 `US_OOP`를 넘기는 버그(4번째가 stat) 주의 |
 | 12-11 | APPL/IB190000 - 복수계좌그룹편집 | piboPBxQ (SDLDQ003 그룹/계좌 조회, SDLDT003 저장) | 수정 불필요 — MapWnd.cpp:128/228/1321/1602 모두 `SendTR("piboPBxQ", US_ENC, …)`, 래퍼 AxisExt.cpp:100 `udat->stat = type` | - | ✅ (사용자 확인) | | 원래 암호화. 다른 송신 없음 |
-| 12-11 | APPL/IB202200[멀티쓰레딩] | pooppoop 외 13개 (PIBOSJG2, PIBOFJGO, piboPBxQ, PIBOTUXQ, PIDOSETA, PIBO2805, pihorsdt, pidomyst, pihomyst, pidomemo, PIBO2022, pibf2101, bo221199) | MainWnd.cpp:1277 `CMainWnd::sendTR`(모든 송신이 모이는 곳)에 `if (trCode.CompareNoCase("pooppoop") != 0) uTH->stat \|= US_ENC;` — `US_PASS` 유지 | ✅ | PIBOSJG2 ✅ (AxisChaser 15:36 본문 암호화) / 나머지 ☐ | ☐ | 리뷰 OK. GridWnd.cpp:8986 빈 TR 송신에도 US_ENC가 붙음(기존 문제, 영향 없음 예상). 같은 구조 IB202700[서버최적화]도 필요 여부 확인 |
+| 12-11 | APPL/IB202200[멀티쓰레딩] | pooppoop 외 13개 (PIBOSJG2, PIBOFJGO, piboPBxQ, PIBOTUXQ, PIDOSETA, PIBO2805, pihorsdt, pidomyst, pihomyst, pidomemo, PIBO2022, pibf2101, bo221199) | MainWnd.cpp:1277 `CMainWnd::sendTR`(모든 송신이 모이는 곳)에 `if (trCode.CompareNoCase("pooppoop") != 0) uTH->stat \|= US_ENC;` — `US_PASS` 유지 | ✅ | PIBOSJG2 ✅ (12-11) / 12-14: bo221199 ✅, pidomyst 그룹목록 ✅, **pidomyst 그룹 저장 344B ✅ (재오픈 시 저장 내용 유지 = 서버 복호화·DB 반영 정상)**, pooppoop 평문 유지 ✅ / PIBO2022·pidomemo ☐ | ☐ | 리뷰 OK. GridWnd.cpp:8986 빈 TR 송신에도 US_ENC가 붙음(기존 문제, 영향 없음 예상). 같은 구조 IB202700[서버최적화]도 필요 여부 확인 |
 | 12-13 | APPL/IB0000A3 - 인쇄 | PIBOPBXQ / SDPAQ911·SDPBQ005·SONBQ750·SDPBQ001·SONAQ001·SDPNQ002·SDPBQ905 | MainDlg.cpp:87 `US_PASS` → `US_ENC \| US_PASS` | ✅ | ✅ 12-14 09:12 AxisChaser: `PIBOPBXQ00512A` 헤더 뒤 본문 암호화(536 Bytes, Win134) | ✅ 인쇄 버튼 조회 | 리뷰 OK. 송신 함수·호출 1곳뿐. 테스트는 ChangeList §7.1 |
 | 12-13 | APPL/IB0000x2 - DDE엑셀시세연동 | PIBOSJGO / SONAQ052 (주식 잔고, 비밀번호 포함) | MapWnd.cpp:2898 `SendTR(…, 0)` → `US_ENC` | ✅ | ✅ 12-14 09:26 AxisChaser: `PIBOSJGO00496A` 헤더 뒤 본문 암호화(520 Bytes, Win41). 같은 화면 PIDOSETA는 원래 암호화, pooppoop·AXISDDE(종목코드만)는 평문 | ✅ 잔고 조회 | 리뷰 OK. pidomyst(InterMon.cpp:53)·ho270102(3038)는 범위 밖 평문 유지 |
 | 12-13 | APPL/IB100300 - 주식클릭주문(운영) | pibopbxq(SONAQ200·SONAQ222·SACMT238), pibopswd(호출 안 됨), PIHOFEE | MapWnd.cpp:2391, 2468, 2555, 2837, 2922, 3296 — `CTool::SendTR` 마지막 인자 `US_ENC` | ✅ | 12-14 10:14 AxisChaser(Win42): pibopbxq 520 Bytes ×3(Unit 10·11·…) 본문 암호화 ✅ / PIHOFEE ☐ (캡처에 없음) | 🔧 | 리뷰 OK. 2519는 주석 블록(목록 오류 정정). PIHOFEE는 조사 누락 TR, 개인정보라 추가 |
