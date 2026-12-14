@@ -54,11 +54,11 @@ updated: 2026-12-13
 | 17 | APPL/IBXXXX00-선옵잔고(운영) | **완료 (12-14 테스트 OK)** | MapWnd.cpp:593, 621, 922 |
 | 18 | APPL/IBXXXX01-운영 | **완료** | MapWnd.cpp:700, 736, 1053 |
 | 19 | APPL/IBXXXX02 | **수정만, 테스트 생략 — HTS 미호출(AXIS 호출부 주석), Open API는 IBXXXX02 잔고조회 미사용 방향 (12-14)** | MapWnd.cpp:520, 537, 827 |
-| 20 | AXIS | **보류 → 사무실 (운영 소스에 확정분만)** | MainFrm.cpp:17519, 17538 (+ 권장 7857 외) |
+| 20 | AXIS | **운영 소스 반영(12-14, 사용자). DF_CDDUSE가 개발·운영 모두 주석이라 호출 안 됨 → 테스트 생략** | MainFrm.cpp:17519, 17538 (+ 권장 7857 외) |
 | 21 | CONTROL/CX_Account(운영) | 불필요 | – |
 | 22 | CONTROL/CX_INTEREST(운영) | **수정 (12-13, 테스트 전)** | MainWnd.cpp:1380, 1390, 1401, 2412 |
 | 23 | CONTROL/CX_OrderCfg | 불필요 | – |
-| 24 | CONTROL/Cx_NotifyEx | **수정 (12-13, 테스트 전) · 사용 여부 미확인** | controlWnd.cpp:375, 410 |
+| 24 | CONTROL/Cx_NotifyEx | **수정만, 테스트 생략 — 미사용 확인(12-14): CONTROL.INI 등록·dev 배포는 돼 있으나 map_src·배포 map 사용 0건(CX_Notify는 211개), 소스 참조는 IB200300 common/cx_notify.cpp뿐인데 프로젝트 미포함·호출 없음** | controlWnd.cpp:375, 410 |
 | 25 | CONTROL/IMaxContainer | 불필요 | – |
 | 26 | CONTROL/ibk_chart_dll_20220831 | **수정 (12-13, 테스트 전)** | AxMCtrl/ConfigBar_Pru.cpp:470, 1581 |
 | 27 | HTS_OpenAPI(운영)/IBKSConnector | 필요 | IBKSConnectorCtl.cpp:1359, 1445, 1536, 1634, 3962 |
@@ -363,6 +363,7 @@ sendTR(sdata->GetTRCODE(), CString(sdata->GetData(), sdata->GetDataLen()), stat,
 
 > ⚠ **실제 사용 여부 미확인 (사용자: OPEN API용으로 만든 것 같다).** 12-13 확인 범위: `axis.sln`·빌드 솔루션에 프로젝트 없음, `HTS_OpenAPI(운영)`·`python`·`AXIS`·`Wizard`·`CX_INTEREST` 소스에 이름 참조 없음, **`map_src` 전체에도 참조 없음**(검색 결과 프로젝트 자신의 vcxproj·ReadMe뿐) → 미사용 가능성 높음.
 > 사무실에서 확인: ① 운영 HTS `dev\` 폴더에 `CX_NOTIFYEX.DLL`(또는 `Cx_NotifyEx.dll`) 배포 여부 ② `tab\infoRSC`에 패치 대상으로 있는지 ③ `map_src`에서 `CX_NOTIFYEX` 이름을 쓰는 맵(맵이 `{root}\dev\{이름}.dll`로 로드, WizardDependency.md §④) ④ OPEN API 배포 폴더(`C:\HTS_OPENAPI\exe`) 포함 여부. **아무 데도 없으면 미사용 → 테스트 생략, 배포 대상 아님**으로 정리.
+> **12-14 결론: 미사용.** ① 로컬 HTS `dev\CX_NOTIFYEX.DLL` 배포·`tab\CONTROL.INI` 13번 "잔고컨트롤2" 등록·infoRSC 패치 대상은 맞음 ② 그러나 `map_src`와 배포 `map\`에서 이 컨트롤을 쓰는 맵 0건(같은 방식으로 CX_Notify는 211개 검출) ③ 소스 참조는 `IB200300 - 손익평가/common/cx_notify.cpp`의 LoadLibrary뿐인데 이 파일은 vcxproj에 없고 `CreateNotify` 호출도 없음. → 수정은 유지(무해), 테스트 생략. 참고: 실제로 쓰이는 CX_Notify(운영)는 TR을 직접 보내지 않음(SendTR 정의만, 호출 없음 — 잔고 TR은 맵이 보냄).
 
 ### CONTROL/ibk_chart_dll_20220831 — chart_dll/AxMCtrl/ConfigBar_Pru.cpp (axis.sln 빌드 대상)
 차트 계좌 잔고(PIBOFJGO/SONBQ021, PIBOSJGO/SONAQ052).
@@ -573,9 +574,9 @@ OpenAPI 제외. `Y` 원래 암호화 · `Y(수정)` 이번에 수정 완료 · *
 | 11 | APPL/IBXXXX00-선옵잔고(운영) | SONAQ052 · SONBQ021 (+ PIHOFCHG) | N | **수정 완료** (12-13) | MapWnd.cpp:593, 621 + 922(PIHOFCHG, 추가) — 끝. 테스트 OK (12-14) |
 | 12 | APPL/IBXXXX01-운영 | SONAQ452 · SONBQ021 | N | **수정 완료** (SONAQ452 체이서 ✅) | MapWnd.cpp:736, 700 — 끝. 테스트만 |
 | 13 | APPL/IBXXXX02 | SONAQ052 · SONBQ021 (+ PIHOFCHG) | N | **수정 완료** (12-13) | MapWnd.cpp:520, 537 + 827(PIHOFCHG, 추가) — 끝. 테스트 생략(12-14, Open API 전용·미사용 방향). 테스트만 (§7.1) |
-| 14 | AXIS | SACMQ101 · SAMFQ014 | N | **보류 (12-13)** — 운영 소스와 달라 사무실에서 확정 2줄만 | MainFrm.cpp:17519, 17538 `US_KEY` → `US_KEY \| US_ENC` (운영 소스는 함수명으로 찾기) |
+| 14 | AXIS | SACMQ101 · SAMFQ014 | N | **운영 소스 반영(12-14, 사용자). DF_CDDUSE가 개발·운영 모두 주석이라 호출 안 됨 → 테스트 생략** | MainFrm.cpp:17519, 17538 `US_KEY` → `US_KEY \| US_ENC` (운영 소스는 함수명으로 찾기) |
 | 15 | CONTROL/CX_INTEREST(운영) | SONAQ452 · SONBQ021 | N | **수정 완료** (12-13). 잔고 TR 경로는 원래 Y(1375) | MainWnd.cpp:1401 (pooppoop 제외 `US_ENC`) — 끝. 테스트만 (§7.1). **US_OOP+US_ENC 1건 먼저**. 1390 pidomemo는 제외(사용자 결정) |
-| 16 | CONTROL/Cx_NotifyEx | SONBQ021 (+ PIBOFCHG) | N | **수정 완료** (12-13) · **사용 여부 미확인** | controlWnd.cpp:375 + 410(PIBOFCHG, 추가) — 끝. 사용처 확인 후 테스트 (§7.1) |
+| 16 | CONTROL/Cx_NotifyEx | SONBQ021 (+ PIBOFCHG) | N | **수정 완료** (12-13) · **미사용 확인, 테스트 생략 (12-14)** | controlWnd.cpp:375 + 410(PIBOFCHG, 추가) — 끝. 사용처 확인 후 테스트 (§7.1) |
 | 17 | CONTROL/ibk_chart_dll_20220831 | SONAQ052 · SONBQ021 | N | **수정 완료** (12-13) | AxMCtrl/ConfigBar_Pru.cpp:470, 1581 `0` → `US_ENC` — 끝. 테스트만 (§7.1) |
 | 18 | IBK_DRFN/ProjSrc | SONAQ052 · SONAQ200 · SONBQ021 · SONBQ101 · SONBT001 | N | **제외 (12-13, 타사 소스)** | 수정 안 함. 조사 결과는 §4 IBK_DRFN 절(업체 전달용) |
 
@@ -599,6 +600,10 @@ OpenAPI 제외. `Y` 원래 암호화 · `Y(수정)` 이번에 수정 완료 · *
 - 같은 캡처의 `XXXXPIBOFJGO`(SONBQ021) 본문이 평문 — IBXXXX00/02가 아직 **수정 전 DLL**이라 그런 것으로 판단(소스는 593·520행 `US_ENC` 반영됨). §7.1 #17·#19 테스트 때 재확인.
 - `XXXXPIHOFCHG` 453 Bytes 본문에 `DBWIN_BUFFER_READY`, `[CScreen::~CScreen:86]` 같은 **프로세스 메모리 문자열**이 보임 → 암호문이 아니라 쓰레기 값으로 보임. 현재 소스(IBXXXX00 922 부근)는 `FillMemory(&cmid, …, ' ')`로 초기화하므로 원인 미확정. 새 DLL 교체 후 같은 조작으로 재확인, 그래도 보이면 원장 헤더(`ledgerTR`) 반환 버퍼 확인.
 - **12-14 결과**: IBXXXX00.dll 교체 후 3106 화면에서 `XXXXPIBOFJGO`(488B)·`XXXXPIHOFCHG`(1544B) 모두 본문 암호화, 응답 정상. 메모리 문자열 건은 수정 전 DLL에서 생긴 것으로 보고 종결(암호화 후에는 눈으로 확인 불가 — 서버 응답 정상으로 판단).
+
+### 10.3 AXIS 로그에 주민번호 평문 기록 (12-14 발견, 이번 범위 밖)
+- `CMainFrame::SendSACMQ101`(MainFrm.cpp 17520 부근)과 `CheckCDDEDD`(31758 부근)가 `m_sjumin`을 `WriteLog`/`OutputDebugString`에 그대로 씀 → 송신을 암호화해도 로그 파일·DebugView에 주민번호가 남음.
+- 지금은 `DF_CDDUSE`가 꺼져 있어 실행 안 됨. CDD 기능을 켜기 전에 마스킹(예: `%.6s*******`) 필요.
 
 ## 관련 문서
 

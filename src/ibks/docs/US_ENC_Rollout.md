@@ -205,11 +205,11 @@ puserTH->stat = iStat | US_ENC;
 | 17 | APPL/IBXXXX00-선옵잔고(운영) | ✅ (12-14 PIBOFJGO·PIHOFCHG 테스트 OK, PIBOSJGO는 같은 함수라 함께 확인) |
 | 18 | APPL/IBXXXX01-운영 | 🔧 (PIBOSJG2 ✅) |
 | 19 | APPL/IBXXXX02 | ➖ (수정만, 테스트 생략 — HTS 미호출(AXIS 호출부 주석), Open API는 IBXXXX02 잔고조회 미사용 방향 (12-14)) |
-| 20 | AXIS | ⏸ (사무실에서 운영 소스에 17519·17538만) |
+| 20 | AXIS | ➖ (운영 소스 반영(12-14, 사용자). DF_CDDUSE가 개발·운영 모두 주석이라 호출 안 됨 → 테스트 생략) |
 | 21 | CONTROL/CX_Account(운영) | ☐ |
 | 22 | CONTROL/CX_INTEREST(운영) | 🔧 (12-13 수정, 테스트 전) |
 | 23 | CONTROL/CX_OrderCfg | ☐ |
-| 24 | CONTROL/Cx_NotifyEx | 🔧 (12-13 수정, 테스트 전) · 사용 여부 미확인 |
+| 24 | CONTROL/Cx_NotifyEx | ➖ (수정만, 테스트 생략 — 미사용 확인(12-14): CONTROL.INI 등록·dev 배포는 돼 있으나 map_src·배포 map 사용 0건(CX_Notify는 211개), 소스 참조는 IB200300 common/cx_notify.cpp뿐인데 프로젝트 미포함·호출 없음) |
 | 25 | CONTROL/IMaxContainer | ☐ |
 | 26 | CONTROL/ibk_chart_dll_20220831 | 🔧 (12-13 수정, 테스트 전) |
 | 27 | HTS_OpenAPI(운영)/IBKSConnector | ☐ |
