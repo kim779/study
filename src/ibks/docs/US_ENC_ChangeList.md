@@ -35,7 +35,7 @@ updated: 2026-12-13
 | # | 프로젝트 | 상태 | 수정 위치 |
 |---|---|---|---|
 | 1 | APPL/IB0000A3 - 인쇄 | **완료 (12-14 테스트 OK)** | MainDlg.cpp:87 |
-| 2 | APPL/IB0000x2 - DDE엑셀시세연동 | **수정 (12-13, 테스트 전)** | MapWnd.cpp:2898 (+ 권장 InterMon.cpp:53) |
+| 2 | APPL/IB0000x2 - DDE엑셀시세연동 | **완료 (12-14 테스트 OK)** | MapWnd.cpp:2898 (+ 권장 InterMon.cpp:53) |
 | 3 | APPL/IB100300 - 주식클릭주문(운영) | **수정 (12-13, 테스트 전)** | MapWnd.cpp:2391, 2468, 2555, 2837, 2922, 3296 (2519는 주석) |
 | 4 | APPL/IB110600 - 주식실시간매매현황 | **수정 (12-13, 테스트 전)** | MapWnd.cpp:735 |
 | 5 | APPL/IB202200[멀티쓰레딩] | **완료** | MainWnd.cpp:1277 |
@@ -106,7 +106,7 @@ if (trCode.CompareNoCase("pooppoop") != 0)	// quote query stays plain
 - 송신은 `CMainDlg::sendTR` 하나, 호출도 557줄 하나뿐(첫 조회·"다음" 연속조회 공통) → 이 줄로 7개 서비스가 모두 암호화된다. 서비스는 `tab\WXREPORT_01~07`의 `[INPUT] SVCNAME`으로 정해짐(303줄).
 - 테스트: §7.1 IB0000A3 항목.
 
-### APPL/IB0000x2 - DDE엑셀시세연동 — MapWnd.cpp:2898 (12-13 수정, 테스트 전)
+### APPL/IB0000x2 - DDE엑셀시세연동 — MapWnd.cpp:2898 (12-13 수정, 12-14 테스트 OK)
 | 줄 | TR / svcd | 내용 | 변경 |
 |---|---|---|---|
 | 2898 | PIBOSJGO / SONAQ052 | 주식 잔고 (계좌 + 비밀번호, `encPASSx` 처리 후) | `SendTR("PIBOSJGO", …, KEY_REMAIN, 0)` → `…, US_ENC)` |
@@ -477,7 +477,7 @@ AXIS의 PIBOSISE/PIBOTICK(시세·티커), pihoerpt(오류 리포트), GOOPPOOP(
 | # | 프로젝트 | 교체 파일 | 조작 | 확인할 TR / svcd | 결과 |
 |---|---|---|---|---|---|
 | 1 | APPL/IB0000A3 - 인쇄 | `IB0000A3.dll` | 인쇄 화면 열기 → 계좌·비밀번호 입력 → 양식(WXREPORT_01~07) 선택 → 조회. 페이지 넘어가는 양식이면 "다음" 1회. 다른 양식 1~2개 더 | PIBOPBXQ / 선택 양식의 SVCNAME (화면의 서비스명 표시 칸에 보임) | ✅ 12-14 인쇄 버튼 조회 → 체이서 본문 암호화. 7개 양식이 87행 하나를 지나므로 1건으로 갈음 |
-| 2 | APPL/IB0000x2 - DDE엑셀시세연동 | `IB0000x2.dll` | DDE 엑셀 시세연동 화면 열기 → 잔고 계좌 선택 → 비밀번호 입력(입력칸 알림으로 바로 조회됨) → 잔고 목록 표시 확인. 4자리 미만 비밀번호 경고는 송신 전이라 로그 없음이 정상 | PIBOSJGO / SONAQ052 | ☐ |
+| 2 | APPL/IB0000x2 - DDE엑셀시세연동 | `IB0000x2.dll` | DDE 엑셀 시세연동 화면 열기 → 잔고 계좌 선택 → 비밀번호 입력(입력칸 알림으로 바로 조회됨) → 잔고 목록 표시 확인. 4자리 미만 비밀번호 경고는 송신 전이라 로그 없음이 정상 | PIBOSJGO / SONAQ052 || ✅ 12-14 잔고 조회 → 체이서 PIBOSJGO 본문 암호화 |
 | 3 | APPL/IB100300 - 주식클릭주문(운영) | `IB100300.dll` | ① 계좌 선택 → 비밀번호 입력 → 계좌 비밀번호 체크(SACMT238) ② 종목·가격 지정 후 매도/매수 가능수량 표시(SONAQ200), 신용 주문이면 SONAQ222 ③ 매체수수료 표시(PIHOFEE) ④ 비밀번호 틀려 오류 메시지 확인. 주문(PIBOSODR)은 원래 암호화라 대상 아님. pibopswd·2922는 호출 안 되는 코드라 확인 불가(로그에 안 나오는 게 정상) | pibopbxq(SACMT238/SONAQ200/SONAQ222) · PIHOFEE | ☐ |
 | 4 | APPL/IB110600 - 주식실시간매매현황 | `IB110600.dll` | 화면 열기 → 계좌 선택 → 비밀번호 입력 후 Enter 또는 조회 버튼 → 매매현황 표시 확인. 비밀번호 틀려 오류 메시지 확인 | piboPBxQ / SACMT238 | ☐ |
 | 9 | APPL/IB300800+-+선물옵션스탑로스 | `IB300800.dll` | ① 계좌 선택 → 비밀번호 입력 후 확인(SACMT238) ② 스탑로스 조건 충족 또는 수동 주문으로 주문 1건 — **실주문이므로 테스트 계좌·소량 또는 개발 서버** (pibofodr) ③ 주문 접수 직후 서버 로그 송신(pidologm, `US_OOP\|US_ENC` 첫 사례 → 오류 응답 없는지, 서버에 로그가 남는지 확인) ④ 잔고(PIBOFJGO)는 원래 암호화 | piboPBxQ/SACMT238 · pibofodr · pidologm | ☐ |
@@ -560,7 +560,7 @@ OpenAPI 제외. `Y` 원래 암호화 · `Y(수정)` 이번에 수정 완료 · *
 | # | 프로젝트 | 서비스(svcd) | 사용자 표기 | 소스 확인 | 수정할 줄 (이번 범위만) |
 |---|---|---|---|---|---|
 | 1 | APPL/IB0000A3 - 인쇄 | SDPAQ911 · SDPBQ005 · SONBQ750 · SDPBQ001 · SONAQ001 · SDPNQ002 · SDPBQ905 | N | **수정 완료** (12-13) | MainDlg.cpp:87 `US_PASS` → `US_ENC \| US_PASS` (7개 한 번에) — ✅ 12-14 테스트 OK |
-| 2 | APPL/IB0000x2 - DDE엑셀시세연동 | SONAQ052 | N | **수정 완료** (12-13) | MapWnd.cpp:2898 `0` → `US_ENC` — 끝. 테스트만 (§7.1) |
+| 2 | APPL/IB0000x2 - DDE엑셀시세연동 | SONAQ052 | N | **수정 완료** (12-13) | MapWnd.cpp:2898 `0` → `US_ENC` — ✅ 12-14 테스트 OK |
 | 3 | APPL/IB100300 - 주식클릭주문(운영) | SACMT238 · SONAQ200 · SONAQ222 · **pibopswd** · **PIHOFEE** | N | **수정 완료** (12-13) | MapWnd.cpp:2391, 2468, 2922, 3296 (pibopbxq) + 2837 (pibopswd) + 2555 (PIHOFEE, 추가) — 끝. 테스트만 (§7.1). 2519는 주석 블록 |
 | 4 | APPL/IB110600 - 주식실시간매매현황 | SACMT238 | N | **수정 완료** (12-13) | MapWnd.cpp:735 `0` → `US_ENC` — 끝. 테스트만 (§7.1) |
 | 5 | APPL/IB202200[멀티쓰레딩] | SONAQ452 · SONBQ021 | N | **수정 완료** (SONAQ452 체이서 ✅) | MainWnd.cpp:1277 — 끝. 테스트만 |
