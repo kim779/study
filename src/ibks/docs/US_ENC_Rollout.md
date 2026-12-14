@@ -204,7 +204,7 @@ puserTH->stat = iStat | US_ENC;
 | 16 | APPL/IB885200 - 주식클릭주문 | 🔧 (12-13 수정, 테스트 전) |
 | 17 | APPL/IBXXXX00-선옵잔고(운영) | ✅ (12-14 PIBOFJGO·PIHOFCHG 테스트 OK, PIBOSJGO는 같은 함수라 함께 확인) |
 | 18 | APPL/IBXXXX01-운영 | 🔧 (PIBOSJG2 ✅) |
-| 19 | APPL/IBXXXX02 | 🔧 (12-13 수정, 테스트 전) |
+| 19 | APPL/IBXXXX02 | ➖ (수정만, 테스트 생략 — HTS 미호출(AXIS 호출부 주석), Open API는 IBXXXX02 잔고조회 미사용 방향 (12-14)) |
 | 20 | AXIS | ⏸ (사무실에서 운영 소스에 17519·17538만) |
 | 21 | CONTROL/CX_Account(운영) | ☐ |
 | 22 | CONTROL/CX_INTEREST(운영) | 🔧 (12-13 수정, 테스트 전) |
@@ -385,7 +385,7 @@ puserTH->stat = iStat | US_ENC;
 | 12-13 | APPL/IB315400 - 상품선물옵션복수계좌설정 | PIBOPBXQ / SONBQ743 · SONBQ744 (ID + passCCx 원문) | MapWnd.cpp:909, 1081 `0` → `US_ENC` | ✅ | ✅ 12-14 11:12~13 AxisChaser(Win65): `3154PIBOPBXQ00640A` 664 Bytes Unit 100(그룹 목록 SONBQ743)·Unit 102(그룹 계좌 SONBQ744) 본문 암호화 | ✅ | 리뷰 OK. 송신 2곳뿐 |
 | 12-13 | APPL/IB885200 - 주식클릭주문 | pibopbxq / SONAQ200, pibopswd(실행 안 됨) | MapWnd.cpp:1607, 1927, 2010 — `CTool::SendTR` 마지막 인자 `US_ENC` | ☐ | ☐ | ☐ | 리뷰 OK. 실제 송신은 1607뿐. 1651은 주석. IB100300 2922도 같은 이유로 실행 안 됨(정정) |
 | 12-13 | APPL/IBXXXX00-선옵잔고(운영) | PIBOFJGO/SONBQ021, PIBOSJGO/SONAQ052, PIHOFCHG | MapWnd.cpp:593, 621, 922 `sendTR(…, 0, …)` → `US_ENC` | ✅ | ✅ PIBOFJGO·PIHOFCHG (12-14, 3106 화면 Win 130: 송신 본문 암호화, 응답 정상) | ✅ | 리뷰 OK. IBXXXX01과 같은 구조. PIBOSJGO(621)는 같은 함수·같은 방식이라 별도 화면 테스트 생략 |
-| 12-13 | APPL/IBXXXX02 | PIBOFJGO/SONBQ021, PIBOSJGO/SONAQ052, PIHOFCHG | MapWnd.cpp:520, 537, 827 `0` → `US_ENC` | ☐ | ☐ | ☐ | 리뷰 OK. IBXXXX00과 같은 구조 |
+| 12-13 | APPL/IBXXXX02 | PIBOFJGO/SONBQ021, PIBOSJGO/SONAQ052, PIHOFCHG | MapWnd.cpp:520, 537, 827 `0` → `US_ENC` | ✅ | ➖ 생략 | ➖ | 리뷰 OK. IBXXXX00과 같은 구조. 사용처는 Open API `IBKSConnectorCtl.cpp` InitJanGo의 axWorkView("IBXXXX02")뿐이고, Open API는 이 DLL로 잔고조회를 하지 않는 방향이라 테스트 생략(12-14). 빌드 주의: Debug 출력이 dev/IBXXXX01.dll로 되어 있음 |
 | 12-13 | AXIS | pibopbxq / SACMQ101 · SAMFQ014 | 수정 안 함 (계획만) | - | - | - | 개발 트리가 운영과 달라 push 주의 → 사무실에서 운영 소스에 확정 2줄만. 송신 전수 분류·개인정보 후보는 ChangeList AXIS 절 |
 | 12-13 | CONTROL/CX_INTEREST(운영) | piboPBxQ 외 그 밖의 TR 전체 (pooppoop 제외) | MainWnd.cpp:1401 `SendOper` else 분기 `US_OOP\|US_KEY` → pooppoop 아니면 `\|US_ENC` | ☐ | ☐ | ☐ | 리뷰 OK. US_OOP+US_ENC 조합 — 서버 수용 1건 먼저. pidomemo(1390)는 사용자 결정으로 제외 |
 | 12-13 | CONTROL/Cx_NotifyEx | PIBOFJGO/SONBQ021, PIBOFCHG | controlWnd.cpp:375, 410 `0` → `US_ENC` | ☐ | ☐ | ☐ | 리뷰 OK. **OPEN API용으로 만든 것으로 추정, 실제 사용 여부 미확인** — axis.sln·OPEN API·python 소스에 참조 없음. 사무실에서 배포/맵 참조 확인 |
