@@ -485,7 +485,7 @@ AXIS의 PIBOSISE/PIBOTICK(시세·티커), pihoerpt(오류 리포트), GOOPPOOP(
 | 12 | APPL/IB310600 - 선물실시간매매현황 | `IB310600.dll` | 화면 열기 → 선물옵션 계좌 선택 → 비밀번호 입력 후 Enter 또는 조회 버튼 → 매매현황 표시 확인. 비밀번호 틀려 오류 메시지 확인 | piboPBxQ / SACMT238 | ☐ |
 | 13 | APPL/IB315400 - 상품선물옵션복수계좌설정 | `IB315400.dll` | 화면 열기 → 그룹 목록 표시(SONBQ743) → 그룹 하나 선택 → 그룹별 계좌 표시(SONBQ744). 직원·고객 로그인 각각 한 번 | PIBOPBXQ / SONBQ743 · SONBQ744 | ☐ |
 | 16 | APPL/IB885200 - 주식클릭주문 | `IB885200.dll` | 계좌 선택 → 비밀번호 입력 → 종목·가격 지정 후 매도/매수 가능수량 표시(SONAQ200). 비밀번호 틀려 오류 메시지 확인. pibopswd·2010은 실행 안 되는 코드라 로그에 안 나오는 게 정상 | pibopbxq / SONAQ200 | ☐ |
-| 17 | APPL/IBXXXX00-선옵잔고(운영) | `IBXXXX00.dll` | 선옵잔고 화면 → 선물옵션 계좌·비밀번호 → 잔고 조회(PIBOFJGO) → 미체결 표시(PIHOFCHG). 주식 계좌로 바꿔 잔고(PIBOSJGO). 연속조회가 있으면 1회 | PIBOFJGO/SONBQ021 · PIBOSJGO/SONAQ052 · PIHOFCHG | ☐ |
+| 17 | APPL/IBXXXX00-선옵잔고(운영) | `IBXXXX00.dll` | 선옵잔고 화면 → 선물옵션 계좌·비밀번호 → 잔고 조회(PIBOFJGO) → 미체결 표시(PIHOFCHG). 주식 계좌로 바꿔 잔고(PIBOSJGO). 연속조회가 있으면 1회 | PIBOFJGO/SONBQ021 · PIBOSJGO/SONAQ052 · PIHOFCHG | ✅ (12-14) |
 | 19 | APPL/IBXXXX02 | `IBXXXX02.dll` | IBXXXX00과 같은 순서 (선옵 잔고 → 미체결 → 주식 잔고) | PIBOFJGO/SONBQ021 · PIBOSJGO/SONAQ052 · PIHOFCHG | ☐ |
 | 20 | AXIS (사무실에서 수정) | `axis.exe` | **운영 소스에 17519·17538만 적용 후 빌드.** `SendSACMQ101`(SACMQ101)·`SendSAMFQ014`(SAMFQ014)가 불리는 동작(개발 트리 호출부 17701·31764 확인) 실행 → `[SENDENC][DLL-send]`가 아니라 AXIS 직접 송신이므로 체이서로 본문 확인. 로그인·종료 등 기본 동작 회귀 확인 | pibopbxq / SACMQ101 · SAMFQ014 | ☐ |
 | 22 | CONTROL/CX_INTEREST(운영) | `CX_INTEREST.dll` | **`US_OOP\|US_ENC` 서버 수용 먼저**: 관심종목 화면에서 계좌 관련 조회 1건(piboPBxQ — 계좌 그룹/잔고 연동) → `[SENDENC][CTRL-send] … tr=piboPBxQ req=1 enc=1` + 정상 응답. 이어서 그룹 목록·편집(PIDOSETA, PIBOTUXQ, PIBO2805, pihorsdt, PIBO2022, pibf2101) 동작. 시세(pooppoop)는 체이서에 평문이어야 정상. 잔고(PIBOSJG2/PIBOFJGO)는 원래 암호화 | piboPBxQ · PIBOTUXQ · PIDOSETA · PIBO2805 · pihorsdt · PIBO2022 · pibf2101 | ☐ |
@@ -570,7 +570,7 @@ OpenAPI 제외. `Y` 원래 암호화 · `Y(수정)` 이번에 수정 완료 · *
 | 8 | APPL/IB310600 - 선물실시간매매현황 | SACMT238 | N | **수정 완료** (12-13) | MapWnd.cpp:676 `0` → `US_ENC` — 끝. 테스트만 (§7.1) |
 | 9 | APPL/IB315400 - 상품선물옵션복수계좌설정 | SONBQ743 · SONBQ744 | N | **수정 완료** (12-13) | MapWnd.cpp:909, 1081 `0` → `US_ENC` — 끝. 테스트만 (§7.1) |
 | 10 | APPL/IB885200 - 주식클릭주문 | SONAQ200 (+ pibopswd) | N | **수정 완료** (12-13) | MapWnd.cpp:1607 + 1927·2010(실행 안 되는 코드, 함께 적용) — 끝. 테스트만 (§7.1) |
-| 11 | APPL/IBXXXX00-선옵잔고(운영) | SONAQ052 · SONBQ021 (+ PIHOFCHG) | N | **수정 완료** (12-13) | MapWnd.cpp:593, 621 + 922(PIHOFCHG, 추가) — 끝. 테스트만 (§7.1) |
+| 11 | APPL/IBXXXX00-선옵잔고(운영) | SONAQ052 · SONBQ021 (+ PIHOFCHG) | N | **수정 완료** (12-13) | MapWnd.cpp:593, 621 + 922(PIHOFCHG, 추가) — 끝. 테스트 OK (12-14) |
 | 12 | APPL/IBXXXX01-운영 | SONAQ452 · SONBQ021 | N | **수정 완료** (SONAQ452 체이서 ✅) | MapWnd.cpp:736, 700 — 끝. 테스트만 |
 | 13 | APPL/IBXXXX02 | SONAQ052 · SONBQ021 (+ PIHOFCHG) | N | **수정 완료** (12-13) | MapWnd.cpp:520, 537 + 827(PIHOFCHG, 추가) — 끝. 테스트만 (§7.1) |
 | 14 | AXIS | SACMQ101 · SAMFQ014 | N | **보류 (12-13)** — 운영 소스와 달라 사무실에서 확정 2줄만 | MainFrm.cpp:17519, 17538 `US_KEY` → `US_KEY \| US_ENC` (운영 소스는 함수명으로 찾기) |
