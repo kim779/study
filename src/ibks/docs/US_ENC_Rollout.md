@@ -189,7 +189,7 @@ puserTH->stat = iStat | US_ENC;
 | 1 | APPL/IB0000A3 - 인쇄 | ✅ (12-14 체이서 확인) |
 | 2 | APPL/IB0000x2 - DDE엑셀시세연동 | ✅ (12-14 체이서 확인) |
 | 3 | APPL/IB100300 - 주식클릭주문(운영) | 🔧 (12-14 pibopbxq ✅, PIHOFEE 확인 전) |
-| 4 | APPL/IB110600 - 주식실시간매매현황 | 🔧 (12-13 수정, 테스트 전) |
+| 4 | APPL/IB110600 - 주식실시간매매현황 | ✅ (12-14 직원 모드로 확인) |
 | 5 | APPL/IB202200[멀티쓰레딩] | 🔧 (12-11 수정, 테스트 전) |
 | 6 | APPL/IB300200 - 선물옵션클릭주문(운영) | 🔧 (12-11 수정, 테스트 전) |
 | 7 | APPL/IB300600(운영) | ☐ |
@@ -379,7 +379,7 @@ puserTH->stat = iStat | US_ENC;
 | 12-13 | APPL/IB0000A3 - 인쇄 | PIBOPBXQ / SDPAQ911·SDPBQ005·SONBQ750·SDPBQ001·SONAQ001·SDPNQ002·SDPBQ905 | MainDlg.cpp:87 `US_PASS` → `US_ENC \| US_PASS` | ✅ | ✅ 12-14 09:12 AxisChaser: `PIBOPBXQ00512A` 헤더 뒤 본문 암호화(536 Bytes, Win134) | ✅ 인쇄 버튼 조회 | 리뷰 OK. 송신 함수·호출 1곳뿐. 테스트는 ChangeList §7.1 |
 | 12-13 | APPL/IB0000x2 - DDE엑셀시세연동 | PIBOSJGO / SONAQ052 (주식 잔고, 비밀번호 포함) | MapWnd.cpp:2898 `SendTR(…, 0)` → `US_ENC` | ✅ | ✅ 12-14 09:26 AxisChaser: `PIBOSJGO00496A` 헤더 뒤 본문 암호화(520 Bytes, Win41). 같은 화면 PIDOSETA는 원래 암호화, pooppoop·AXISDDE(종목코드만)는 평문 | ✅ 잔고 조회 | 리뷰 OK. pidomyst(InterMon.cpp:53)·ho270102(3038)는 범위 밖 평문 유지 |
 | 12-13 | APPL/IB100300 - 주식클릭주문(운영) | pibopbxq(SONAQ200·SONAQ222·SACMT238), pibopswd(호출 안 됨), PIHOFEE | MapWnd.cpp:2391, 2468, 2555, 2837, 2922, 3296 — `CTool::SendTR` 마지막 인자 `US_ENC` | ✅ | 12-14 10:14 AxisChaser(Win42): pibopbxq 520 Bytes ×3(Unit 10·11·…) 본문 암호화 ✅ / PIHOFEE ☐ (캡처에 없음) | 🔧 | 리뷰 OK. 2519는 주석 블록(목록 오류 정정). PIHOFEE는 조사 누락 TR, 개인정보라 추가 |
-| 12-13 | APPL/IB110600 - 주식실시간매매현황 | piboPBxQ / SACMT238 (계좌 비밀번호 확인) | MapWnd.cpp:735 `SendTR(…, 0)` → `US_ENC` | ☐ | ☐ | ☐ | 리뷰 OK. 송신 1곳뿐. 비밀번호가 encPASSx 없이 원문 → 별도 과제 후보 |
+| 12-13 | APPL/IB110600 - 주식실시간매매현황 | piboPBxQ / SACMT238 (계좌 비밀번호 확인) | MapWnd.cpp:735 `SendTR(…, 0)` → `US_ENC` | ✅ | ✅ 12-14 10:32 AxisChaser(Win53): `1106piboPBxQ00480A` 504 Bytes, Unit 250(=KEY_CHKPASS) 본문 암호화 | ✅ 조회 버튼 | **고객 모드(`m_nOrder`=1)는 비밀번호 칸 비활성·piboPBxQ 송신 안 함 → 직원 모드에서만 해당.** 테스트는 94행 뒤 `m_nOrder = 0;` 임시 강제(커밋 금지) | 리뷰 OK. 송신 1곳뿐. 비밀번호가 encPASSx 없이 원문 → 별도 과제 후보 |
 | 12-13 | APPL/IB300800+-+선물옵션스탑로스 | piboPBxQ/SACMT238, pibofodr(주문), pidologm(로그, 계좌 포함) | MainWnd.cpp:4951 `0`→`US_ENC`, 3616 래퍼 `stat=0`→`US_ENC`(A안), 4521·4533 `US_OOP`→`US_OOP\|US_ENC` | ☐ | ☐ | ☐ | 리뷰 OK. 래퍼가 호출부 `US_ENC\|US_CA`를 무시하던 버그. 서명은 별도 결정. pidologm = `US_OOP\|US_ENC` 첫 사례 |
 | 12-13 | APPL/IB310600 - 선물실시간매매현황 | piboPBxQ / SACMT238 (계좌 비밀번호 확인) | MapWnd.cpp:676 `SendTR(…, 0)` → `US_ENC` | ☐ | ☐ | ☐ | 리뷰 OK. IB110600과 같은 구조, 비밀번호 원문 |
 | 12-13 | APPL/IB315400 - 상품선물옵션복수계좌설정 | PIBOPBXQ / SONBQ743 · SONBQ744 (ID + passCCx 원문) | MapWnd.cpp:909, 1081 `0` → `US_ENC` | ☐ | ☐ | ☐ | 리뷰 OK. 송신 2곳뿐 |
