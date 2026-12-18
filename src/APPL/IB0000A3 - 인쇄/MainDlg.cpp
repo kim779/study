@@ -256,7 +256,7 @@ void CMainDlg::SetDominoData(CString sData)
 #if _DEBUG
 	m_bTestMode = TRUE;
 #endif
-	m_bTestMode = TRUE;  //test
+	//m_bTestMode = TRUE;  //test
 
 	if(m_bTestMode)
 		iw=m_iDrawX+3, ih=m_iDrawY+3;

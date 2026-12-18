@@ -495,7 +495,7 @@ long CControlWnd::OnMessage(WPARAM wParam, LPARAM lParam)
 		}
 		break;
 
-	case DLL_OUB:	// NOT USED. Use DLL_OUBx Only !!!
+	case DLL_OUB:	
 		key = LOWORD(HIBYTE(wParam));
 		m_slog.Format("\r\n[memo][%-40s][%d][%-35s]-->key=[%s] len=[%d] [%.50s] ", __FUNCTION__, __LINE__, "DLL_OUB",
 			GetMemoTrKeyType(key), HIWORD(wParam), (char*)lParam);
@@ -632,6 +632,14 @@ long CControlWnd::OnMessage(WPARAM wParam, LPARAM lParam)
 		}
 		else if (key == TRKEY_MEMO_POPUPOOP)
 		{
+			if (HIWORD(wParam) < L_jinfo ||
+				!IsOwnMemoResponse(((struct _jinfo*)lParam)->codx, sizeof(((struct _jinfo*)lParam)->codx)))
+			{
+				m_slog.Format("[memo][%s] ignore foreign key=%d len=%d [%.12s]",
+					__FUNCTION__, key, HIWORD(wParam), (char*)lParam);
+				OutputDebugString(m_slog);
+				break;
+			}
 			oubMemoPopup((char*)lParam);
 		}
 		else if (HIWORD(wParam) >= L_jinfo && m_trKey > -1) //dll_oub  //2016 복수종목 //클릭메모팝업
@@ -643,7 +651,6 @@ long CControlWnd::OnMessage(WPARAM wParam, LPARAM lParam)
 			oubMemoPopup((char*)lParam);
 		}
 		else if (HIWORD(wParam) >= L_jinfo3)  //종목트리거로 올때
-	//	else if (HIWORD(wParam) == L_jinfo3)
 		{
 			load_jinfo3((char*)lParam);
 		}
@@ -964,6 +971,14 @@ void CControlWnd::OnPaint()
 	dc.DrawText(m_sData, rc, DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX);
 		
 	dc.SelectObject(pOldFont);
+
+	CString s;
+	CWnd* pParent = GetParent();
+	s.Format("[cx_symbol][OnPaint] hwnd=%p code=[%s] rbmp=%p parent=%p clipchildren=%d",
+		m_hWnd, (LPCTSTR)m_sCode, m_pRBmp,
+		pParent ? pParent->m_hWnd : NULL,
+		pParent ? ((pParent->GetStyle() & WS_CLIPCHILDREN) != 0) : -1);
+	OutputDebugString(s);
 }
 
 void CControlWnd::OnLButtonDown(UINT nFlags, CPoint point) 
@@ -2385,4 +2400,13 @@ BSTR CControlWnd::GetCodeSymbolType()
 	slog.Format("getcodetype = %s", strResult);
 	OutputDebugString(slog);
 	return strResult.AllocSysString();
+}
+
+bool CControlWnd::IsOwnMemoResponse(const char* code, int len) const
+{
+	if (code == nullptr || len <= 0 || m_sCode.IsEmpty())
+		return false;
+	CString c(code, len);
+	c.Trim();
+	return c == m_sCode;
 }

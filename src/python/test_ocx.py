@@ -182,6 +182,21 @@ def _check_ocx_registry():
     return True, path
 
 
+def _ensure_xc_conf(ocx_path):
+    # Old AXXECURE.OCX looks for xc_conf.ini in the folder of the running exe
+    buf = ctypes.create_unicode_buffer(1024)
+    ctypes.windll.kernel32.GetModuleFileNameW(None, buf, 1024)
+    src = os.path.join(os.path.dirname(ocx_path), "xc_conf.ini")
+    dst = os.path.join(os.path.dirname(buf.value), "xc_conf.ini")
+    if os.path.normcase(os.path.abspath(src)) == os.path.normcase(os.path.abspath(dst)):
+        return None                 # exe already runs in the OCX folder
+    try:
+        shutil.copyfile(src, dst)   # always refresh: paths differ per install folder
+        return None
+    except OSError as e:
+        return f"xc_conf.ini 복사 실패: {e}"
+
+
 class TestWindow(QMainWindow):
     def __init__(self):
         super().__init__()
@@ -205,6 +220,10 @@ class TestWindow(QMainWindow):
                 "   regsvr32 IBKSConnector.ocx"
             )
             sys.exit(1)
+
+        err = _ensure_xc_conf(ocx_info)
+        if err:
+            QMessageBox.warning(None, "Xecure 설정 오류", err)
 
         self.ocx = QAxWidget(OCX_GUID, self)
         if self.ocx.isNull():

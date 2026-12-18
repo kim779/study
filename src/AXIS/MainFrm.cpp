@@ -11007,8 +11007,8 @@ void CMainFrame::save_laststat()
 						{
 							tmp.Format("%d", 1);
 							mapDRFN.SetAt(child->m_mapN, tmp);
-
-							strValue = "LASTSTAT,0,0,1";
+							strValue.Format("LASTSTAT,%d,0,1", vsN);
+							//strValue = "LASTSTAT,0,0,1";
 						}
 
 						char	wb[256];
@@ -31681,7 +31681,8 @@ void CMainFrame::CludeUSE(bool bUseCloude)
 		igubn = 11;
 	else
 		igubn = 12;
-
+	m_slog.Format("[AXIS][%s]<%d> igubn=[%d]", __FUNCTION__, __LINE__, igubn);
+	OutputDebugString(m_slog);
 	m_wizard->InvokeHelper(DI_WIZARD, DISPATCH_METHOD, VT_I4, (void*)&ret,
 		(BYTE*)(VTS_I4 VTS_I4), MAKELONG(caCLOUD, igubn), 0);
 }

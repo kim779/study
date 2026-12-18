@@ -55,23 +55,31 @@ Sub Check_Cloude()
 	        & Right("0" & Hour(Now), 2) & Right("0" & Minute(Now), 2)
 
 	If Not SCREEN.CreateObject("Info") Then Exit Sub
-	use = Trim(INFO.PopData("", "CLOUDEGUIDE.INI", "CLOUDEGUIDE", "USE"))
-	f2  = Trim(INFO.PopData("", "CLOUDEGUIDE.INI", "CLOUDEGUIDE", "F2"))
-	f4  = Trim(INFO.PopData("", "CLOUDEGUIDE.INI", "CLOUDEGUIDE", "F4"))
-	pos = Trim(INFO.PopData("", "CLOUDEGUIDE.INI", "CLOUDEGUIDE", "POS"))
+	use = Trim(INFO.PopData("", "NOTICEPOPUP.INI", "CLOUDEGUIDE", "USE"))
+	f2  = Trim(INFO.PopData("", "NOTICEPOPUP.INI", "CLOUDEGUIDE", "F2"))
+	f4  = Trim(INFO.PopData("", "NOTICEPOPUP.INI", "CLOUDEGUIDE", "F4"))
+	pos = Trim(INFO.PopData("", "NOTICEPOPUP.INI", "CLOUDEGUIDE", "POS"))
 	reg = Trim(INFO.PopData("", "axis.ini", "AXIS", "reg"))
 
 	SYSTEM.Trace "[IB9999AE] use=" & use & " f2=" & f2 & " f4=" & f4 & " pos=" & pos & " reg=" & reg & " now=" & nowtime
+	SYSTEM.Trace "[IB9999AE] nowtime = " & nowtime
 
-'	If use <> "1" Or Len(f2) <> 12 Or Len(f4) <> 12 Or reg = "" Then
-'		Exit Sub
-'	End If
-'	If Not (CDbl(f2) < CDbl(nowtime) And CDbl(nowtime) < CDbl(f4)) Then
-'		Exit Sub
-'	End If
+	If Len(Trim(use)) > 0 Then
+		If use = 0 Then
+			Exit Sub
+		End If
+	End If
+	
+	If IsNumeric(f2) = False Or IsNumeric(f4) = False Then 
+		Exit Sub
+	End If
 
-	If pos = "" Or pos = "1" Or pos = "5" Then
-		pos = "3"
+	If Not (CDbl(f2) < CDbl(nowtime) And CDbl(nowtime) < CDbl(f4)) Then
+		Exit Sub
+	End If
+
+	If pos = "" Then
+		pos = "4"
 	End If
 
 	wskey = "HKEY_CURRENT_USER\Software\" & reg & "\AXIS Workstation V04.00\Workstation\"

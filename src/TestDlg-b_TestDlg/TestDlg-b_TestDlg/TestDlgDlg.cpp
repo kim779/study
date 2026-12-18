@@ -10882,3 +10882,4 @@ void CTestDlgDlg::OnBnClickedFdsfile2()
 
 		CS_Close(h);
 	}
+

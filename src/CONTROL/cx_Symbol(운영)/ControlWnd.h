@@ -154,7 +154,7 @@ public:
 	CPoint		m_ptUp;
 	CArray< sGrade, sGrade > m_arrGrade;
 
-	// Generated message map functions
+	bool IsOwnMemoResponse(const char* code, int len) const;
 protected:
 	//{{AFX_MSG(CControlWnd)
 	afx_msg void OnPaint();

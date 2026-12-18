@@ -11,6 +11,9 @@ updated: 2026-12-13
 
 - [사용법](#사용법)
 - [다음 할 일 (누적)](#다음-할-일-누적)
+- [2026-12-17 (목)](#2026-12-17-목)
+- [2026-12-16 (수)](#2026-12-16-수)
+- [2026-12-15 (화)](#2026-12-15-화)
 - [2026-12-13 (일)](#2026-12-13-일)
 - [2026-12-11 (금)](#2026-12-11-금)
 - [2026-12-10 (목)](#2026-12-10-목)
@@ -49,10 +52,9 @@ updated: 2026-12-13
 
 ### US_ENC 송신 암호화 전면 적용 — 네이티브 소스 ([US_ENC_Rollout.md](US_ENC_Rollout.md))
 
-- [ ] **(12-14 사무실) 수정분 빌드·테스트**: 테스트 매뉴얼 = [US_ENC_ChangeList.md §7.1](US_ENC_ChangeList.md#71-프로젝트별-테스트-매뉴얼-12-13-주말-수정분--사무실-테스트) (공통 준비 → 프로젝트별 조작/확인 TR). 대상: IB0000A3, IB0000x2, IB100300, IB110600, IB300800, IB310600, IB315400, IB885200, IBXXXX00, IBXXXX02, CX_INTEREST, Cx_NotifyEx, ibk_chart + 12-11분 IBXXXX01(PIBOFJGO·PIHOFCHG), IB202200(PIBOSJG2 외), IB300200(SONBQ101)
+- [ ] **(12-14 사무실) 수정분 빌드·테스트**: 테스트 매뉴얼 = [US_ENC_ChangeList.md §7.1](US_ENC_ChangeList.md#71-프로젝트별-테스트-매뉴얼-12-13-주말-수정분--사무실-테스트) (공통 준비 → 프로젝트별 조작/확인 TR). 대상: IB0000A3, IB0000x2, IB100300, IB110600, IB300800, IB310600, IB315400, IB885200, CX_INTEREST, ibk_chart + 12-11분 IBXXXX01(PIBOFJGO·PIHOFCHG), IB300200(SONBQ101) — (12-14 끝남: IBXXXX00 OK, IBXXXX02 테스트 생략(Open API 미사용), IB202200 그룹 로드/저장 OK, Cx_NotifyEx 미사용 확인)
 - [ ] **`US_OOP|US_ENC` 서버 수용 먼저 1건**: CX_INTEREST piboPBxQ 또는 IB300800 pidologm — 실패하면 두 곳 되돌리고 결정
-- [ ] **AXIS**: 개발 트리가 운영과 달라 집에서는 수정 안 함 → 사무실에서 **운영 소스**에 `SendSACMQ101`·`SendSAMFQ014`(개발 트리 17519·17538) `US_KEY` → `US_KEY | US_ENC`만 적용, push 주의. 개인정보 후보(pibfenca·pibfjinf·pidomemo·pidouini 등)는 ChangeList AXIS 절 표 → 다음 단계
-- [ ] **Cx_NotifyEx 사용 여부 확인** (OPEN API용 추정, axis.sln·OPEN API·python·map_src 모두 참조 없음): 운영 `dev\` 배포, `tab\infoRSC`, OPEN API 배포 폴더 → 없으면 미사용으로 정리
+- [ ] AXIS 개인정보 후보(pibfenca·pibfjinf·pidomemo·pidouini 등)는 ChangeList AXIS 절 표 → 다음 단계 (확정 2줄은 12-14 적용 완료, DF_CDDUSE off, 테스트 생략)
 - [ ] 테스트 결과를 Rollout §9 빌드/로그/화면 칸과 ChangeList §7.1 결과 칸에 기록, `tools/tr_usage/run.sh` 재실행
 - [ ] 별도 과제 후보: 비밀번호 필드 원문 송신(③ 방식: IB110600·IB310600 SACMT238, IB100300 SONAQ200·222·PIHOFEE, ibk_chart) → 서버 epwd 지원 여부 확인 후 SHA256 방식 전환 검토 (ChangeList §2)
 - [ ] 정보계 TR(`pooppoop` 등) `US_ENC` 서버 수용 테스트 3~5개 → 결과 보고 P2 65개 일괄
@@ -264,6 +266,101 @@ updated: 2026-12-13
 - [ ] 이번 패치(`ENFORCE 1`) 반영 전: DebugView로 `integrity result nrec` 실측(12-09 서버 미등록 상태에서 `nrec=[1] module=[IBKSCONNECTOR.OCX]` 확인 → 불일치 쪽 OK; 서버 등록 후 `nrec=0` 확인 남음), Themida 처리 후 최종 OCX 해시를 서버 등록, 토러스 OCX와 자사 배포 OCX가 같은 파일인지(서버가 해시 1개만 받는지) 확인
 - [ ] 이후 OCX 패치마다 서버 해시 동시 갱신을 운영 절차에 포함
 - [ ] 참고(미수정): `C_PIDOVERS` 서버오류(ecod) 미검사·응답 타임아웃 없음, `GetFileSHA256` 예외시 미초기화 반환
+
+### 간편인증 (ATON AtPass) HTS 로그인 ([SimpleAuth_Login.md](SimpleAuth_Login.md))
+
+- [ ] 서버 담당자 확인: 기획안 **간편인증(푸시) 탭**의 서버 경로 — `axlogonc optn[0]='5'/'6'` + ATON 0109 직접 방식인지, 중계 + `CUST_NO`인지 (§10, §8)
+- [ ] 서버 `5101` 처리 확인: `sdat`(0807 요청 = 번호 묶음)를 0807 재호출로 확인하는지(`060008` 우려), 채널서버(`piborely`)가 결과를 기록해 대조하는지
+- [ ] 기획안 질문: QR 흐름의 "앱 푸시"는 누구에게 보내나(QR은 사용자 미상), HTS "간편인증 로그인 사용등록"(PC↔고객 바인딩) 저장 위치
+- [ ] 요건정의서 `v0.3_1129.pptx`는 DRM → PC에서 직접 열어 HTS 부분 확인
+- [ ] 업체(ATON) 질문 정리·전달: NONCE 형식, 서명 데이터(6144) 형식, BIO `CRTC_DATA_CON`·키 바인딩·앱 위변조 탐지, PIN-개인키 관계, 4단계 `060008` 거부 여부 (§8)
+- [ ] 기획안 보고 → UI 맞춰 개발 계획: ① QR 로그인(`cx_SimpleEasy` 정리 — DLL 이름 충돌, 결함 A~F, 새 로그인창 탭) ② 간편인증(푸시) 탭 신규 ③ MOTP(`CX_SimpleAuth`) 연결 점검. 개발 후 스위치로 꺼 두기 가능
+- [ ] (향후 검토) 축약서명으로 송신 데이터 서명 — 간편인증 사용자의 `US_CA` 대체·출처 증명용(메모리 변조 대응 아님). 서버 MTS 검증 재사용·ctx 유지·최신 lib 필요 ([§12.1](SimpleAuth_Login.md#121-축약서명으로-송신-데이터-서명))
+- [ ] (업체 질문) `AtPassRsa` PC용 화이트박스 버전 유무·OpenSSL 1.1.0f 대체 빌드 — 키 탈취 방지용 ([§12.2](SimpleAuth_Login.md#122-pc-화이트박스--메모리-변조를-막을-수-있나))
+- [ ] `EasyAuthManager` 빌드 성공 확인(사용자 진행 중) — 컴파일 오류 2건 수정 필요: `ShapeButton` `OnMouseHover` → `LRESULT`+`return 0`, `MainWnd.cpp:697` `trData = (char)key;`
+- [ ] `axis.sln`에 `CONTROL\EasyAuthManager\EasyAuthManager.vcxproj` 다시 추가(VS 종료 시 기존 `cx_SimpleEasy` 항목이 빠짐)
+- [ ] AXIS `CertLogin.cpp` `ShowQRDlg` DLL 이름 `cx_SimpleAuth.dll` → `EasyAuthManager.dll`(2줄, 코드 제시만 함)
+- [ ] TestDlg `CDlg_SimpleEasy`로 QR 로그인 테스트 — `AtPassRsaMD.dll`을 EasyAuthManager.dll 옆에 두고, IP/PORT 입력 후 ini 저장
+- [ ] (모듈화 개선 후보) `ShowQrCode`: DLL 경계 `CString`, 반환 `new char[100]` 미해제, `pdata` 2048 고정 복사, 실패 사유 없음(1/0만), `StdAfx.h`가 AtPassRsa lib 4종 동시 링크
+- [ ] (업체/기획 질문 후보) 사전 발급 시 일련번호↔고객번호 등록 주체, 미가입 고객 QR 스캔 응답, 폰 앱 접속 PC 정보 표시(QR 피싱)
+
+### axCertify — HTS 시작 시 조용히 죽음 (2026-12-16)
+
+- [ ] 재발 시 마지막 로그로 위치 판별: `GetLocalIP end`만 → CludeUSE 전 / `CludeUSE igubn=`까지 → 위자드→axCertify 진입 / `CertifyCloud ENTER`까지 → axCertify 내부
+- [ ] 재발 시 `lmvm axCertify`(타임스탬프·경로), `.exr -1`, `kv` 확보. 재빌드한 OCX PDB symstore 등록
+- [ ] (선택) `CGuard::CertifyCloude` InvokeHelper 전후 로그 추가(코드 제시만 함)
+
+### 7111 종합차트 — cx_Symbol 위 종목명 덮어쓰기 (2026-12-16)
+
+- [ ] 원인 확정: 차트 툴바의 종목명 에디트(cx_Symbol보다 넓고 Z-order 아래, `WS_CLIPSIBLINGS` 없음)가 다시 그려지며 덮음 → 차트 소스에서 에디트 숨김(권장) 또는 `WS_CLIPSIBLINGS` 추가. 차트 소스 위치 확인 필요
+- [ ] cx_Symbol `OnPaint`의 진단용 `DrawText` 주석 처리·로그 원복 확인
+
+### CX_NEWPHONEPAD — IB878800 화면 열 때 자동로그인 실패 (2026-12-18 접수, 휴가 후)
+
+현재 흐름: 맵 `OnStart` → `EAPI_connect()` → `Settimerx 2, 1000` (1초 뒤 1회) → `EAPI_login()` (`EAPILogin(edID=SYSTEM.UserID, edDevID, "", "")`). 실제 성공/실패는 콜백 `1101 RES_LOGIN` → `1305 EVT_IN_SERVICE`로 옴. 지금 로그는 전부 `OutputDebugString`라 현장 PC에서 남는 게 없음.
+
+- [ ] 파일 로그 추가: `axDiagLog`(`ibks/h/axlog.h`, CONTROL은 `#include "../../ibks/h/axlog.h"`) 사용. 위치 = `OnCreate`(EAPIInitialize 결과), `_EAPIConnect`(IP·port·결과), `_EAPILogin`(ID·Device·결과), `OnAppLog`(콜백 1101/1305/1304 등 전부 여기로 모임 → UI 스레드라 파일 쓰기 안전), `_EAPIDisconnect`, `OnDestroy`. 파일은 날짜별(`phonepad_YYYYMMDD.log`)
+- [ ] **비밀번호는 절대 파일에 안 쓰기**: `CB_UUI` 복호화 값·`m_sAccPass`·`SendPassToMap` 내용 제외 (`OnAppLog`로 오는 메시지만 기록)
+- [ ] 의심 ① 접속 실패해도 1초 뒤 로그인 시도: `EAPI_connect`가 결과와 상관없이 타이머 2를 검 → `ret = False`면 로그인 건너뛰고 로그 남기기
+- [ ] 의심 ② 1초 대기 부족: `EAPIConnect`가 TRUE여도 서버 세션 준비 전 로그인 가능성 → 로그 시각으로 확인 후 필요시 재시도(예: 1101 실패 시 3초 뒤 1~2회)
+- [ ] 의심 ③ 로그인 실패 시 재시도 없음: 맵 `OnChange`는 "로그인실패"면 접속 버튼만 켬. Cause 코드(1017 장치없음 / 1018 중복 / 1019 HR 내선없음 / 1020 다른 HR)를 파일 로그로 확인
+- [ ] 맵 오타: `EAPI_login`의 `bLogin = F` → `bLogin = True` (F는 미선언 변수라 Empty)
+- [ ] 재현: 안 된다고 한 직원 PC에서 새 DLL로 화면 열기 → 로그 파일 회수 → 접속/로그인/Cause 중 어디서 멈췄는지 판별
+- 참고: 메모리 `project_cx_newphonepad`(콜백 구조·9단계 흐름), 소스는 CP949 → iconv 절차
+
+---
+
+## 2026-12-17 (목)
+
+### 한 일
+
+- **간편인증 로그인 1~6단계 복습**(2~6단계 대화로 정리): 주체는 폰(QR 번호=어느 요청, 폰 인증서 일련번호=누구), NONCE는 2단계 복호화 키로 풂(공개키 아님), 4단계 입력에 `AUTH_TRAN_NO` 없음(정정), 서명 검증은 6단계 0807 → [SimpleAuth_Login.md §4.3](SimpleAuth_Login.md#43-단계별-한-줄-정리-2026-12-17) 한 줄 정리 추가
+- **간편인증 모듈화 착수**: `CONTROL/cx_SimpleEasy` → **`CONTROL/EasyAuthManager`**(폴더·vcxproj·출력 `EasyAuthManager.dll`·`.def` LIBRARY 변경, 소스 파일명은 유지). 이유: 출력 `cx_SimpleAuth.dll`이 MOTP `CX_SimpleAuth`와 이름 충돌
+- ATON 라이브러리 `include`/`lib`를 `기획/간편인증/.../01.HTS축약서명라이브러리`에서 `src/ATON_lib/`로 복사(StdAfx.h 경로 그대로 빌드되게)
+- **TestDlg 간편인증 테스트 다이얼로그**: 사용자가 버튼(CBtnPanel `IDC_BTN_SIMPLEEASY`)·`CDlg_SimpleEasy`·리소스 `IDD_DLG_SIMPLE` 작성, Claude가 코드 작성 — ini(`SimpleAuthTest.ini`) 읽기/저장, 찾기(DLL 선택 → ROOT 자동), QR 로그인(`LoadLibraryEx` + `ShowQrCode(..., 1, ip, port)`, 결과·qrdata HEX 로그). 빌드·실행 미확인
+- 빌드 오류 2건(C2440 `OnMouseHover`, C2593 `trData = (BYTE)key`) 원인과 수정 코드 제시
+
+### 다음 할 일
+
+- EasyAuthManager 빌드 확인 → axis.sln 추가 → TestDlg로 QR 로그인 실측
+- AXIS `CertLogin.cpp` DLL 이름 변경
+
+---
+
+## 2026-12-16 (수)
+
+### 한 일
+
+- **HTS 시작 시 조용히 죽는 현상**: 스택은 CertLogin `OnInitDialog` → `CludeUSE` → 위자드 → `CGuard::CertifyCloude` → axCertify 진입. 실패 로그에 `CertifyCloud ENTER` 없음 → SK 함수가 아니라 axCertify 호출 진입 시점. 사용자가 CludeUSE 로그 추가·axCertify 재빌드 후 미재현 → 예전 OCX 빌드 불일치 가능성 높음(간헐성은 미해명)
+- **7111 cx_Symbol 이상 그리기**: Inspect로 같은 HWND 확인, 부모 `WS_CLIPCHILDREN`=1, `DrawText` 제거 실험으로 **차트 쪽 종목명 에디트가 덮어 그림** 확정. `WS_CLIPSIBLINGS` 개념 정리
+
+### 다음 할 일
+
+- 7111 차트 에디트 수정 위치 찾기, axCertify 재발 시 판별 데이터 확보
+
+---
+
+## 2026-12-15 (화)
+
+### 한 일
+
+- **US_ENC 수정 코드 확인**(코드 제시만): IB202200 `sendTR`, IB300200 `SendMaxJmcn` PIBOPBXQ, IB315400 SONBQ743/744(`CMapWnd::SendTR` 4번째 인자), IBXXXX01 PIBOFJGO·PIBOSJG2·PIHOFCHG, IBXXXX02 PIBOFJGO·PIBOSJGO·PIHOFCHG
+- **간편인증 분석**(공동인증서와 비교): 다른 PC에서 옛 QR 로그인 소스를 찾아 `src/CONTROL/cx_SimpleEasy`로 가져옴(출력 `cx_SimpleAuth.dll` — MOTP와 이름 충돌, AXIS `DF_SIMPLEAUTH` OFF). 중계서버 명세 + 코드로 로그인 1~6단계(0801→폰 2~4단계→0805/0806→0807→`signOnSimpleAuth` `5101`)와 금융거래(0808)를 단계별로 정리
+  - 1단계: HTS가 `AtPassRsa` 키쌍 생성 → 공개키 등록 → 간편인증번호 받아 QR 표시. 로그인 원문(NONCE)은 서버가 생성, `"IBKs"`는 더미
+  - `AtPassRsa` 키는 ctx 메모리에만 있음(RSA 2048, OpenSSL 1.1.0f), `getPubkey`가 즉시 `CleanUp` → 개인키 소실
+  - 폰 서명은 폰 인증서 키로, HTS 공개키는 서명 대상일 뿐. 우리 서버에는 결과 대신 증표(번호 묶음)를 보냄
+  - 바이오 "Y" 판정은 클라이언트 판정과 같다는 사용자 지적 → 업체 질문으로
+- **결론**: HTS 금융거래 = 모바일OTP(요건 PNG 2021-05, 기존 `CX_SimpleAuth`), 축약서명은 MTS 전용("기 축약서명 화면 대체"), HTS에 축약서명·0808 없음(사용자 판단 일치)
+- **기획안 확인**(`기획/간편인증/간편인증/기획/*.JPG`, v0.5): 새 HTS 로그인창 탭 [간편인증(앱 푸시, PC 사용등록 필요) | QR(등록 없음, ≈ cx_SimpleEasy) | 인증서 | ID], 폰 승인 화면에 PC IP 표시. 요건정의서 pptx는 DRM으로 못 읽음
+- **방향 합의**: 기획안 보고 → UI 맞춰 개발, 기능 추가라 개발해 두고 꺼 둘 수 있음. 2027 고도화에 간편인증 포함 → 먼저 구현해 두면 유리
+- 문서: [SimpleAuth_Login.md](SimpleAuth_Login.md) 작성·갱신(§2.1~2.3, §4.1~4.2, §5.1, §6, §8 결함 A~G·질문, §10 기획안, §11 방향) — Remote Control로 폰에 전달
+- Claude Remote Control(`/rc`) 설정해 폰에서 세션 확인
+- **향후 아이디어 정리**(SimpleAuth §12): 축약서명 송신 서명 = 출처 증명·`US_CA` 대체(메모리 변조는 못 막음), PC 화이트박스 = 키 탈취 방지(데이터 변조는 ASTx·DataGuard·폰 확인과 겹겹이)
+
+### 다음 할 일
+
+- 서버 담당자에게 간편인증(푸시) 탭 서버 경로와 `5101` 처리 확인 → 결과로 개발 범위 확정
+- US_ENC 남은 테스트(IB300200, IB315400, IBXXXX01 PIBOFJGO·PIHOFCHG 등)
 
 ---
 

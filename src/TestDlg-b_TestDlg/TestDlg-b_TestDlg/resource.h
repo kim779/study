@@ -45,6 +45,7 @@
 #define IDD_DIALOG4                     169
 #define IDD_DLG_STD                     171
 #define IDD_BTN_PANEL                   173
+#define IDD_DLG_SIMPLE                  175
 #define IDC_BRN_BIT                     1000
 #define IDC_BRN_BIT2                    1001
 #define IDC_BTN_mfc140                  1002
@@ -56,8 +57,10 @@
 #define IDC_BUTTON2                     1005
 #define IDC_BTN_RACE                    1006
 #define IDC_BTN_STATIC                  1006
+#define IDC_BTN_SE_QRLOGIN              1006
 #define IDC_BTN_CONSUMER                1007
 #define IDC_BTN_OVER                    1007
+#define IDC_BTN_SE_CLEAR                1007
 #define IDC_BTN_CONSUMER2               1008
 #define IDC_BTN_TSTATIC                 1008
 #define IDC_BTN_FUTURE                  1009
@@ -306,14 +309,22 @@
 #define IDC_CHK_VM                      1186
 #define IDC_STATIC_PANEL                1187
 #define IDC_BTN_NEWTEST                 1188
+#define IDC_BTN_SIMPLEEASY              1189
+#define IDC_EDT_SE_DLL                  1190
+#define IDC_EDT_SE_ROOT                 1191
+#define IDC_EDT_SE_IP                   1192
+#define IDC_EDT_SE_PORT                 1193
+#define IDC_EDT_SE_LOG                  1194
+#define IDC_BTN_SE_LOADINI              1195
+#define IDC_BTN_SE_SAVEINI              1196
 
 // Next default values for new objects
 // 
 #ifdef APSTUDIO_INVOKED
 #ifndef APSTUDIO_READONLY_SYMBOLS
-#define _APS_NEXT_RESOURCE_VALUE        175
+#define _APS_NEXT_RESOURCE_VALUE        177
 #define _APS_NEXT_COMMAND_VALUE         32771
-#define _APS_NEXT_CONTROL_VALUE         1189
+#define _APS_NEXT_CONTROL_VALUE         1197
 #define _APS_NEXT_SYMED_VALUE           101
 #endif
 #endif

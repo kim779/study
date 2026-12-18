@@ -72,528 +72,124 @@ END_MESSAGE_MAP()
 #define DF_MENU_SUBX_CHART   2     //차트 관련 화면 리스트
 #define DF_MENU_SUBX_BALANCE   3     //잔고 관련 화면 리스트
 
-//BOOL CPopListWnd::MakePopMenu(CString sData, CPoint point)
-//{
-//
-//
-//    CString skey{}, stmp{}, sCode{}, sName{}, sFilepath{};
-//    CString sSMenu{}, sSHMenu{};
-//    CString sFMenu{}, sFHMenu{};
-//
-//    //
-//    sFilepath = "F:\\util\\HTS\\IBK투자증권 HTS\\tab\\axPOPMenu.INI";  //여기선 탭이지만 개인 히스토리가 필요하므로   
-//    //
-//
-//    CHMenu	 frameMenu, * menu{}, * subMenu{}, * popup{};
-//    sName = sData;
-//    sCode = parser(sName, "\t");
-//
-//    DWORD rc;
-//    char* ptr{}, wb[1024]{};
-//    int iGubn = 0;
-//        
-//    //종목 시장 분류
-//    switch (iGubn) 
-//    {
-//        case 0:  //주식
-//        {
-//            //frame 메뉴 로드
-//            rc = GetPrivateProfileString(DF_MENU_STOCK, "menu", "", wb, 1024, sFilepath);
-//            sFMenu.Format("%s", wb);
-//            sFMenu.Trim();
-//       
-//            if (!rc)
-//            {
-//                sFMenu.Empty();
-//                return FALSE;
-//            }
-//        }
-//        break;
-//        case 1:  //파생
-//        {
-//            //frame 메뉴 로드
-//            rc = GetPrivateProfileString(DF_MENU_FUTURE, "menu", "", wb, 1024, sFilepath);
-//            sFMenu.Format("%s", wb);
-//            sFMenu.Trim();
-//
-//            if (!rc)
-//            {
-//                sFMenu.Empty();
-//                return FALSE;
-//            }
-//        }
-//        break;
-//        default:
-//            break;
-//    }
-//    
-//    popup = new CHMenu();
-//
-//    //auto cleanupPopup = [&]()
-//    //{
-//    //    if (!popup) return;
-//    //    for (int ii = 0; ii < popup->GetMenuItemCount(); ii++)
-//    //    {
-//    //        CHMenu* pSub = (CHMenu*)popup->GetSubMenu(ii);
-//    //        if (pSub) delete pSub;
-//    //    }
-//    //    delete popup;
-//    //    popup = nullptr;
-//    //};
-//
-//    popup->CreatePopupMenu();
-//
-//
-//    CStringArray arrFMenu, arrSMenu, arrHMenu;
-//    m_pCodelist->StringSplit(sFMenu, arrFMenu, _T(';'));
-//   
-//    int	menuN{};
-//    int    nID{};
-//    CMapStringToString _map{};
-// 
-//    for (int ii = 0; ii < arrFMenu.GetSize(); ii++)
-//    {
-//        //서브 메뉴 로드  ↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓
-//        switch (ii)
-//        {
-//        case DF_MENU_SUBX_TRD:  //매매 관련 화면 리스트
-//        {
-//
-//            rc = GetPrivateProfileString(iGubn == 0 ? DF_MENU_STRADE : DF_MENU_FTRADE, "menu", "", wb, 1024, sFilepath);
-//            sSMenu.Format("%s", wb);
-//            sSMenu.Trim();
-//
-//            if (!rc)
-//            {
-//                sFMenu.Empty();
-//                //cleanupPopup();
-//                for (int ii = 0; ii < popup->GetMenuItemCount(); ii++)
-//                {
-//                    CHMenu* pSub = (CHMenu*)popup->GetSubMenu(ii);
-//                    if (pSub) delete pSub;
-//                }
-//                delete popup;
-//                popup = nullptr;
-//                return FALSE;
-//            }
-//
-//            //히스토리 - 매매 메뉴 내역
-//            rc = GetPrivateProfileString(iGubn == 0 ? DF_MENU_STRADE : DF_MENU_FTRADE, "Trade_S_Hmenu", "", wb, 1024, sFilepath);
-//            sSHMenu.Format("%s", wb);
-//            sSHMenu.Trim();
-//
-//        }
-//        break;
-//        case DF_MENU_SUBX_SISE: //시세 관련 화면 리스트
-//        {
-//            rc = GetPrivateProfileString(iGubn == 0 ? DF_MENU_SSISE : DF_MENU_FSISE, "menu", "", wb, 1024, sFilepath);
-//            sSMenu.Format("%s", wb);
-//            sSMenu.Trim();
-//
-//            if (!rc)
-//            {
-//                sFMenu.Empty();
-//               // cleanupPopup();
-//                for (int ii = 0; ii < popup->GetMenuItemCount(); ii++)
-//                {
-//                    CHMenu* pSub = (CHMenu*)popup->GetSubMenu(ii);
-//                    if (pSub) delete pSub;
-//                }
-//                delete popup;
-//                popup = nullptr;
-//                return FALSE;
-//            }
-//
-//            //히스토리 - 시세 메뉴 내역
-//            rc = GetPrivateProfileString(iGubn == 0 ? DF_MENU_STRADE : DF_MENU_FTRADE, "SISE_H_menu", "", wb, 1024, sFilepath);
-//            sSHMenu.Format("%s", wb);
-//            sSHMenu.Trim();
-//
-//        }
-//        break;
-//        case DF_MENU_SUBX_CHART: //차트 관련 화면 리스트
-//        {
-//            rc = GetPrivateProfileString(iGubn == 0 ? DF_MENU_SCHART : DF_MENU_FCHART, "menu", "", wb, 1024, sFilepath);
-//            sSMenu.Format("%s", wb);
-//            sSMenu.Trim();
-//
-//            if (!rc)
-//            {
-//                sFMenu.Empty();
-//                //cleanupPopup();
-//                for (int ii = 0; ii < popup->GetMenuItemCount(); ii++)
-//                {
-//                    CHMenu* pSub = (CHMenu*)popup->GetSubMenu(ii);
-//                    if (pSub) delete pSub;
-//                }
-//                delete popup;
-//                popup = nullptr;
-//                return FALSE;
-//            }
-//
-//            //히스토리 - 차트  메뉴 내역
-//            rc = GetPrivateProfileString(iGubn == 0 ? DF_MENU_STRADE : DF_MENU_FTRADE, "CHART_S_menu", "", wb, 1024, sFilepath);
-//            sSHMenu.Format("%s", wb);
-//            sSHMenu.Trim();
-//        }
-//        break;
-//        case DF_MENU_SUBX_BALANCE: //잔고 관련 화면 리스트
-//        {
-//            rc = GetPrivateProfileString(iGubn == 0 ? DF_MENU_SBALANCE : DF_MENU_FBALANCE, "menu", "", wb, 1024, sFilepath);
-//            sSMenu.Format("%s", wb);
-//            sSMenu.Trim();
-//
-//            if (!rc)
-//            {
-//                sFMenu.Empty();
-//               // cleanupPopup();
-//                for (int ii = 0; ii < popup->GetMenuItemCount(); ii++)
-//                {
-//                    CHMenu* pSub = (CHMenu*)popup->GetSubMenu(ii);
-//                    if (pSub) delete pSub;
-//                }
-//                delete popup;
-//                popup = nullptr;
-//                return FALSE;
-//            }
-//
-//            //히스토리 - 잔고  메뉴 내역
-//            rc = GetPrivateProfileString(iGubn == 0 ? DF_MENU_STRADE : DF_MENU_FTRADE, "BALANCE_S_menu", "", wb, 1024, sFilepath);
-//            sSHMenu.Format("%s", wb);
-//            sSHMenu.Trim();
-//        }
-//        break;
-//        default:
-//        {
-//        }
-//        break;
-//        }
-//        //서브 메뉴 로드  ↑↑↑↑↑↑↑↑↑↑↑↑↑↑ 
-//
-//        menu = new CHMenu();
-//        menu->CreatePopupMenu();
-//
-//        stmp.Format("%s", arrFMenu.GetAt(ii));
-//        stmp.Replace("|", " ");
-//        popup->InsertMenuX(ii , MF_POPUP | MF_BYPOSITION | MF_STRING, (UINT)menu->m_hMenu, stmp);
-//
-//        CHMenu* psub = (CHMenu*)popup->GetSubMenu(ii);
-//        int id = popup->GetMenuItemCount();
-//        
-//        m_pCodelist->StringSplit(sSHMenu, arrSMenu, _T(';'));
-//        for (int jj = 0; jj < arrSMenu.GetSize(); jj++)
-//        {
-//            stmp.Format("%s", arrSMenu.GetAt(jj));
-//            stmp.Replace("|", " ");
-//            int ret = psub->AppendMenuX(MF_BYPOSITION | MF_STRING, ++menuN, stmp, nullptr);   
-//
-//            skey.Format("%d", menuN);
-//          //_map.SetAt(skey, stmp.Mid(stmp.Find(" ")));
-//            _map.SetAt(skey, stmp);
-//
-//        }
-//        sSMenu.Empty();
-//
-//        psub->AppendMenuX(MF_SEPARATOR);
-//        //히스토리 내역  추가
-//        m_pCodelist->StringSplit(sSMenu, arrHMenu, _T(';'));
-//        for (int jj = 0; jj < arrHMenu.GetSize(); jj++)
-//        {
-//            stmp.Format("%s", arrHMenu.GetAt(jj));
-//            stmp.Replace("|", " ");
-//            int ret = psub->AppendMenuX(MF_BYPOSITION | MF_STRING, ++menuN, stmp, nullptr);
-//
-//            skey.Format("%d", menuN);
-//            _map.SetAt(skey, stmp.Mid(stmp.Find(" ")));
-//            _map.SetAt(skey, stmp);
-//
-//        }
-//    }
-//
-//   
-//
-//
-//    CPoint pt;
-//    GetCursorPos(&pt);
-//
-//
-//    stmp.Format("CLBparen cursor -- > [pt]  top=[%d]\t right=[%d]", pt.x, pt.y);
-//    OutputDebugString("\r\n" + stmp);
-//
-//    stmp.Format("CPopListWnd[point]   point.x=[%d]\t point.y=[%d]", point.x, point.y);
-//    OutputDebugString("\r\n" + stmp);
-//
-//    if (_bRightPop) //우측으로 띄울때
-//    {
-//        pt.x += point.x;
-//        pt.y -= point.y;
-//
-//        pt.y -= 3;
-//        pt.x += 18;
-//    }
-//
-//    int index{};
-//    index = popup->TrackPopupMenu(TPM_LEFTALIGN | TPM_RIGHTBUTTON | TPM_RETURNCMD, pt.x, pt.y, this);
-//
-//    switch(index)
-//    {
-//        default:
-//        {
-//
-//        }
-//        break;
-//    }
-//
-//    
-//    skey.Format("%d", index);
-//    if (_map.Lookup(skey, stmp))
-//    {
-//      //  stmp = skey + "   " + stmp;
-//        AfxMessageBox(m_sVal);
-//    }
-//
-//   // cleanupPopup();
-//    for (int ii = 0; ii < popup->GetMenuItemCount(); ii++)
-//    {
-//        CHMenu* pSub = (CHMenu*)popup->GetSubMenu(ii);
-//        if (pSub) delete pSub;
-//    }
-//    delete popup;
-//    popup = nullptr;
-//}
+// One frame-menu column: section holding the item lists
+struct PopMenuDef
+{
+    LPCTSTR section;    // e.g. "Trade_S"
+    LPCTSTR headKey;    // key of the upper list in the same section (before separator)
+};
+
+static const PopMenuDef s_stockMenu[] = {
+    { DF_MENU_STRADE,   "Trade_S_Hmenu"  },    // DF_MENU_SUBX_TRD
+    { DF_MENU_SSISE,    "SISE_H_menu"    },    // DF_MENU_SUBX_SISE
+    { DF_MENU_SCHART,   "CHART_S_menu"   },    // DF_MENU_SUBX_CHART
+    { DF_MENU_SBALANCE, "BALANCE_S_menu" },    // DF_MENU_SUBX_BALANCE
+};
+static const PopMenuDef s_futureMenu[] = {
+    { DF_MENU_FTRADE,   "Trade_S_Hmenu"  },
+    { DF_MENU_FSISE,    "SISE_H_menu"    },
+    { DF_MENU_FCHART,   "CHART_S_menu"   },
+    { DF_MENU_FBALANCE, "BALANCE_S_menu" },
+};
+
+static CString ReadPopIni(LPCTSTR section, LPCTSTR key, const CString& file)
+{
+    char wb[1024]{};
+    GetPrivateProfileString(section, key, "", wb, sizeof(wb), file);
+    CString s(wb);
+    s.Trim();
+    return s;
+}
+
 BOOL CPopListWnd::MakePopMenu(CString sData, CPoint point)
 {
-    CString skey{}, stmp{}, sCode{}, sName{}, sFilepath{};
-    CString sSMenu{}, sSHMenu{};
-    CString sFMenu{}, sFHMenu{};
+    CString sName = sData;
+    const CString sCode = parser(sName, "\t");
 
-    sFilepath = "F:\\util\\HTS\\IBK투자증권 HTS\\tab\\axPOPMenu.INI";
+    const CString iniFile = m_pParent->m_sRoot + "\\tab\\axPOPMenu.INI";
+    const int iGubn = 0;        // 0: stock, 1: future (TODO: decide from code type)
 
-    CHMenu* menu{}, * subMenu{}, * popup{};
-    sName = sData;
-    sCode = parser(sName, "\t");
-
-    DWORD rc;
-    char* ptr{}, wb[1024]{};
-    int iGubn = 0;
-
-    switch (iGubn)
+    const CString frame = ReadPopIni(iGubn == 0 ? DF_MENU_STOCK : DF_MENU_FUTURE, "menu", iniFile);
+    if (frame.IsEmpty())
     {
-    case 0:
-    {
-        rc = GetPrivateProfileString(DF_MENU_STOCK, "menu", "", wb, 1024, sFilepath);
-        sFMenu.Format("%s", wb);
-        sFMenu.Trim();
-        if (!rc)
-        {
-            sFMenu.Empty();
-            return FALSE;
-        }
-    }
-    break;
-    case 1:
-    {
-        rc = GetPrivateProfileString(DF_MENU_FUTURE, "menu", "", wb, 1024, sFilepath);
-        sFMenu.Format("%s", wb);
-        sFMenu.Trim();
-        if (!rc)
-        {
-            sFMenu.Empty();
-            return FALSE;
-        }
-    }
-    break;
-    default:
-        break;
+        OutputDebugString("[cx_combolist][MakePopMenu] no frame menu ini=[" + iniFile + "]\n");
+        return FALSE;
     }
 
-    popup = new CHMenu();
-    popup->CreatePopupMenu();
+    const PopMenuDef* defs = (iGubn == 0) ? s_stockMenu : s_futureMenu;
+    const int nDefs = _countof(s_stockMenu);
 
-    // ↓↓↓ menu 객체 추적용 벡터 추가
-    std::vector<CHMenu*> menuList;
+    CStringArray arrFrame;
+    m_pCodelist->StringSplit(frame, arrFrame, _T(';'));
 
-    CStringArray arrFMenu, arrSMenu, arrHMenu;
-    m_pCodelist->StringSplit(sFMenu, arrFMenu, _T(';'));
+    CHMenu popup;
+    popup.CreatePopupMenu();
+    std::vector<std::unique_ptr<CHMenu>> subs;  // owns sub menus until popup is closed
+    CMapStringToString idToItem;
+    UINT menuId = 0;
 
-    int menuN{};
-    int nID{};
-    CMapStringToString _map{};
-
-    for (int ii = 0; ii < arrFMenu.GetSize(); ii++)
+    auto appendList = [&](CHMenu* sub, const CString& list)
     {
-        switch (ii)
+        CStringArray arr;
+        m_pCodelist->StringSplit(list, arr, _T(';'));
+        for (int jj = 0; jj < arr.GetSize(); jj++)
         {
-        case DF_MENU_SUBX_TRD:
-        {
-            rc = GetPrivateProfileString(iGubn == 0 ? DF_MENU_STRADE : DF_MENU_FTRADE, "menu", "", wb, 1024, sFilepath);
-            sSMenu.Format("%s", wb);
-            sSMenu.Trim();
-            if (!rc)
-            {
-                sFMenu.Empty();
-                for (auto* m : menuList) delete m;
-                for (int i = 0; i < popup->GetMenuItemCount(); i++)
-                {
-                    CHMenu* pSub = (CHMenu*)popup->GetSubMenu(i);
-                    if (pSub) delete pSub;
-                }
-                delete popup; popup = nullptr;
-                return FALSE;
-            }
-            rc = GetPrivateProfileString(iGubn == 0 ? DF_MENU_STRADE : DF_MENU_FTRADE, "Trade_S_Hmenu", "", wb, 1024, sFilepath);
-            sSHMenu.Format("%s", wb);
-            sSHMenu.Trim();
+            CString text = arr.GetAt(jj);
+            CString key;
+            key.Format("%u", ++menuId);
+            idToItem.SetAt(key, text);      // keep raw "screen|title" for the action
+            text.Replace("|", " ");
+            sub->AppendMenuX(MF_STRING, menuId, text, nullptr);
         }
-        break;
-        case DF_MENU_SUBX_SISE:
-        {
-            rc = GetPrivateProfileString(iGubn == 0 ? DF_MENU_SSISE : DF_MENU_FSISE, "menu", "", wb, 1024, sFilepath);
-            sSMenu.Format("%s", wb);
-            sSMenu.Trim();
-            if (!rc)
-            {
-                sFMenu.Empty();
-                for (auto* m : menuList) delete m;
-                for (int i = 0; i < popup->GetMenuItemCount(); i++)
-                {
-                    CHMenu* pSub = (CHMenu*)popup->GetSubMenu(i);
-                    if (pSub) delete pSub;
-                }
-                delete popup; popup = nullptr;
-                return FALSE;
-            }
-            rc = GetPrivateProfileString(iGubn == 0 ? DF_MENU_STRADE : DF_MENU_FTRADE, "SISE_H_menu", "", wb, 1024, sFilepath);
-            sSHMenu.Format("%s", wb);
-            sSHMenu.Trim();
-        }
-        break;
-        case DF_MENU_SUBX_CHART:
-        {
-            rc = GetPrivateProfileString(iGubn == 0 ? DF_MENU_SCHART : DF_MENU_FCHART, "menu", "", wb, 1024, sFilepath);
-            sSMenu.Format("%s", wb);
-            sSMenu.Trim();
-            if (!rc)
-            {
-                sFMenu.Empty();
-                for (auto* m : menuList) delete m;
-                for (int i = 0; i < popup->GetMenuItemCount(); i++)
-                {
-                    CHMenu* pSub = (CHMenu*)popup->GetSubMenu(i);
-                    if (pSub) delete pSub;
-                }
-                delete popup; popup = nullptr;
-                return FALSE;
-            }
-            rc = GetPrivateProfileString(iGubn == 0 ? DF_MENU_STRADE : DF_MENU_FTRADE, "CHART_S_menu", "", wb, 1024, sFilepath);
-            sSHMenu.Format("%s", wb);
-            sSHMenu.Trim();
-        }
-        break;
-        case DF_MENU_SUBX_BALANCE:
-        {
-            rc = GetPrivateProfileString(iGubn == 0 ? DF_MENU_SBALANCE : DF_MENU_FBALANCE, "menu", "", wb, 1024, sFilepath);
-            sSMenu.Format("%s", wb);
-            sSMenu.Trim();
-            if (!rc)
-            {
-                sFMenu.Empty();
-                for (auto* m : menuList) delete m;
-                for (int i = 0; i < popup->GetMenuItemCount(); i++)
-                {
-                    CHMenu* pSub = (CHMenu*)popup->GetSubMenu(i);
-                    if (pSub) delete pSub;
-                }
-                delete popup; popup = nullptr;
-                return FALSE;
-            }
-            rc = GetPrivateProfileString(iGubn == 0 ? DF_MENU_STRADE : DF_MENU_FTRADE, "BALANCE_S_menu", "", wb, 1024, sFilepath);
-            sSHMenu.Format("%s", wb);
-            sSHMenu.Trim();
-        }
-        break;
-        default:
-            break;
-        }
+    };
 
-        menu = new CHMenu();
-        menu->CreatePopupMenu();
-        menuList.push_back(menu);  // ← 추적 등록
+    for (int ii = 0; ii < arrFrame.GetSize() && ii < nDefs; ii++)
+    {
+        const CString items = ReadPopIni(defs[ii].section, "menu", iniFile);
+        const CString heads = ReadPopIni(defs[ii].section, defs[ii].headKey, iniFile);
+        if (items.IsEmpty() && heads.IsEmpty())
+            continue;               // skip empty column instead of aborting the whole menu
 
-        stmp.Format("%s", arrFMenu.GetAt(ii));
-        stmp.Replace("|", " ");
-        popup->InsertMenuX(ii, MF_POPUP | MF_BYPOSITION | MF_STRING, (UINT)menu->m_hMenu, stmp);
+        auto sub = std::make_unique<CHMenu>();
+        sub->CreatePopupMenu();
 
-        CHMenu* psub = (CHMenu*)popup->GetSubMenu(ii);
-        int id = popup->GetMenuItemCount();
+        appendList(sub.get(), heads);
+        if (!heads.IsEmpty() && !items.IsEmpty())
+            sub->AppendMenuX(MF_SEPARATOR);
+        appendList(sub.get(), items);
 
-        m_pCodelist->StringSplit(sSHMenu, arrSMenu, _T(';'));
-        for (int jj = 0; jj < arrSMenu.GetSize(); jj++)
-        {
-            stmp.Format("%s", arrSMenu.GetAt(jj));
-            stmp.Replace("|", " ");
-            int ret = psub->AppendMenuX(MF_BYPOSITION | MF_STRING, ++menuN, stmp, nullptr);
-            skey.Format("%d", menuN);
-            _map.SetAt(skey, stmp);
-        }
-        sSMenu.Empty();
-
-        psub->AppendMenuX(MF_SEPARATOR);
-        m_pCodelist->StringSplit(sSMenu, arrHMenu, _T(';'));
-        for (int jj = 0; jj < arrHMenu.GetSize(); jj++)
-        {
-            stmp.Format("%s", arrHMenu.GetAt(jj));
-            stmp.Replace("|", " ");
-            int ret = psub->AppendMenuX(MF_BYPOSITION | MF_STRING, ++menuN, stmp, nullptr);
-            skey.Format("%d", menuN);
-            _map.SetAt(skey, stmp.Mid(stmp.Find(" ")));
-            _map.SetAt(skey, stmp);
-        }
+        CString title = arrFrame.GetAt(ii);
+        title.Replace("|", " ");
+        popup.AppendMenuX(MF_POPUP | MF_STRING, (UINT)sub->m_hMenu, title);
+        subs.push_back(std::move(sub));
     }
 
     CPoint pt;
     GetCursorPos(&pt);
-
-    stmp.Format("CLBparen cursor -- > [pt]  top=[%d]\t right=[%d]", pt.x, pt.y);
-    OutputDebugString("\r\n" + stmp);
-    stmp.Format("CPopListWnd[point]   point.x=[%d]\t point.y=[%d]", point.x, point.y);
-    OutputDebugString("\r\n" + stmp);
-
     if (_bRightPop)
     {
-        pt.x += point.x;
-        pt.y -= point.y;
-        pt.y -= 3;
-        pt.x += 18;
+        pt.x += point.x + 18;
+        pt.y -= point.y + 3;
     }
 
-    int index{};
-    index = popup->TrackPopupMenu(TPM_LEFTALIGN | TPM_RIGHTBUTTON | TPM_RETURNCMD, pt.x, pt.y, this);
+    const int index = popup.TrackPopupMenu(TPM_LEFTALIGN | TPM_RIGHTBUTTON | TPM_RETURNCMD, pt.x, pt.y, this);
 
-    switch (index)
-    {
-    default:
-        break;
-    }
+    // detach sub menus from popup before they are destroyed (no double destroy)
+    for (int ii = popup.GetMenuItemCount() - 1; ii >= 0; ii--)
+        popup.RemoveMenu(ii, MF_BYPOSITION);
+    subs.clear();
 
-    skey.Format("%d", index);
-    if (_map.Lookup(skey, stmp))
-    {
-        AfxMessageBox(m_sVal);
-    }
+    if (index <= 0)
+        return FALSE;               // cancelled
 
-    // ↓↓↓ 정리: menu 객체들 먼저, 그다음 popup
-    for (auto* m : menuList)
-        delete m;
-    menuList.clear();
+    CString key, item;
+    key.Format("%d", index);
+    if (!idToItem.Lookup(key, item))
+        return FALSE;
 
-    for (int ii = 0; ii < popup->GetMenuItemCount(); ii++)
-    {
-        CHMenu* pSub = (CHMenu*)popup->GetSubMenu(ii);
-        if (pSub) delete pSub;
-    }
-    delete popup;
-    popup = nullptr;
+    // TODO (step 3): open screen with sCode, e.g. item = "IB100100|...".
+    OutputDebugString("[cx_combolist][MakePopMenu] select code=" + sCode + " item=" + item + "\n");
+    return TRUE;
 }
 
 

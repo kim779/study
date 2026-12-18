@@ -1,6 +1,7 @@
 #include "pch.h"
 #include "TestDlg.h"
 #include "CBtnPanel.h"
+#include "CDlg_SimpleEasy.h"
 
 namespace
 {
@@ -18,6 +19,7 @@ BEGIN_MESSAGE_MAP(CBtnPanel, CDialogEx)
 	ON_WM_MOUSEWHEEL()
 	ON_BN_CLICKED(IDC_BTN_ACC_CHECK, &CBtnPanel::OnBnClickedBtnAccCheck)
 	ON_BN_CLICKED(IDC_BTN_NEWTEST, &CBtnPanel::OnBnClickedBtnNewtest)
+	ON_BN_CLICKED(IDC_BTN_SIMPLEEASY, &CBtnPanel::OnBnClickedBtnSimpleeasy)
 END_MESSAGE_MAP()
 
 BOOL CBtnPanel::OnInitDialog()
@@ -191,4 +193,12 @@ void CBtnPanel::OnBnClickedBtnAccCheck()
 void CBtnPanel::OnBnClickedBtnNewtest()
 {
 	// TODO: 여기에 컨트롤 알림 처리기 코드를 추가합니다.
+}
+
+
+void CBtnPanel::OnBnClickedBtnSimpleeasy()
+{
+	// TODO: 여기에 컨트롤 알림 처리기 코드를 추가합니다.
+	CDlg_SimpleEasy dg;
+	dg.DoModal();
 }

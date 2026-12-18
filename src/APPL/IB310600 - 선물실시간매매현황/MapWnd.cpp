@@ -90,7 +90,7 @@ int CMapWnd::OnCreate(LPCREATESTRUCT lpCreateStruct)
 
 	m_pWizard->SendMessage(WM_USER, MAKEWPARAM(sizeDLL, 0), MAKELPARAM(MAP_WIDTH, MAP_HEIGHT));
 	m_nOrder = (long)m_pWizard->SendMessage(WM_USER, MAKEWPARAM(variantDLL, orderCC), 0L);	//0:Á÷¿ø 1:°í°´
-	
+
 	m_nMapHeight = MAP_HEIGHT;
 	m_strRoot = Variant(homeCC);
 	m_strUser = Variant(userCC);

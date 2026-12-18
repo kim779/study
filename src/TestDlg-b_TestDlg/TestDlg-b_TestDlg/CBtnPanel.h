@@ -28,4 +28,5 @@ protected:
 public:
 	afx_msg void OnBnClickedBtnAccCheck();
 	afx_msg void OnBnClickedBtnNewtest();
+	afx_msg void OnBnClickedBtnSimpleeasy();
 };
