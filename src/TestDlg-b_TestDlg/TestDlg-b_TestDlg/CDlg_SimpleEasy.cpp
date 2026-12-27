@@ -38,6 +38,7 @@ BEGIN_MESSAGE_MAP(CDlg_SimpleEasy, CDialog)
 	ON_BN_CLICKED(IDC_BTN_SE_QRLOGIN, &CDlg_SimpleEasy::OnBnClickedQrLogin)
 	ON_BN_CLICKED(IDC_BTN_SE_CLEAR, &CDlg_SimpleEasy::OnBnClickedClear)
 	ON_BN_CLICKED(IDC_BTN_FIND, &CDlg_SimpleEasy::OnBnClickedBtnFind)
+	ON_WM_DESTROY()
 END_MESSAGE_MAP()
 
 
@@ -144,7 +145,25 @@ void CDlg_SimpleEasy::OnBnClickedQrLogin()
 	AddLog("qrdata len(to first NUL)=%d", len);
 	AddLog("qrdata hex(64)=%s", (LPCTSTR)ToHex(qrdata, 64));
 
-	::FreeLibrary(hModule);
+	if (rc != '1')
+	{
+		::FreeLibrary(hModule);
+		return;
+	}
+
+	// success: keep DLL loaded (key pair lives there), try one abbreviated signature
+	ReleaseEasy();				// previous session, if any
+	m_hEasy = hModule;
+	PFN_EA_IsReady pReady = (PFN_EA_IsReady)::GetProcAddress(m_hEasy, "EA_IsReady");
+	PFN_EA_Sign    pSign = (PFN_EA_Sign)::GetProcAddress(m_hEasy, "EA_Sign");
+	AddLog("EA_IsReady=%d", pReady ? pReady() : -9);
+	if (pSign)
+	{
+		char sig[4096] = { 0 };
+		const int n = pSign("IBKs sign test", sig, sizeof(sig));
+		AddLog("EA_Sign ret=%d sig(32)=%.32s", n, sig);
+	}
+
 }
 
 CString CDlg_SimpleEasy::ToHex(const char* p, int len) const
@@ -208,4 +227,22 @@ void CDlg_SimpleEasy::OnBnClickedBtnFind()
 	UpdateData(FALSE);
 	AddLog("DLL=%s", (LPCTSTR)m_sDll);
 	AddLog("ROOT=%s", (LPCTSTR)m_sRoot);
+}
+
+void CDlg_SimpleEasy::ReleaseEasy()
+{
+	if (!m_hEasy)
+		return;
+	PFN_EA_Clear pClear = (PFN_EA_Clear)::GetProcAddress(m_hEasy, "EA_Clear");
+	if (pClear)
+		pClear();
+	::FreeLibrary(m_hEasy);
+	m_hEasy = NULL;
+	AddLog("EasyAuth session cleared, DLL released");
+}
+
+void CDlg_SimpleEasy::OnDestroy()
+{
+	ReleaseEasy();
+	CDialog::OnDestroy();
 }

@@ -30,6 +30,11 @@ protected:
 private:
 	// ShowQrCode export of cx_SimpleAuth.dll (same signature AXIS CertLogin.cpp uses)
 	typedef char* (__stdcall* PFN_ShowQrCode)(CWnd*, char*, char*, int, CString, CString);
+	typedef int(__stdcall* PFN_EA_Sign)(const char*, char*, int);
+	typedef int(__stdcall* PFN_EA_IsReady)();
+	typedef void(__stdcall* PFN_EA_Clear)();
+	HMODULE	m_hEasy = NULL;			// kept loaded after login success (session lives in the DLL)
+	void	ReleaseEasy();
 
 	CString	m_sDll;		// full path of cx_SimpleAuth.dll
 	CString	m_sRoot;	// HTS root (DlgQr loads images from here)
@@ -44,4 +49,5 @@ private:
 	CString	ToHex(const char* p, int len) const;
 public:
 	afx_msg void OnBnClickedBtnFind();
+	afx_msg void OnDestroy();
 };

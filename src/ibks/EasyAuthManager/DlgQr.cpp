@@ -5,6 +5,37 @@
 #include "cx_SimpleEasy.h"
 #include "DlgQr.h"
 #include "socket.h"
+#include "EasySession.h"
+#include "../h/axlog.h"
+
+static CString QrLogDir()
+{
+	TCHAR exePath[MAX_PATH] = { 0, };
+	GetModuleFileName(NULL, exePath, MAX_PATH);	// host exe (TestDlg.exe / axis.exe)
+	CString dir(exePath);
+	int pos = dir.ReverseFind('\\');
+	if (pos != -1)
+		dir = dir.Left(pos);
+	dir += _T("\\ping");
+	CreateDirectory(dir, NULL);
+	return dir;
+}
+
+static void QrLogImpl(const char* func, int line, const char* fmt, ...)
+{
+	char buf[1024];
+	va_list ap;
+	va_start(ap, fmt);
+	_vsnprintf_s(buf, sizeof(buf), _TRUNCATE, fmt, ap);
+	va_end(ap);
+
+	CString s;
+	s.Format("[QRCODE][%s:%d] t=%lu %s", func, line, GetTickCount(), buf);
+	OutputDebugString(s);
+	axDiagLogImpl((LPCTSTR)QrLogDir(), (LPCTSTR)CTime::GetCurrentTime().Format(_T("easyauth_%Y%m%d.log")),
+		func, line, _T("t=%lu %s"), GetTickCount(), buf);
+}
+#define QLOG(...)	QrLogImpl(__FUNCTION__, __LINE__, __VA_ARGS__)
 
 #ifdef _DEBUG
 #define new DEBUG_NEW
@@ -173,30 +204,28 @@ BOOL DlgQr::OnInitDialog()
 	m_sIP.Trim();
 	m_sPort.Trim();
 
+	m_bChecking = false;
+
 	if (m_sIP.IsEmpty() || m_sPort.IsEmpty() || atoi(m_sPort) <= 0)
 	{
 		m_sIP = "211.255.204.104";			 //BP서버에서 한다.   <- keep existing value
 		m_sPort = "15201";                      // <- keep existing value
-		OutputDebugString("[QRCODE] OnInitDialog ip/port not given, use default BP");
+		QLOG("STEP0 ip/port not given, use default BP");
 	}
-
-	
 
 	if (m_sock->Open(m_sIP, atoi(m_sPort)))
 	{
-		m_slog.Format("[QRCODE] OnInitDialog connecting BP [%s][%s]", m_sIP, m_sPort);
-		OutputDebugString(m_slog);
+		QLOG("STEP0 connecting [%s][%s] root=[%s]", (LPCTSTR)m_sIP, (LPCTSTR)m_sPort, (LPCTSTR)m_strpath);
 		SetTimer(TM_CONNECT, 2000, NULL);
 	}
 	else
 	{
-		m_slog.Format("[QRCODE] OnInitDialog  fail err=[%d]", GetLastError());
-		OutputDebugString(m_slog);
+		QLOG("STEP0 FAIL socket open err=[%d]", GetLastError());
 		delete m_sock;
 		m_sock = NULL;
 		CDialog::OnCancel();
 	}
-	
+
 	m_rcQR = CRect(50, m_iMheight*3, 180, m_iMheight*3 + 130);
 	m_rcEnum = m_rcQR;
 	m_rcEnum.OffsetRect(DF_WEIGHT/2 + m_iMwidth/2, -(m_iMheight/2));
@@ -231,14 +260,22 @@ BOOL DlgQr::OnInitDialog()
 
 void DlgQr::OnClose() 
 {
-	// TODO: Add your message handler code here and/or call default
-	if(m_pPubkey)
-		delete m_pPubkey; m_pPubkey = NULL;
-	if(m_sock)
+	if (m_pPubkey)
+	{
+		delete[] m_pPubkey;
+		m_pPubkey = NULL;
+	}
+	if (m_sock)
 		delete m_sock; m_sock = NULL;
-	
-	if(m_pBrowser)
-		delete m_pBrowser; m_pBrowser = NULL;
+
+	if (m_pBrowser)
+	{
+		if (m_pBrowser->GetSafeHwnd())
+			m_pBrowser->DestroyWindow();	// CHtmlView deletes itself in PostNcDestroy
+		else
+			delete m_pBrowser;
+		m_pBrowser = NULL;
+	}
 	CDialog::OnClose();
 }
 
@@ -371,12 +408,16 @@ void DlgQr::OnPaint()
 	
 	dc.SelectObject(pOldFont);
 
-	CDC mdc;
-	mdc.CreateCompatibleDC(&dc);
-	BITMAP bm;
-	m_pBmpMain->GetBitmap(&bm);
-	CBitmap* oldBmp = mdc.SelectObject(m_pBmpMain);
-	dc.StretchBlt(rec.Width() / 6 , m_iMheight, rec.Width() - (rec.Width()/6 * 2) , m_iMheight * 6 - (m_iMheight/2), &mdc, 0, 0, bm.bmWidth, bm.bmHeight, SRCCOPY);
+	if (m_pBmpMain)		// image\EVENT09.BMP missing -> skip, do not crash
+	{
+		CDC mdc;
+		mdc.CreateCompatibleDC(&dc);
+		BITMAP bm;
+		m_pBmpMain->GetBitmap(&bm);
+		CBitmap* oldBmp = mdc.SelectObject(m_pBmpMain);
+		dc.StretchBlt(rec.Width() / 6, m_iMheight, rec.Width() - (rec.Width() / 6 * 2), m_iMheight * 6 - (m_iMheight / 2), &mdc, 0, 0, bm.bmWidth, bm.bmHeight, SRCCOPY);
+		mdc.SelectObject(oldBmp);
+	}
 
 	CPen	*sPen;
 	CPen	cPen(PS_SOLID, 2, RGB(0,0,0));
@@ -414,20 +455,9 @@ OutputDebugString(m_slog);
 
 void DlgQr::OnQRInit()
 {
-	//	if(IDOK == MessageBox("초기화 하시겠습니까?", "확인", MB_OKCANCEL | MB_ICONQUESTION))
-	{
+	QLOG("OnQRInit (init button)");
+	RestartAuth();
 
-		memset(m_pdata, 0x00, 2048);
-//		memcpy((char*)&m_pdata[0], "0" , 1);
-
-m_slog.Format("[QRCODE] OnQRInit [%100s]", m_pdata);
-OutputDebugString(m_slog);
-
-		KillTimer(TM_QR);
-		SetTimer(TM_QR, 1000, NULL);
-		m_iRemainTime = REMAIN_TIME;
-		SendRegTranByRelay();
-	}
 }
 
 void DlgQr::OnExit() 
@@ -440,7 +470,7 @@ void DlgQr::OnExit()
 m_slog.Format("[QRCODE] OnExit [%100s]", m_pdata);
 OutputDebugString(m_slog);
 
-	EndDialog(IDCANCEL);
+	OnCancel();
 	//PostMessage(WM_CLOSE, 0,0);
 }
 
@@ -454,19 +484,9 @@ void DlgQr::OnTimer(UINT nIDEvent)
 			m_iRemainTime -= 1;
 			m_strRemainTime.Format("%d:%02d", m_iRemainTime/60,m_iRemainTime%60);
 			InvalidateRect(CRect(m_iMwidth * 3, m_iMheight * 6, m_iMwidth * 6, m_iMheight * 7 + (m_iMheight/4)));
-			if(m_iRemainTime <= 0)
-			{
-				KillTimer(TM_QR);
-				if(IDOK != MessageBox("인증유효시간이 초과하였습니다 \r\n재시도 하시겠습니까?", "확인", MB_OKCANCEL | MB_ICONQUESTION))
-				{
-					OnExit();
-				}
-				else
-				{
-					SetTimer(TM_QR, 1000, NULL);
-					m_iRemainTime = REMAIN_TIME;	
-				}
-			}	
+			if (m_iRemainTime <= 0)
+				FailAuth("인증유효시간이 초과하였습니다.");
+
 		}
 		break;
 	case TM_CONNECT:
@@ -480,9 +500,9 @@ void DlgQr::OnTimer(UINT nIDEvent)
 				m_sock = NULL;
 			}
 			
-			m_slog.Format("[QRCODE] 소켓생성이 안됨");
-			OutputDebugString(m_slog);
-			
+			QLOG("STEP0 FAIL connect timeout 2s (no sm_CONNECT)");
+			FailAuth("서버에 연결할 수 없습니다.");
+
 		}
 		break;
 	case TM_RECEIVE:
@@ -495,61 +515,34 @@ void DlgQr::OnTimer(UINT nIDEvent)
 				m_sock = NULL;
 			}
 			
-			m_slog.Format("[QRCODE] tr응답이 안옴 %d초");
-			OutputDebugString(m_slog);
+			QLOG("FAIL no reply in 2s (TM_RECEIVE)");
+			FailAuth("서버 응답이 없습니다.");
+
 		}
 		break;
 	case TM_CHECKREG:
 		{
+			QLOG("STEP3 poll timer");
 			SendtagINQUIRYREG();
 		}
 		break;
+
+
+
+
+
 	}
 	CDialog::OnTimer(nIDEvent);
 }
 
 int DlgQr::getPubkey(PUCHAR* pdata)
 {
-	ATPASS_CONTEXT ctx = { 0x00, };
-	ATPASS_InitContext(&ctx);   
-	
-	ATPASS_Initialize(&ctx, TRUE);
-	
-	int rsakeyBlobSize = ATPASS_GetPublicKeyBlobSize(&ctx);
-	
-	ULONG pubKeySize = 0;
-	
-	if(rsakeyBlobSize < 0) 
-	{
-		return 0;
-	}
-	
-	
-	PUCHAR pubKey = (PUCHAR)HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY, rsakeyBlobSize);
-	HRESULT hr = ATPASS_GetPublicAsn1Primitive(&ctx, pubKey, rsakeyBlobSize, &pubKeySize);
-	
-	if(!SUCCEEDED(hr))
-	{
-		AfxMessageBox("[ATPASS] ATPASS_GetPublicAsn1Primitive fail");
-		return 0;
-	}
-
-	CString strSend, stmp;
-	strSend.Empty();
-	for(int ii = 0 ; ii < (int)pubKeySize; ii++)
-	{
-		stmp.Format("%02X", pubKey[ii]);
-		strSend += stmp;
-	}
-	
-//	memcpy(pdata, pubKey, pubKeySize);
-//m_slog.Format("[QRCODE] getpubkey last adding data = [%s]\n", strSend.Right(10));
-//OutputDebugString(m_slog);
-	memcpy(pdata, (LPSTR)(LPCTSTR)strSend, strSend.GetLength());
-	HeapFree(GetProcessHeap(), 0, pubKey);
-	
-	ATPASS_CleanUp(&ctx);
-	return pubKeySize;
+	// key pair is kept in CEasySession (not cleaned up here) for later signing
+	// pdata buffer = m_pPubkey = new PUCHAR[1024] -> 4096 bytes on 32bit
+	const int size = CEasySession::Get().NewKey((char*)pdata, 1024 * sizeof(PUCHAR));
+	if (size <= 0)
+		QLOG("STEP1 getPubkey FAIL");
+	return size > 0 ? size : 0;
 }
 
 void DlgQr::dispatch(char* pBytes, int nBytes)
@@ -571,21 +564,25 @@ void DlgQr::dispatch(char* pBytes, int nBytes)
 		{
 			st_OUT_tagREG_PRE* pout = (st_OUT_tagREG_PRE*)&pBytes[80];
 			ecode.Format("%s", pout->ERR_CD); ecode.TrimRight();
-			
-m_slog.Format("[QRCODE] dispatch DF_ST_TAGREG(서명원문등록) ecode=[%s] ", ecode);
-OutputDebugString(m_slog);
+			QLOG("STEP1 0801 reply ecode=[%s]", (LPCTSTR)ecode);
 
-			if(ecode == "000000")
+			m_slog.Format("[QRCODE] dispatch DF_ST_TAGREG(서명원문등록) ecode=[%s] ", ecode);
+			OutputDebugString(m_slog);
+			
+			if (ecode == "000000")
 			{
 				m_strTrdNum.Format("%s", pout->REL_TRAN_NO); m_strTrdNum.TrimRight();
 				m_strEasyTrdNum.Format("%s", pout->REL_TRAN_EASY_NO); m_strEasyTrdNum.TrimRight();
-m_slog.Format("[QRCODE] dispatch(서명원문등록) DF_ST_TAGREG [%s][%s] ", m_strTrdNum, m_strEasyTrdNum);
-OutputDebugString(m_slog);
-				ShowQRcode(m_strEasyTrdNum);  
-		
-				SendtagINQUIRYREG();  
+				m_slog.Format("[QRCODE] dispatch(서명원문등록) DF_ST_TAGREG [%s][%s] ", m_strTrdNum, m_strEasyTrdNum);
+				OutputDebugString(m_slog);
+				QLOG("STEP2 QR show trdNo=[%s] easyNo=[%s]", (LPCTSTR)m_strTrdNum, (LPCTSTR)m_strEasyTrdNum);
+				ShowQRcode(m_strEasyTrdNum);
+
+				SendtagINQUIRYREG();
 				Invalidate();
-			}	
+			}
+			else
+				QLOG("STEP1 0801 FAIL ecode=[%s]", (LPCTSTR)ecode);
 		}
 		break;
 
@@ -593,19 +590,29 @@ OutputDebugString(m_slog);
 		{
 			tagINQUIRY_REG_TRAN_BY_RELAY_RES* pout = (tagINQUIRY_REG_TRAN_BY_RELAY_RES*)&pBytes[80];
 			ecode.Format("%s", pout->ERR_CD); ecode.TrimRight();
-
+		
 			CString regYB;  //서명메시지 등록여부
 			if(ecode == "000000")
 			{
 					regYB.Format("%s", pout->REG_TRAN_YN); regYB.TrimRight();
 m_slog.Format("[QRCODE] dispatch DF_ST_CHKREG(서명메시지 등록여부) [%s]",regYB);
 OutputDebugString(m_slog);
+QLOG("STEP3 0805 reply regYN=[%s] type=[%.2s] bio=[%.2s]/[%.1s]", (LPCTSTR)regYB,
+	pout->CRTC_PTRN_DCD, pout->BIO_CRTC_DCD, pout->BIO_CRTC_SUCC_YN);
 					if(regYB == "Y")  //test
 					{	
 						KillTimer(TM_CHECKREG);
 						SendSrhAuthTrdnum();   //인증거래번호조회
 					}
 			}
+			else
+			{
+				QLOG("STEP3 0805 FAIL ecode=[%s] lastErr=[%.6s]", (LPCTSTR)ecode, pout->LAST_ERR_CD);
+				CString why;
+				why.Format("인증 상태 조회 중 오류가 발생했습니다. (%s)", (LPCTSTR)ecode);
+				FailAuth(why);
+			}
+
 		}
 		break;
 		case DF_ST_SEARCHTRDNUM:  //인증거래번호조회 
@@ -623,8 +630,19 @@ OutputDebugString(m_slog);
 					m_strAutTrdNum.Format("%s", pout->AUTH_TRAN_NO); m_strAutTrdNum.TrimRight();
 m_slog.Format("[QRCODE] 인증거래번호조회 [%s]", m_strAutTrdNum);
 OutputDebugString(m_slog);
+QLOG("STEP4 0806 reply authNo=[%s]", (LPCTSTR)m_strAutTrdNum);
+
 					SendLoginconfirm();
 				}
+				else
+				{
+					QLOG("STEP4 0806 FAIL ecode=[%s]", (LPCTSTR)ecode);
+					CString why;
+					why.Format("인증번호 조회 중 오류가 발생했습니다. (%s)", (LPCTSTR)ecode);
+					FailAuth(why);
+				}
+
+
 			}
 		break;
 		case DF_ST_VEFYLOGIN:  //로그인거래검증 
@@ -634,22 +652,25 @@ OutputDebugString(m_slog);
 				VERIFY_LOGIN_TRAN_BY_RELAY_RES* pout = (VERIFY_LOGIN_TRAN_BY_RELAY_RES*)&pBytes[80];
 				ecode.Format("%s", pout->ERR_CD); ecode.TrimRight();
 				checkYB.Format("%s", pout->VRFC_SUCC_YN); checkYB.TrimRight();
-
+				QLOG("STEP5 0807 reply ecode=[%s] succYN=[%s] custLen=%d keyLen=%d", (LPCTSTR)ecode, (LPCTSTR)checkYB,
+					(int)strnlen(pout->CUST_NO, sizeof(pout->CUST_NO)), (int)strnlen(pout->CPRS_PUB_KEY, sizeof(pout->CPRS_PUB_KEY)));
 m_slog.Format("[QRCODE]로그인거래검증 [%s][%s][%s]", ecode, m_strClientNum, m_strPbuKey);
 OutputDebugString(m_slog);
 
 				if(ecode == "000000" && checkYB == "Y")
 				{
 					m_strClientNum.Format("%s", pout->CUST_NO); m_strClientNum.TrimRight();	
-					m_strPbuKey.Format("%s", pout->CPRS_PUB_KEY); m_strPbuKey.TrimRight();	
-
+					m_strPbuKey.Format("%s", pout->CPRS_PUB_KEY); m_strPbuKey.TrimRight();
+					CEasySession::Get().SetLogin(m_strClientNum, m_strPbuKey, m_strTrdNum, m_strEasyTrdNum, m_strAutTrdNum);
                     //축약서명로그인거래검증까지 끝난뒤 로그인 
 					OnOK();
 				}
 				else
 				{
-			//		OnOK(); //test
-					memset(m_pdata, 0x00, 2048);  //test
+					QLOG("STEP5 0807 FAIL ecode=[%s] succYN=[%s]", (LPCTSTR)ecode, (LPCTSTR)checkYB);
+					CString why;
+					why.Format("로그인 인증 검증에 실패했습니다. (%s)", (LPCTSTR)ecode);
+					FailAuth(why);
 				}
 			}
 		break;
@@ -668,9 +689,7 @@ OutputDebugString(m_slog);
 					OnOK();
 				}
 				else
-				{
 					memset(m_pdata, 0x00, 2048);  //test
-				}
 			}
 		break;
 	}
@@ -704,6 +723,8 @@ void DlgQr::ShowQRcode(CString strEnum)
 	
 	CString strdata;
 	strdata.Format("%s", pdata);
+	delete[] pdata;
+
 	fileB.Close();
 	
 	strdata.Replace("replacenum", strEnum);
@@ -724,7 +745,7 @@ void DlgQr::ShowQRcode(CString strEnum)
 	
 	m_pBrowser->Navigate2("file:///" + szFile);
 	m_pBrowser->ShowScrollBar(SB_BOTH, FALSE);
-	
+	m_pBrowser->ShowWindow(SW_SHOW);
 	m_slog.Format("[QRCODE]ShowQRcode.3  navigate [%s]", "file:///" + szFile);
 	OutputDebugString(m_slog);
 }
@@ -817,6 +838,7 @@ OutputDebugString(m_slog);
 
 	memset(m_pPubkey, NULL, 1024);
 	int ipkeysize = getPubkey(m_pPubkey);           //공개키
+	QLOG("STEP1 0801 pubkeyLen=%d mac=[%s]", ipkeysize, (LPCTSTR)m_macaddr);
 
 	memcpy(pst_midatca->cprs_pubkey, m_pPubkey, ipkeysize * 2);  //공개키
 	memcpy(pst_midatca->tran_elsg_ontt_con, "IBKs", 4);			 //서명원문(임의로)
@@ -853,12 +875,16 @@ OutputDebugString(m_slog);
 	sprintf(axisH->datL, "%05d", size);
 	
 	CopyMemory(&sndB[L_fmH+L_axisH], pdata, size);
-	rc = m_sock->Write(sndB, sndL);
+	rc = SendRelay(sndB, sndL, DF_ST_TAGREG, "STEP1 0801");
+
 
 	if(rc)
 		SetTimer(TM_RECEIVE, 2000, NULL);
 
 	delete[] sndB;
+	delete pst_header;
+	delete pst_midatca;
+	delete[] pdata;
 
 	m_slog.Format("[QRCODE] SendRegTranByRelay socket write[%d]", rc);
 OutputDebugString(m_slog);
@@ -918,7 +944,8 @@ void DlgQr::SendtagINQUIRYREG() //서명등록여부조회 //주기적으로 계속조회한다
 	sprintf(axisH->datL, "%05d", size);
 	
 	CopyMemory(&sndB[L_fmH+L_axisH], pdata, size);
-	rc = m_sock->Write(sndB, sndL);
+	rc = SendRelay(sndB, sndL, DF_ST_CHKREG, "STEP3 0805");
+
 m_slog.Format("[QRCODE] SendtagINQUIRYREG send [%d]", sndL);
 OutputDebugString(m_slog);
 	if(!m_bChecking && rc)
@@ -931,6 +958,10 @@ OutputDebugString(m_slog);
 	}
 	
 	delete[] sndB;
+	delete pst_header;
+	delete pst_midatca;
+	delete[] pdata;
+
 }
 
 void DlgQr::SendSrhAuthTrdnum()  //직전 인증 성공한 인증거래번호를 조회
@@ -990,8 +1021,12 @@ OutputDebugString(m_slog);
 	sprintf(axisH->datL, "%05d", size);
 	
 	CopyMemory(&sndB[L_fmH+L_axisH], pdata, size);
-	rc = m_sock->Write(sndB, sndL);
+	rc = SendRelay(sndB, sndL, DF_ST_SEARCHTRDNUM, "STEP4 0806");
+
 	delete[] sndB;
+	delete pst_header;
+	delete pst_midatca;
+	delete[] pdata;
 }
 
 void DlgQr::SendLoginconfirm()  //로그인 거래 검증
@@ -1055,8 +1090,13 @@ OutputDebugString(m_slog);
 	sprintf(axisH->datL, "%05d", size);
 	
 	CopyMemory(&sndB[L_fmH+L_axisH], pdata, size);
-	rc = m_sock->Write(sndB, sndL);
+	rc = SendRelay(sndB, sndL, DF_ST_VEFYLOGIN, "STEP5 0807");
+
 	delete[] sndB;
+	delete pst_header;
+	delete pst_midatca;
+	delete[] pdata;
+
 }
 
 void DlgQr::SendTradeconfirm()  //금융거래검증
@@ -1117,33 +1157,60 @@ void DlgQr::SendTradeconfirm()  //금융거래검증
 	sprintf(axisH->datL, "%05d", size);
 	
 	CopyMemory(&sndB[L_fmH+L_axisH], pdata, size);
-	rc = m_sock->Write(sndB, sndL);
+	rc = SendRelay(sndB, sndL, DF_ST_VEFYTRADE, "STEP5 0808");
+
 	delete[] sndB;
+	delete pst_header;
+	delete pst_midatca;
+	delete[] pdata;
+
 }
 
 void DlgQr::OnCancel() 
 {
 	// TODO: Add extra cleanup here
-	if(m_pPubkey)
-		delete m_pPubkey; m_pPubkey = NULL;
+	CEasySession::Get().Clear();
+	QLOG("STEP9 OnCancel -> ShowQrCode returns 0");
+	if (m_pPubkey)
+	{
+		delete[] m_pPubkey; 
+		m_pPubkey = NULL;
+	}
+
 	if(m_sock)
 		delete m_sock; m_sock = NULL;
 	
-	if(m_pBrowser)
-		delete m_pBrowser; m_pBrowser = NULL;
+	if (m_pBrowser)
+	{
+		if (m_pBrowser->GetSafeHwnd())
+			m_pBrowser->DestroyWindow();	// CHtmlView deletes itself in PostNcDestroy
+		else
+			delete m_pBrowser;		// Create failed -> no window, delete manually
+		m_pBrowser = NULL;
+	}
 	CDialog::OnCancel();
 }
 
 void DlgQr::OnOK() 
 {
 	// TODO: Add extra validation here
-	if(m_pPubkey)
-		delete m_pPubkey; m_pPubkey = NULL;
+	QLOG("STEP9 OnOK -> ShowQrCode returns 1");
+	if (m_pPubkey)
+	{
+		delete[] m_pPubkey; 
+		m_pPubkey = NULL;
+	}
 	if(m_sock)
 		delete m_sock; m_sock = NULL;
 	
 	if(m_pBrowser)
-		delete m_pBrowser; m_pBrowser = NULL;
+	{
+		if (m_pBrowser->GetSafeHwnd())
+			m_pBrowser->DestroyWindow();	// CHtmlView deletes itself in PostNcDestroy
+		else
+			delete m_pBrowser;		// Create failed -> no window, delete manually
+		m_pBrowser = NULL;
+	}
 	CDialog::OnOK();
 }
 
@@ -1154,3 +1221,86 @@ void DlgQr::OnLButtonDown(UINT nFlags, CPoint point)
 	CDialog::OnLButtonDown(nFlags, point);
 }
 
+// every relay send goes through here: log + guard against NULL socket (connect failed/closed)
+BOOL DlgQr::SendRelay(char* sndB, int sndL, int trxK, const char* step)
+{
+	if (!m_sock)
+	{
+		QLOG("%s send FAIL no socket (connect failed/closed) trxK=%d", step, trxK);
+		return FALSE;
+	}
+	BOOL rc = m_sock->Write(sndB, sndL);
+	QLOG("%s send trxK=%d len=%d rc=%d", step, trxK, sndL, rc);
+	return rc;
+}
+
+void DlgQr::RestartAuth()
+{
+	QLOG("RESTART from 0801");
+	KillTimer(TM_CHECKREG);
+	KillTimer(TM_RECEIVE);
+	m_bChecking = false;
+	memset(m_pdata, 0x00, sizeof(m_pdata));
+	m_strTrdNum.Empty();
+	m_strEasyTrdNum.Empty();
+	m_strAutTrdNum.Empty();
+
+	if (m_pBrowser && m_pBrowser->GetSafeHwnd())
+		m_pBrowser->ShowWindow(SW_HIDE);		// hide old (expired) QR until new number arrives
+
+	m_iRemainTime = REMAIN_TIME;
+	m_strRemainTime = "3:00";
+	KillTimer(TM_QR);
+	SetTimer(TM_QR, 1000, NULL);
+	Invalidate();
+
+	if (m_sock)
+	{
+		SendRegTranByRelay();
+		return;
+	}
+
+	// socket was closed (timeout / server close) -> reconnect, sm_CONNECT sends 0801
+	m_sock = new Csocket(this);
+	if (m_sock->Open(m_sIP, atoi(m_sPort)))
+	{
+		QLOG("RESTART reconnect [%s][%s]", (LPCTSTR)m_sIP, (LPCTSTR)m_sPort);
+		SetTimer(TM_CONNECT, 2000, NULL);
+	}
+	else
+	{
+		QLOG("RESTART FAIL socket open err=[%d]", GetLastError());
+		delete m_sock;
+		m_sock = NULL;
+		FailAuth("서버에 연결할 수 없습니다.");
+	}
+
+}
+
+void DlgQr::FailAuth(LPCTSTR why)
+{
+	if (m_bFailing)
+		return;						// already asking (late reply while MessageBox is up)
+	m_bFailing = true;
+
+	KillTimer(TM_CHECKREG);
+	KillTimer(TM_RECEIVE);
+	KillTimer(TM_QR);
+	m_bChecking = false;
+	memset(m_pdata, 0x00, sizeof(m_pdata));
+	QLOG("FAIL [%s] -> ask retry", why);
+
+	CString msg;
+	msg.Format("%s\r\n재시도 하시겠습니까?", why);
+	const int ret = MessageBox(msg, "확인", MB_OKCANCEL | MB_ICONQUESTION);
+	m_bFailing = false;
+
+	if (ret == IDOK)
+		RestartAuth();
+	else
+	{
+		QLOG("FAIL -> user closed");
+		OnExit();
+	}
+
+}

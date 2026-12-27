@@ -7,6 +7,31 @@
 #include "CL_ENC.h"
 #include "../../H/TickStore.h"
 
+#define AXLOG_MODULE_TAG "PHONEPAD"
+#include "../../ibks/h/axlog.h"
+
+// file log: <exe folder>\ping\cx_newphonepad_YYYYMMDD.log  -- never write password / phone number
+static CString PadLogDir()
+{
+	TCHAR exePath[MAX_PATH] = { 0, };
+	GetModuleFileName(NULL, exePath, MAX_PATH);
+	CString dir(exePath);
+	int pos = dir.ReverseFind('\\');
+		if (pos != -1)
+			dir = dir.Left(pos);
+		dir += _T("\\ping");
+		CreateDirectory(dir, NULL);
+	return dir; 
+}
+
+static CString PadLogFile()
+{
+	return CTime::GetCurrentTime().Format(_T("cx_newphonepad_%Y%m%d.log"));
+}
+
+#define PLOG(fmt, ...)  axDiagLog((LPCTSTR)PadLogDir(), (LPCTSTR)PadLogFile(), _T("t=%lu ") fmt, GetTickCount(), __VA_ARGS__)
+
+
 #ifdef _DEBUG
 #define new DEBUG_NEW
 #undef THIS_FILE
@@ -336,11 +361,9 @@ DWORD CMainWnd::CB_UUI(int nMessageID, char* pszCallID, char* pszUUIData,
 	if (nMessageID == 1314) {      //사용자로 부터 계좌비번 수신받음
 		// EVT_UC_DATA - PhonePad result
 		_snprintf_s(buf, sizeof(buf), _TRUNCATE,
-			"[cx_newphonepad][계좌번호수신] %s(%d) CallID=%s  --- "
-			"          DATA=[%s] --- "
-			"          Result=%s, Cause=%s",
+			"[cx_newphonepad][계좌번호수신] %s(%d) CallID=%s DATALen=%d Result=%s, Cause=%s",
 			GetMsgName(nMessageID), nMessageID,
-			SZ(pszCallID), SZ(pszUUIData),
+			SZ(pszCallID), (int)strlen(SZ(pszUUIData)),
 			SZ(pszResult), SZ(pszCause));
 
 			CString stmp;
@@ -370,14 +393,16 @@ DWORD CMainWnd::CB_UUI(int nMessageID, char* pszCallID, char* pszUUIData,
 					}
 				}
 			}
-			
+			else
+				s_pDlg->PostLogFromCallback("[cx_newphonepad][CB_UUI] HTS^ token not found");
+
 	}
 	else {
 		// EVT_UUI_DATA
 		_snprintf_s(buf, sizeof(buf), _TRUNCATE,
-			"[cx_newphonepad][UUI] %s(%d) CallID=%s, Data=[%s], Result=%s",
+			"[cx_newphonepad][UUI] %s(%d) CallID=%s, DataLen=%d, Result=%s",
 			GetMsgName(nMessageID), nMessageID,
-			SZ(pszCallID), SZ(pszUUIData), SZ(pszResult));
+			SZ(pszCallID), (int)strlen(SZ(pszUUIData)), SZ(pszResult));
 	}
 	buf[sizeof(buf) - 1] = '\0';
 	s_pDlg->PostLogFromCallback(buf);
@@ -413,6 +438,7 @@ VARIANT_BOOL CMainWnd::_EAPIDisconnect()
 	BOOL bret = EAPIDisconnect();
 	slog.Format("%s", bret ? "커넥션해제 성공" : "커넥션해제 실패");
 	SetStatus(slog);
+	PLOG("disconnect bRtn=%d", bret);
 
 	CString* pStr = new CString(slog);
 	PostMessage(WM_APP_LOG, 0, reinterpret_cast<LPARAM>(pStr));
@@ -435,7 +461,10 @@ VARIANT_BOOL CMainWnd::_EAPIConnect(BSTR ip, SHORT port)
 	m_strIP.Format("%s", ip);
 	m_strIP.TrimRight();
 	CStringA ipA(m_strIP);
+	PLOG("connect begin ip=[%s] port=%d isConnect=%d", (LPCTSTR)m_strIP, m_nPort, EAPIIsConnect());
 	BOOL bRtn = EAPIConnect(ipA.GetString(), m_nPort);
+	PLOG("connect end bRtn=%d isConnect=%d server=[%s]", bRtn, EAPIIsConnect(), SZ(EAPIServerInfo()));
+
 
 	slog.Format("%s", bRtn ? "커넥션 성공" : "커넥션 실패");
 	SetStatus(slog);
@@ -452,6 +481,8 @@ VARIANT_BOOL CMainWnd::_EAPIConnect(BSTR ip, SHORT port)
 LRESULT CMainWnd::OnAppLog(WPARAM wParam, LPARAM lParam)
 {
 	CString* pStr = reinterpret_cast<CString*>(lParam);
+	PLOG("%s", (LPCTSTR)*pStr);
+
 	if (pStr) {
 		CTime time;
 		time = CTime::GetCurrentTime();
@@ -492,6 +523,8 @@ int CMainWnd::OnCreate(LPCREATESTRUCT lpCreateStruct)
 	s_pDlg = this;
 	// TODO:  여기에 특수화된 작성 코드를 추가합니다.
 	BOOL bRtn = EAPIInitialize(CB_Resp, CB_Event, CB_UUI, GetSafeHwnd(), NULL);
+	PLOG("[%s]< %d> bRtn = [%d ]lib = [%s] hwnd = [%p]", __FUNCTION__, __LINE__,
+		bRtn, SZ(EAPILibraryInfo()), GetSafeHwnd());
 
 	CString slog;
 	slog.Format("[cx_newphonepad][%s]<%d>  bRtn = [%d]  CB_Resp=[%x]  CB_Event=[%x] CB_UUI=[%x]", __FUNCTION__, __LINE__, bRtn, CB_Resp, CB_Event, CB_UUI);
@@ -516,7 +549,11 @@ VARIANT_BOOL CMainWnd::_EAPILogin(BSTR sID, BSTR sDvcID, BSTR sUnqID, BSTR sOtpi
 	CStringA devA(m_strDevice);
 	CStringA uniA(m_strUnique);
 
+	PLOG("login begin id=[%s] dev=[%s] uniq=[%s] isConnect=%d isLogin=%d",
+		idA.GetString(), devA.GetString(), uniA.GetString(), EAPIIsConnect(), EAPIIsLogin());
 	BOOL bRtn = EAPILogin(idA.GetString(), devA.GetString(), uniA.GetString(), "");
+	PLOG("login end bRtn=%d (real result comes later: 1101 / 1305)", bRtn);
+
 
 	CString slog;
 	slog.Format("[cx_newphonepad][%s]<%d> bRtn=[%d] ID=[%s] Device=[%s] Unique=[%s]",  __FUNCTION__, __LINE__, bRtn,  idA.GetString(), devA.GetString(), uniA.GetString());
@@ -540,6 +577,7 @@ VARIANT_BOOL CMainWnd::_EAPILogout()
 	CStringA uniA(m_strUnique);
 
 	BOOL bRtn = EAPILogout(idA.GetString(), devA.GetString(), uniA.GetString());
+	PLOG("logout bRtn=%d", bRtn);
 
 	CString slog;
 	slog.Format("[cx_newphonepad][%s]<%d>  bRtn = [%d] ", __FUNCTION__, __LINE__, bRtn);
@@ -559,6 +597,7 @@ void CMainWnd::OnDestroy()
 {
 	BOOL bDisc = EAPIDisconnect();
 	BOOL bFin = EAPIFinalize();
+	PLOG("destroy disconnect=%d finalize=%d", bDisc, bFin);
 
 	CString slog;
     slog.Format("[cx_newphonepad][%s]<%d> EAPIDisconnect=[%d] EAPIFinalize=[%d]",
@@ -591,6 +630,8 @@ VARIANT_BOOL CMainWnd::_EAPIPhonePad(BSTR sCallID, BSTR sSvcCode, BSTR sCustData
 
 	// CallID="check" => No Call object, direct send
 	BOOL bRtn = EAPIPhonePad(strCallID, "", custA.GetString(), dialA.GetString());
+	PLOG("phonepad bRtn=%d callid=[%s] custLen=%d dialLen=%d",
+		bRtn, (LPCTSTR)strCallID, m_strPPCustData.GetLength(), m_strPPDialNum.GetLength());
 
 	CString slog;
 	CTime time;

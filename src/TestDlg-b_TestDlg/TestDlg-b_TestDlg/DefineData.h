@@ -23,7 +23,7 @@
 #define	GVFM_CENTER		(DT_CENTER|DT_VCENTER|DT_SINGLELINE|DT_NOPREFIX)
 #define	GVFM_MULTI		(DT_CENTER|DT_NOPREFIX|DT_EXTERNALLEADING|DT_WORDBREAK)
 
-static struct	_gridHdr {
+static struct	_threadGridHdr {
 	CString m_sHeadCaption;
 	char	symbol[8];	// nonfixed symbol
 	DWORD		m_dAttr;

@@ -23,6 +23,7 @@
 - [12. 향후 아이디어 — 축약서명으로 송신 서명, PC 화이트박스 (2026-12-15)](#12-향후-아이디어--축약서명으로-송신-서명-pc-화이트박스-2026-12-15)
   - [12.1 축약서명으로 송신 데이터 서명](#121-축약서명으로-송신-데이터-서명)
   - [12.2 PC 화이트박스 — 메모리 변조를 막을 수 있나](#122-pc-화이트박스--메모리-변조를-막을-수-있나)
+- [13. EasyAuthManager 정비 (2026-12-27)](#13-easyauthmanager-정비-2026-12-27)
 
 > 2026-12-15 정리. 근거: 흐름도 `relay_server_kb_login_revised.png` / `relay_server_kb_finance_revised.png`, `중계서버.txt`, 소스 `CONTROL/cx_SimpleEasy`, `AXIS/CertLogin.cpp`, `AXIS/MainFrm.cpp`.
 > 공동인증서 로그인 상세는 [CertLogin_3Ways.md](CertLogin_3Ways.md).
@@ -313,16 +314,23 @@ MainFrm::signOnSimpleAuth (30908)      signUSERc packet, dats="5101", sdat = qrd
 - [ ] `regTranByRelay`(4단계)가 3단계 미통과 시 `060008`로 거부되는지
 **서버**
 - [ ] `5101` 처리: 0807 재호출인지(`060008` 우려), 채널서버(`piborely`) 경유 시 결과 기록·대조인지
-**코드 결함 (cx_SimpleEasy, 수정 전 기록)**
-- [ ] A. 3분 만료 후 "재시도"가 타이머만 리셋, 재등록(0801) 안 함 → 만료된 번호로 QR·폴링 계속 (`OnTimer` `TM_QR` 451~462)
-- [ ] B. 0805 오류 응답 무시하고 2초 폴링 계속, 사용자 안내 없음 (`DF_ST_CHKREG` 591)
-- [ ] C. 0806 오류 미처리 (`DF_ST_SEARCHTRDNUM` 616)
-- [ ] D. 0807 응답 `CUST_NO`·`CPRS_PUB_KEY`를 받고 AXIS로 안 넘김 (HTS 축약서명 미사용이면 무해)
-- [ ] E. 0807 실패 시 `m_pdata`만 지우고 창 유지, 안내·재시도 없음 (644~647)
-- [ ] F. 0807 로그가 값 대입 전에 찍혀 항상 빈 값 (630)
-- [ ] G. `getPubkey` 즉시 `CleanUp` → 개인키 소실 (HTS 축약서명 미사용이면 무해, 사용하게 되면 필수 수정)
-- [ ] `cx_SimpleAuth.dll` 이름 충돌 (MOTP vs QR)
-- 참고(기존 코드 정리 후보): `ShowQrCode`가 `new char[100]`을 반환하고 AXIS가 해제하지 않음, `Send*`의 `new st_comheader` 등 미해제
+**코드 결함 (cx_SimpleEasy → `ibks/EasyAuthManager`) — 2026-12-27 코드 수정 완료, 실서버 확인 전**
+- [x] A. 3분 만료 후 "재시도"가 타이머만 리셋 → `FailAuth` → `RestartAuth`(0801부터 새 번호·새 QR) (§13)
+- [x] B. 0805 오류 응답 무시하고 2초 폴링 계속 → 폴링 정지 + 안내 + 재시도/닫기
+- [x] C. 0806 오류 미처리 → 같음
+- [x] D. 0807 응답 `CUST_NO`·`CPRS_PUB_KEY` 미보관 → `CEasySession::SetLogin`에 보관 (§13.3)
+- [x] E. 0807 실패 시 창만 유지 → `FailAuth`
+- [x] F. 0807 로그가 값 대입 전에 찍힘 → STEP5 로그로 교체
+- [x] G. `getPubkey` 즉시 `CleanUp` → 개인키 소실 → `CEasySession::NewKey`가 키쌍 보관 (§13.3)
+- [x] DLL 이름 충돌 → 출력 `EasyAuthManager.dll`로 변경 (AXIS `CertLogin.cpp` 2줄은 남음)
+- [x] H. (12-27 발견) QR 브라우저를 `OnInitDialog`에서 숨긴 뒤 다시 보이는 코드 없음 → **QR 그림이 안 보였음** → `ShowQRcode`에 `ShowWindow(SW_SHOW)`
+- [x] I. (12-27 발견) 서버 무응답(`TM_RECEIVE`)·연결 실패(`TM_CONNECT`) 시 소켓만 닫고 끝 → `FailAuth`
+- [x] J. (12-27 발견) 메모리 누수: `Send*` 5개가 매번 `new` 3개 미해제(0805는 2초마다), `ShowQRcode` `pdata`
+- [x] K. (12-27 발견) **브라우저 이중 해제**: `CAxBrowser`(CHtmlView)는 `PostNcDestroy`에서 `delete this`하는데 `OnOK`/`OnCancel`/`OnClose`가 `delete m_pBrowser` → 힙 손상, 창 닫고 10~20초 뒤 `mfc140.dll` 크래시 → `DestroyWindow()`로 ([MFC_Pitfalls.md](MFC_Pitfalls.md) §1). **운영 `cx_SimpleAuth.dll`에도 있는 버그**
+- [x] L. (12-27 발견) `OnPaint`가 배경 그림 `image\EVENT09.BMP` 로드 실패(NULL) 검사 없이 사용 → 파일 없는 PC에서 창 열자마자 크래시
+- [x] M. (12-27 발견) `OnExit`가 `EndDialog(IDCANCEL)` 직접 호출 → `OnCancel` 정리(소켓·키 버퍼) 건너뜀 → `OnCancel()` 호출로. `m_pPubkey`는 `new[]`인데 `delete` → `delete[]`
+- [ ] `OnQROther`도 `EndDialog(IDCANCEL)` (버튼이 숨겨져 있어 지금은 영향 없음)
+- [ ] 참고: `ShowQrCode`가 `new char[100]` 반환, AXIS가 해제 안 함 / DLL 경계 `CString` 인자 / `StdAfx.h`가 AtPassRsa lib 4종(MD·MDd·MDu·MDud) 동시 링크(실제로는 MD만 사용) / `m_pPubkey`가 `new PUCHAR[1024]`(포인터 1024개, 의도는 문자 버퍼)
 
 ## 9. 자료 위치
 
@@ -395,3 +403,57 @@ MainFrm::signOnSimpleAuth (30908)      signUSERc packet, dats="5101", sdat = qrd
 - 화이트박스 = **키를 지키는 기술**, 데이터를 지키는 기술이 아님. 폰 간편인증이 안전한 건 화이트박스 + **폰 화면에서 사용자 확인** 덕분.
 - PC 메모리 변조는 여러 겹으로: 화이트박스(키 탈취) + ASTx(침입·변조 억제) + DataGuard(송신 전 무결성) + 폰 확인 0808(PC 밖 확인).
 - 업체 질문: `AtPassRsa` **PC용 화이트박스 버전**이 있는지, OpenSSL 1.1.0f 대체 최신 빌드인지 (업체의 "양자암호·PC 메모리 해킹 차단" 설명과 연결).
+
+## 13. EasyAuthManager 정비 (2026-12-27)
+
+집 노트북에서 TestDlg(`CDlg_SimpleEasy`)로 진행. 소스 `ibks/EasyAuthManager/DlgQr.cpp`·`EasySession.*`·`cx_SimpleEasy.cpp`. 실서버·폰 승인 테스트는 사무실.
+
+### 13.1 단계 로그
+
+모든 줄 `[QRCODE]` 접두(DebugView 필터 `*[QRCODE]*`), 파일 `<exe 폴더>\ping\easyauth_YYYYMMDD.log` (`QLOG` = `OutputDebugString` + `axDiagLog`, ms 틱 포함).
+
+| 키워드 | 의미 |
+|---|---|
+| `STEP0` | 초기화, 소켓 연결 시작·실패 |
+| `STEP1` | 0801 공개키 등록 (`pubkeyLen=270`) 송신·응답 |
+| `STEP2` | QR 표시(연계거래번호·간편인증번호) |
+| `STEP3` | 0805 등록 여부 조회(2초) — `regYN=N/Y` |
+| `STEP4` | 0806 인증거래번호 |
+| `STEP5` | 0807 로그인 검증 (`custLen`·`keyLen`만, 값은 안 남김) |
+| `STEP9` | 창 종료 `OnOK`(성공, 반환 1) / `OnCancel`(반환 0) |
+| `FAIL [사유]` | 실패 → 재시도 질문 |
+| `RESTART` | 0801부터 다시(필요 시 재연결) |
+| `[QRCODE][SESSION]` | 세션 보관(`NewKey`/`SetLogin READY`/`Sign`/`Clear`) |
+
+송신 5곳은 모두 `SendRelay`(로그 + 소켓 NULL 방어)를 거친다.
+
+### 13.2 실패 처리 구조
+
+```mermaid
+flowchart TD
+    E1["3분 만료 (TM_QR)"] --> F
+    E2["연결 실패 (TM_CONNECT)"] --> F
+    E3["무응답 (TM_RECEIVE)"] --> F
+    E4["0805/0806/0807 오류 응답"] --> F
+    F["FailAuth(사유)<br/>타이머 정지 → 재시도 질문<br/>(m_bFailing 재진입 방지)"] -->|확인| R["RestartAuth()<br/>번호·QR 초기화 → 0801<br/>소켓 없으면 재연결"]
+    F -->|취소| X["OnExit → OnCancel<br/>정리 + 세션 Clear → 반환 0"]
+    B["[초기화] 버튼"] --> R
+```
+
+### 13.3 세션 보관 — 축약서명 대비 (`CEasySession`)
+
+- 싱글톤(프로세스당 1개). `NewKey`(0801, 키쌍 생성·**개인키 보관**) → `SetLogin`(0807 성공, 고객번호·검증용 공개키·거래번호, `READY`) → `Clear`(취소·실패·로그아웃·종료).
+- export: `EA_IsReady()`, `EA_Sign(원문, outHex, cap)`(→ `ATPASS_GetSignHash`, RSA 2048 = 256바이트 = HEX 512자), `EA_GetCustNo`, `EA_Clear` — `dumpbin /exports` 확인 완료.
+- **DLL이 내려가면 개인키도 사라진다** → 로그인 성공 시 `FreeLibrary` 금지, HTS 종료·로그아웃 때 `EA_Clear` → `FreeLibrary`. TestDlg는 반영(`m_hEasy`, `ReleaseEasy`), **AXIS `CCertLogin::ShowQRDlg`/종료부는 사무실에서 운영 소스 기준 적용**.
+- 한계: `ATON_Sign`은 `strlen`으로 원문 길이를 잼 → 텍스트 원문만. 실제 서명 원문 규격이 바이너리면 `ATON.cpp` 수정.
+
+### 13.4 테스트 결과와 남은 확인
+
+| 항목 | 결과 |
+|---|---|
+| 정상 흐름 (중계서버 응답 흉내 — 이후 코드 제거) | STEP0→9 성공, `qrdata` 74바이트(0807 요청 구조체) 확인 |
+| 연결 실패 (`127.0.0.1:1`) | `FAIL` → 재시도 시 `RESTART reconnect` → 취소 시 반환 0 |
+| 크래시 | 브라우저 이중 해제(K)·`OnPaint`(L) 수정 후 덤프 없음. TestDlg 자체 종료 크래시는 `_gridHdr` 이름 충돌([MFC_Pitfalls.md](MFC_Pitfalls.md) §2)로 별건 |
+| **남음 (사무실)** | 실서버 0801~0807, 폰 승인, QR 그림 표시(H), 0805/0806/0807 오류 응답, `EA_IsReady=1`·`EA_Sign ret=512`, AXIS 연결 |
+
+**테스트 준비물:** `EasyAuthManager.dll` 옆에 `AtPassRsaMD.dll`·`libcryptoMD.dll`(`src/ATON_lib/bin/VS2008/x86/`, lib는 `*.lib` gitignore라 원본 `기획/간편인증/20210902/.../01.HTS축약서명라이브러리`에서 복사). QR 그림은 `<ROOT>\TAB\QRCODE_TEST.HTML`(샘플 `qrcode_test.html`의 `123456`→`replacenum`) + jquery 2개. TestDlg ini의 `DLL=` 경로가 빌드 결과물과 같은 폴더인지 확인(12-27 debug 폴더 옛 DLL을 불러온 일 있음).

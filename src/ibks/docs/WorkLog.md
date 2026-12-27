@@ -2,7 +2,7 @@
 project: ibks
 category: worklog
 status: 진행중
-updated: 2026-12-13
+updated: 2026-12-27
 ---
 
 # 작업 일지 (하루 성과 / 다음 계획)
@@ -11,6 +11,8 @@ updated: 2026-12-13
 
 - [사용법](#사용법)
 - [다음 할 일 (누적)](#다음-할-일-누적)
+- [2026-12-27 (일)](#2026-12-27-일)
+- [2026-12-25 (금)](#2026-12-25-금)
 - [2026-12-17 (목)](#2026-12-17-목)
 - [2026-12-16 (수)](#2026-12-16-수)
 - [2026-12-15 (화)](#2026-12-15-화)
@@ -52,6 +54,7 @@ updated: 2026-12-13
 
 ### US_ENC 송신 암호화 전면 적용 — 네이티브 소스 ([US_ENC_Rollout.md](US_ENC_Rollout.md))
 
+- [ ] **(12-28 월) 반영분 이상 여부 확인**: 12-18(금)에 전부 반영, 휴가 중(12-21~25)이라 결과 못 봄 — 지금까지 별다른 문의 없음. 담당 부서·서버 로그로 오류/거부 여부 확인 후 아래 테스트 항목 정리
 - [ ] **(12-14 사무실) 수정분 빌드·테스트**: 테스트 매뉴얼 = [US_ENC_ChangeList.md §7.1](US_ENC_ChangeList.md#71-프로젝트별-테스트-매뉴얼-12-13-주말-수정분--사무실-테스트) (공통 준비 → 프로젝트별 조작/확인 TR). 대상: IB0000A3, IB0000x2, IB100300, IB110600, IB300800, IB310600, IB315400, IB885200, CX_INTEREST, ibk_chart + 12-11분 IBXXXX01(PIBOFJGO·PIHOFCHG), IB300200(SONBQ101) — (12-14 끝남: IBXXXX00 OK, IBXXXX02 테스트 생략(Open API 미사용), IB202200 그룹 로드/저장 OK, Cx_NotifyEx 미사용 확인)
 - [ ] **`US_OOP|US_ENC` 서버 수용 먼저 1건**: CX_INTEREST piboPBxQ 또는 IB300800 pidologm — 실패하면 두 곳 되돌리고 결정
 - [ ] AXIS 개인정보 후보(pibfenca·pibfjinf·pidomemo·pidouini 등)는 ChangeList AXIS 절 표 → 다음 단계 (확정 2줄은 12-14 적용 완료, DF_CDDUSE off, 테스트 생략)
@@ -185,7 +188,7 @@ updated: 2026-12-13
 - [ ] FnGuide: 이 PC `ONLYBROWSER.INI [FNGUIDE] PublicKey` 없음 → `auth=FAIL(PublicKey?)`, auth 없이도 현재 페이지는 열림(서버 미강제). 배포 계획과 함께 확인
 - [ ] 배포 전: `GetAuthParam` 로그의 id/ip/mac 출력 정리
 - [ ] 4 `CX_EDGEWnd` 폴더 정리(`_old`), [CX_WEBEDGE_EdgeFallback.md](CX_WEBEDGE_EdgeFallback.md) 경로·내용 갱신
-- [ ] FnGuide Auth(전 개발자 추가, 기한 2026-12-30): IB2023Y0~Y6을 `NavigateAuth`로 바꿀지, `ONLYBROWSER.INI [FNGUIDE] PublicKey` 배포 — 전 개발자와 계획 확인. **테스트 맵을 개발자에게 받아** Edge·IE 전환 양쪽에서 `auth=` 붙는지 확인 (11-25 IB2023Y0은 아직 `Navigate`로 `comp.wisereport.co.kr` 호출)
+- [x] (12-25 사용자 확인: 잘 됨) FnGuide Auth(전 개발자 추가, 기한 2026-12-30): IB2023Y0~Y6을 `NavigateAuth`로 바꿀지, `ONLYBROWSER.INI [FNGUIDE] PublicKey` 배포 — 전 개발자와 계획 확인. **테스트 맵을 개발자에게 받아** Edge·IE 전환 양쪽에서 `auth=` 붙는지 확인 (11-25 IB2023Y0은 아직 `Navigate`로 `comp.wisereport.co.kr` 호출)
 - [ ] `CheckCloude()`가 axis.ini → 레지스트리로 바뀜: 클라우드 인증서 사용자 웹 로그인 테스트
 - [ ] 배포 로더 정리: 운영 `dev\WEBVIEW2LOADER.DLL`이 1.0.622.22 → 3595.46(`db0a118b…`)으로 맞출지 결정
 - [ ] (참고) IB212800 `WebLink.strLog` 속성은 어느 소스에도 없음
@@ -277,11 +280,13 @@ updated: 2026-12-13
 - [ ] 기획안 보고 → UI 맞춰 개발 계획: ① QR 로그인(`cx_SimpleEasy` 정리 — DLL 이름 충돌, 결함 A~F, 새 로그인창 탭) ② 간편인증(푸시) 탭 신규 ③ MOTP(`CX_SimpleAuth`) 연결 점검. 개발 후 스위치로 꺼 두기 가능
 - [ ] (향후 검토) 축약서명으로 송신 데이터 서명 — 간편인증 사용자의 `US_CA` 대체·출처 증명용(메모리 변조 대응 아님). 서버 MTS 검증 재사용·ctx 유지·최신 lib 필요 ([§12.1](SimpleAuth_Login.md#121-축약서명으로-송신-데이터-서명))
 - [ ] (업체 질문) `AtPassRsa` PC용 화이트박스 버전 유무·OpenSSL 1.1.0f 대체 빌드 — 키 탈취 방지용 ([§12.2](SimpleAuth_Login.md#122-pc-화이트박스--메모리-변조를-막을-수-있나))
-- [ ] `EasyAuthManager` 빌드 성공 확인(사용자 진행 중) — 컴파일 오류 2건 수정 필요: `ShapeButton` `OnMouseHover` → `LRESULT`+`return 0`, `MainWnd.cpp:697` `trData = (char)key;`
-- [ ] `axis.sln`에 `CONTROL\EasyAuthManager\EasyAuthManager.vcxproj` 다시 추가(VS 종료 시 기존 `cx_SimpleEasy` 항목이 빠짐)
-- [ ] AXIS `CertLogin.cpp` `ShowQRDlg` DLL 이름 `cx_SimpleAuth.dll` → `EasyAuthManager.dll`(2줄, 코드 제시만 함)
-- [ ] TestDlg `CDlg_SimpleEasy`로 QR 로그인 테스트 — `AtPassRsaMD.dll`을 EasyAuthManager.dll 옆에 두고, IP/PORT 입력 후 ini 저장
-- [ ] (모듈화 개선 후보) `ShowQrCode`: DLL 경계 `CString`, 반환 `new char[100]` 미해제, `pdata` 2048 고정 복사, 실패 사유 없음(1/0만), `StdAfx.h`가 AtPassRsa lib 4종 동시 링크
+- [x] (12-27) `EasyAuthManager`(`ibks/EasyAuthManager`) 빌드·`axis.sln` 등록 확인, 단계 로그(STEP0~9)·실패 처리(`FailAuth`/`RestartAuth`)·결함 A~M 수정, 세션 보관 `CEasySession` + export `EA_*` 4개 → [SimpleAuth_Login.md §13](SimpleAuth_Login.md#13-easyauthmanager-정비-2026-12-27)
+- [ ] **(사무실) 실서버 테스트**: TestDlg(Release)로 실제 중계서버 IP/PORT → 폰 승인 → STEP0~9, QR 그림 표시(H), `[QRCODE][SESSION] SetLogin READY`, `EA_IsReady=1`·`EA_Sign ret=512`. 오류 응답(0805/0806/0807) 나오면 `FailAuth` 메시지 확인. 준비물은 §13.4
+- [ ] **(사무실) AXIS 연결** (운영 소스 기준): `CertLogin.cpp` `ShowQRDlg` DLL 이름 `cx_SimpleAuth.dll` → `EasyAuthManager.dll`(2줄), 성공 시 `FreeLibrary` 하지 말고 `CMainFrame` 멤버에 보관, 종료·로그아웃 때 `EA_Clear` → `FreeLibrary`. 운영 `cx_SimpleAuth.dll`의 브라우저 이중 해제(K)도 이걸로 해소
+- [ ] 커밋 시 제외: TestDlg `pch.h` `DF_PLACE_COMPANY1`(노트북 경로용), `TestDlg-b_TestDlg/image/`
+- [ ] (선택) `DlgQr::OnQROther`도 `EndDialog` → `OnCancel()`, `CDlg_SimpleEasy::OnDestroy`에서 `ReleaseEasy()`를 `CDialog::OnDestroy()` 앞으로
+- [ ] (모듈화 개선 후보) `ShowQrCode`: DLL 경계 `CString`, 반환 `new char[100]` 미해제, `pdata` 2048 고정 복사, 실패 사유 없음(1/0만), `StdAfx.h`가 AtPassRsa lib 4종 동시 링크, 입출력 구조체로 정리(B-2 로그인창 삽입 대비)
+- [ ] 푸시 탭: UI는 B-1(EasyAuthManager 안 팝업 다이얼로그, 탭 [간편인증|QR])로 먼저 → 서버 호출은 빈 함수로. 서버 경로(휴대폰 인증·PC 등록·푸시 요청이 중계서버인지 HTS TR인지) 확인 후 채움
 - [ ] (업체/기획 질문 후보) 사전 발급 시 일련번호↔고객번호 등록 주체, 미가입 고객 QR 스캔 응답, 폰 앱 접속 PC 정보 표시(QR 피싱)
 
 ### axCertify — HTS 시작 시 조용히 죽음 (2026-12-16)
@@ -299,7 +304,9 @@ updated: 2026-12-13
 
 현재 흐름: 맵 `OnStart` → `EAPI_connect()` → `Settimerx 2, 1000` (1초 뒤 1회) → `EAPI_login()` (`EAPILogin(edID=SYSTEM.UserID, edDevID, "", "")`). 실제 성공/실패는 콜백 `1101 RES_LOGIN` → `1305 EVT_IN_SERVICE`로 옴. 지금 로그는 전부 `OutputDebugString`라 현장 PC에서 남는 게 없음.
 
-- [ ] 파일 로그 추가: `axDiagLog`(`ibks/h/axlog.h`, CONTROL은 `#include "../../ibks/h/axlog.h"`) 사용. 위치 = `OnCreate`(EAPIInitialize 결과), `_EAPIConnect`(IP·port·결과), `_EAPILogin`(ID·Device·결과), `OnAppLog`(콜백 1101/1305/1304 등 전부 여기로 모임 → UI 스레드라 파일 쓰기 안전), `_EAPIDisconnect`, `OnDestroy`. 파일은 날짜별(`phonepad_YYYYMMDD.log`)
+- [x] (12-27 집) 파일 로그 추가: `MainWnd.cpp`에 `PLOG`(`axDiagLog` + `t=GetTickCount()`) — 위치 `<HTS>\exe\ping\cx_newphonepad_YYYYMMDD.log`(폴더 없으면 생성). OnCreate(init·lib)/Connect(begin·end·isConnect·server)/Login(begin·end·isConnect·isLogin)/OnAppLog(콜백 1101·1305·1304 전부)/PhonePad(길이만)/Logout·Disconnect·Destroy. CB_UUI 1314·UUI 로그의 DATA(암호화 비번 토큰) → 길이만, `HTS^ token not found` 추가. 코드 원본 `src/source.txt`
+- [ ] **`OnAppLog`의 `PLOG`를 `if (pStr) {` 안으로 옮기기**(지금은 NULL 검사보다 앞) → 빌드
+- [ ] **(12-28 사무실) 테스트**: 사무실에서만 가능, 테스트 방법(서버 IP·내선·직원 계정 등) 현장에서 다시 확인 → 확인되면 문서 정리(새 문서 또는 메모리 `project_cx_newphonepad` 보강). 판별: `connect end bRtn=0` 접속 실패 / `login begin isConnect=0` 대기 부족 / `RES_LOGIN Cause=1017~1020` 서버 등록 / 1101·1305 없음 = 응답 없음
 - [ ] **비밀번호는 절대 파일에 안 쓰기**: `CB_UUI` 복호화 값·`m_sAccPass`·`SendPassToMap` 내용 제외 (`OnAppLog`로 오는 메시지만 기록)
 - [ ] 의심 ① 접속 실패해도 1초 뒤 로그인 시도: `EAPI_connect`가 결과와 상관없이 타이머 2를 검 → `ret = False`면 로그인 건너뛰고 로그 남기기
 - [ ] 의심 ② 1초 대기 부족: `EAPIConnect`가 TRUE여도 서버 세션 준비 전 로그인 가능성 → 로그 시각으로 확인 후 필요시 재시도(예: 1101 실패 시 3초 뒤 1~2회)
@@ -307,6 +314,49 @@ updated: 2026-12-13
 - [ ] 맵 오타: `EAPI_login`의 `bLogin = F` → `bLogin = True` (F는 미선언 변수라 Empty)
 - [ ] 재현: 안 된다고 한 직원 PC에서 새 DLL로 화면 열기 → 로그 파일 회수 → 접속/로그인/Cause 중 어디서 멈췄는지 판별
 - 참고: 메모리 `project_cx_newphonepad`(콜백 구조·9단계 흐름), 소스는 CP949 → iconv 절차
+
+---
+
+## 2026-12-27 (일)
+
+### 한 일
+
+- **CX_NEWPHONEPAD 파일 로그**(집, 사용자 수정·Claude 리뷰): `PLOG` 추가, 비번 토큰·전화번호 마스킹. 대상은 직원(8788 열면 바로 자동 로그인 → 실패) 확인
+- IB878800 맵 사본(`기획/폰패드/IB878800`)은 6월 버전이라 자동 로그인 없음 → 맵 수정(접속 실패 시 로그인 건너뛰기, `bLogin = F`)은 사무실 `map_src`에서
+- (참고) `SendPassToMap`이 콜백 스레드에서 `m_sRes`에 비번을 넣고, UI 스레드 `OnAppLog`도 `m_sRes`를 덮어씀 → 겹치면 맵이 로그 문자열을 받을 수 있음. 이번 증상과 무관, 기록만
+- **간편인증 EasyAuthManager 정비**(집, TestDlg) → [SimpleAuth_Login.md §13](SimpleAuth_Login.md#13-easyauthmanager-정비-2026-12-27)
+  - ATON lib/dll이 `*.lib` gitignore로 git에 없음 → `src/ATON_lib/lib`·`bin` 원본에서 복사
+  - 단계 로그 STEP0~9 + 파일 로그 `ping\easyauth_*.log`, 송신은 `SendRelay` 한 곳
+  - 중계서버 응답을 흉내 내는 시뮬레이션으로 정상 흐름 끝까지 확인 후 시뮬레이션 코드 제거(사용자 결정)
+  - 크래시 2건 원인 확정·수정: `OnPaint` 배경 그림 NULL, **브라우저(CHtmlView) 이중 해제**(운영 DLL에도 있음)
+  - 실패 처리 `FailAuth`/`RestartAuth`(만료·연결 실패·무응답·0805/0806/0807 오류), QR 그림 안 보이던 버그(H), 메모리 누수(J), `OnExit` 정리 누락(M)
+  - 축약서명 대비 `CEasySession`(키쌍·0807 결과 보관) + export `EA_IsReady/EA_Sign/EA_GetCustNo/EA_Clear`
+  - `127.0.0.1:1` 실패 경로 테스트 OK
+- **TestDlg**: Release 출력 경로를 상대경로로(`..\release\`, VS가 열린 채 저장해 한 번 덮어써짐), 종료 시 크래시 = 같은 이름 구조체 `_gridHdr` 두 개(ODR) → `DefineData.h` `_threadGridHdr`로 변경
+- 덤프 분석: 이 PC에 cdb 없음 → python `minidump` + `dumpbin /disasm` + `.map`으로 크래시 함수·종료 콜스택 확인
+- **[MFC_Pitfalls.md](MFC_Pitfalls.md) 신설** — MFC/C++ 오류 사례집(CHtmlView 이중 해제, ODR 소멸자, new[]/delete, NULL 비트맵, 덤프 처리기 메시지 상자, d 접미사 DLL)
+- 코드 원본: `src/source.txt`(폰패드), `src/source_easyauth*.txt`(간편인증, `source_easyauth.txt`의 시뮬레이션 부분은 제거돼 무효)
+
+### 다음 할 일
+
+- 12-28 사무실: `OnAppLog` 수정·빌드 → 8788 테스트(방법 현장 확인) → 결과 보고 문서 정리
+- 사무실: 간편인증 실서버 테스트 + AXIS 연결(DLL 이름, 성공 시 DLL 유지) — 누적 목록 간편인증 절
+- US_ENC 12-18 반영분 결과 확인, 해외주식 야간주문 업무부서 확인, `NOENC.TXT` 운영 차단
+
+---
+
+## 2026-12-25 (금)
+
+### 한 일
+
+- 휴가 주간(12-21~25). 상태 확인: US_ENC는 12-18(금)에 전부 반영, 별다른 문의 없음(결과는 아직 못 봄). FnGuide Auth 잘 됨
+- 이 PC `git pull` 오류: 커밋 안 된 `src/AXIS/axis.sln`(AxMCtrl·Cx_NotifyEx 추가)이 원격 `e4f30932`와 겹침 → 현재 원격과 같은 커밋, axis.sln만 M으로 남음
+
+### 다음 할 일
+
+- 12-26(토): CX_NEWPHONEPAD 파일 로그 작업 (누적 목록 해당 절)
+- 12-26~27 주말: 간편인증 EasyAuthManager (빌드 확인 → TestDlg QR 로그인 → `CertLogin.cpp` DLL 이름)
+- 12-28(월)~: 당번(12-28~1-1). US_ENC 반영 결과 확인, 해외주식 야간주문 업무부서 확인, `NOENC.TXT` 운영 차단
 
 ---
 

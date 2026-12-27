@@ -145,7 +145,7 @@ void CThreadWnd::initGrid()
 
 BOOL CThreadWnd::GetCIColumnData(CString colname, CIColumn& column)
 {
-    const int iCnt = sizeof(gridHdr) / sizeof(struct _gridHdr);
+    const int iCnt = sizeof(gridHdr) / sizeof(struct _threadGridHdr);
 
     for (int ii = 0; ii < iCnt; ii++)
     {

@@ -57,11 +57,16 @@ public:
 	void	SendtagINQUIRYREG();				//서명등록여부조회 
 	void	SendSrhAuthTrdnum();				//인증거래번호조회(서명등록조회확인후)
 	void	SendLoginconfirm();					//인증서로그인서명메시지검증
-	void	SendTradeconfirm();					//인증서금융거래서명메시지검증
-	
+	void SendTradeconfirm();
+
 	void	ShowQRcode(CString strEnum);
 	void	dispatch(char* pBytes, int nBytes);
-// Dialog Data
+
+	BOOL SendRelay(char* sndB, int sndL, int trxK, const char* step);	// log + NULL socket guard
+	void RestartAuth();
+	void FailAuth(LPCTSTR why);
+	bool m_bFailing{};
+	// Dialog Data
 	//{{AFX_DATA(DlgQr)
 	enum { IDD = IDD_DLG_QRCODE };
 		// NOTE: the ClassWizard will add data members here

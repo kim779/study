@@ -3,6 +3,7 @@
 
 #include "stdafx.h"
 #include "cx_SimpleEasy.h"
+#include "EasySession.h"
 
 #ifdef _DEBUG
 #define new DEBUG_NEW
@@ -146,4 +147,31 @@ __declspec(dllexport) CWnd* APIENTRY axCreate(CWnd* parent, _param* param)
 	}
 	
 	return pMain;
+}
+
+// session API for AXIS (abbreviated signature). The DLL must stay loaded after login.
+extern "C" __declspec(dllexport) int APIENTRY EA_IsReady()
+{
+	AFX_MANAGE_STATE(AfxGetStaticModuleState());
+	return CEasySession::Get().IsReady() ? 1 : 0;
+}
+
+// return: HEX length, -1 not ready, -2 buffer too small, -3 sign failed
+extern "C" __declspec(dllexport) int APIENTRY EA_Sign(const char* plain, char* outHex, int cap)
+{
+	AFX_MANAGE_STATE(AfxGetStaticModuleState());
+	return CEasySession::Get().Sign(plain, outHex, cap);
+}
+
+extern "C" __declspec(dllexport) int APIENTRY EA_GetCustNo(char* out, int cap)
+{
+	AFX_MANAGE_STATE(AfxGetStaticModuleState());
+	return CEasySession::Get().GetCustNo(out, cap);
+}
+
+// logout / HTS exit: call before FreeLibrary
+extern "C" __declspec(dllexport) void APIENTRY EA_Clear()
+{
+	AFX_MANAGE_STATE(AfxGetStaticModuleState());
+	CEasySession::Get().Clear();
 }

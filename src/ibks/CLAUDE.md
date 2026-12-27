@@ -28,3 +28,4 @@
 | 2026-09-04 | @docs/CX_WebViewBidirectional.md | CX_WebView(EdgeView/WebView2) 양방향 통신 현황 — add_WebMessageReceived 훅은 있으나 TODO뿐, PostWebMessageAsString은 주석처리, 스크립트 노출 API는 Navigate류뿐; Gap분석+구현방향 제안 | ✓ 1차 현황조사 완료 (구현 미착수) |
 | 2026-10-04 | @docs/ModuleSplit.md | HTS 기능 모듈 분리 프로젝트 — lzwcodec(패킷압축)/securesession(패킷암호화, Xecure 직접호출)/certsign(공동인증서 선택·서명, SignKorea 직접호출) API, HTS 연결지점, 빌드(x86 필수), 미해결 이슈 목록 | 🔍 진행 중 (certsign ID/공동인증서 로그인·TR 서명·이체 스크립트 서명 완료, 클라우드 로그인 다음 — 문서 맨 위 "인계 메모"부터 읽을 것, 2026-10-11) |
 | 2026-09-04 | @docs/CertifyArchitecture.md | 공동인증서(CertifyCtrl, ibks/certify_cloude) 전체 흐름 — Wizard↔CertifyCtrl 양방향 디스패치 카탈로그, 로그인시 CA활성화/DN수신/CertifyFull, 일반vs클라우드서명, OP_CERTIFY 자동서명, Python OpenAPI 활용범위 비교(모달UI 전제라 헤드리스봇 이식 불가 결론) | ✓ 1차 완료 |
+| 2026-12-27 | @docs/MFC_Pitfalls.md | MFC/C++ 오류 사례집 — 증상→원인→수정→규칙: CHtmlView 직접 delete 이중 해제, 같은 이름 구조체 ODR(엉뚱한 소멸자), new[]/delete, OnPaint NULL 비트맵, 덤프 처리기 메시지 상자 착시, DLL d 접미사; 빠른 진단표 + cdb 없는 PC 덤프 분석법 | 누적 중 |

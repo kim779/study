@@ -18,7 +18,7 @@
 #include "axislog.h"
 #include "ThreadingDefs.h"
 
-#define DF_PLACE_COMPANY 1
+#define DF_PLACE_COMPANY1 1
 
 #ifdef DF_PLACE_COMPANY
 	#include "D:\src\IBKs\src\ibks\securesession\securesession\securesession.h"
